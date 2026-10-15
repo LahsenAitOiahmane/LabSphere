@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: maintenance-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8081/realms/cac}
+server:
+  port: ${PORT:8083}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+labsphere:
+  security:
+    audience: ${OIDC_AUDIENCE:labsphere-api}
