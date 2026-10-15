@@ -82,8 +82,6 @@ Publish only the eight scoped implementation/docs paths on lahsen. Preserve prio
 journal changes, keep PR2 open and record actual new CI results separately. Do not
 equate a fixture/local build pass with a completed GitHub run or mark CodeQL green.
 
-## Cost, rollback and next steps
-
 ## Publication and final CI evidence
 
 Explicitly staged only the eight scoped files, committed a5427db30b9ccb6f724b32f1efc2e3cfcb5bbcae
