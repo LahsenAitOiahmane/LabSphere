@@ -1,0 +1,15 @@
+.git
+.github
+.tools
+docs
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+**/secrets
+**/backups
+**/*.pem
+**/*.key
+**/*.log
+**/__pycache__

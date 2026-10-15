@@ -1,6 +1,10 @@
 spring:
   application:
     name: maintenance-service
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
   security:
     oauth2:
       resourceserver:
@@ -9,9 +13,6 @@ spring:
 server:
   port: ${PORT:8083}
   shutdown: graceful
-  error:
-    include-message: never
-    include-stacktrace: never
 management:
   endpoints:
     web:
@@ -25,3 +26,7 @@ management:
 labsphere:
   security:
     audience: ${OIDC_AUDIENCE:labsphere-api}
+logging:
+  structured:
+    format:
+      console: ecs

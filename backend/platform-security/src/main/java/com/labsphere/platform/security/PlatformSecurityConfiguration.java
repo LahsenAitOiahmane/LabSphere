@@ -60,8 +60,8 @@ public class PlatformSecurityConfiguration {
     JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
     converter.setJwtGrantedAuthoritiesConverter(
         jwt -> {
-          Map<String, Object> realm = jwt.getClaimAsMap("realm_access");
-          Object roles = realm == null ? null : realm.get("roles");
+          Object realm = jwt.getClaims().get("realm_access");
+          Object roles = realm instanceof Map<?, ?> claims ? claims.get("roles") : null;
           if (!(roles instanceof Collection<?> values)) {
             return List.of();
           }

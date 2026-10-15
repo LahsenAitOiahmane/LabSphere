@@ -1,6 +1,7 @@
-# Bootstrap review owner verified from this repository's GitHub owner.
-# Add each teammate's VERIFIED GitHub login after they confirm ownership.
-* @LahsenAitOiahmane
-/.github/ @LahsenAitOiahmane
-/infra/ @LahsenAitOiahmane
-/backend/platform-security/ @LahsenAitOiahmane
+# Verified repository collaborators with write access (2026-10-15).
+# Any listed teammate can review; GitHub excludes author self-approval.
+# A single owner would prevent that owner from obtaining an independent review.
+* @LahsenAitOiahmane @MAITO465 @Sultan-zd @4n4s2l2rn
+/.github/ @LahsenAitOiahmane @MAITO465 @Sultan-zd @4n4s2l2rn
+/infra/ @LahsenAitOiahmane @MAITO465 @Sultan-zd @4n4s2l2rn
+/backend/platform-security/ @LahsenAitOiahmane @MAITO465 @Sultan-zd @4n4s2l2rn

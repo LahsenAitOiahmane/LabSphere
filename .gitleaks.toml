@@ -1,0 +1,8 @@
+title = "LabSphere secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated build artifacts and third-party dependency caches only"
+paths = ['''(^|/)(node_modules|target|coverage|dist|\.tools)(/|$)''']

@@ -17,7 +17,8 @@ public final class AudienceValidator implements OAuth2TokenValidator<Jwt> {
 
   @Override
   public OAuth2TokenValidatorResult validate(Jwt token) {
-    if (token.getAudience().contains(audience)) {
+    var tokenAudiences = token.getAudience();
+    if (tokenAudiences != null && tokenAudiences.contains(audience)) {
       return OAuth2TokenValidatorResult.success();
     }
     return OAuth2TokenValidatorResult.failure(
