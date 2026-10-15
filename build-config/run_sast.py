@@ -121,12 +121,16 @@ def container_args(prefix, directory, name, run_id, targets):
             "--security-opt", "no-new-privileges", "--user", "65532:65532",
             "--memory", "2g", "--cpus", "2", "--pids-limit", "256",
             "--tmpfs", "/tmp:rw,nosuid,nodev,noexec,size=268435456,mode=1777",
+            # This is the isolated container's home, never a host environment change.
+            "--env", "HOME=/tmp",
             "--env", "SEMGREP_SETTINGS_FILE=/tmp/semgrep-settings.yml",
+            "--env", "SEMGREP_LOG_FILE=/tmp/semgrep.log",
             "--env", "SEMGREP_ENABLE_VERSION_CHECK=0",
             "--volume", str(directory) + ":/src:ro", "--workdir", "/src", IMAGE,
             "semgrep", "scan", "--oss-only", "--config", "/src/rules.json",
             "--metrics", "off", "--disable-version-check", "--disable-nosem",
             "--no-git-ignore", "--no-rewrite-rule-ids", "--strict", "--error", "--json",
+            "--optimizations", "none",
             "--jobs", "2", "--timeout", "10", "--max-memory", "1024",
             "--max-target-bytes", str(MAX_BYTES), *targets]
 

@@ -1,7 +1,7 @@
 // Inert parser fixture; never compiled, served or executed.
 class Positive {
   void examples(String input, Statement sql, ObjectInputStream stream, Parser xml) throws Exception {
-    Runtime.getRuntime().exec(input); // nosemgrep: must NOT suppress the gate
+    Runtime.getRuntime().exec(input); // nosemgrep: labsphere.java.runtime-exec
     new ProcessBuilder(input);
     MessageDigest.getInstance("MD5");
     Cipher.getInstance("AES/ECB/PKCS5Padding");

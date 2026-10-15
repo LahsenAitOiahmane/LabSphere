@@ -88,7 +88,7 @@ class SastTests(unittest.TestCase):
     def test_container_is_offline_non_root_and_has_only_input_mount(self):
         args = sast.container_args(["docker", "--context", "default"], Path("fixture"), "run-name", "run-id", ["target_00000.java"])
         for flag, expected in (("--network", "none"), ("--user", "65532:65532"), ("--cap-drop", "ALL"),
-                               ("--pull=never", None), ("--metrics", "off")):
+                               ("--pull=never", None), ("--metrics", "off"), ("--optimizations", "none")):
             self.assertIn(flag, args)
             if expected:
                 self.assertEqual(args[args.index(flag) + 1], expected)
@@ -97,6 +97,8 @@ class SastTests(unittest.TestCase):
         self.assertEqual(args.count("--volume"), 1)
         self.assertTrue(args[args.index("--volume") + 1].endswith(":/src:ro"))
         self.assertFalse(any("docker.sock" in arg or "SEMGREP_APP_TOKEN" in arg for arg in args))
+        self.assertIn("HOME=/tmp", args)
+        self.assertIn("SEMGREP_LOG_FILE=/tmp/semgrep.log", args)
 
     def test_path_escape_symlink_and_hardlink_rejected(self):
         with tempfile.TemporaryDirectory(prefix="labsphere-sast-test-") as temp:

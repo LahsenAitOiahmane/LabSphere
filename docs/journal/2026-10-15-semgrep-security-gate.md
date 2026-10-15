@@ -74,6 +74,45 @@ preserve unrelated prior journals. Record actual CI/engine outcomes separately.
 
 ## Costs, rollback and next steps
 
+## Real engine integration corrections and local evidence
+
+Published initial implementation b34abb6 normally to lahsen. PR run38820573967
+and push38820568945 failed at the real-engine fixture step; Gitleaks succeeded
+and application SAST was correctly skipped, not counted passed. Jira publication
+comment10045 distinguished unit checks from pending runtime proof. No bypass.
+
+After the slow local cold image pull completed (CLI reports1.56GB cached image),
+reproduced the initial failure only on inert fixtures: non-root Semgrep tried
+creating its default /.semgrep log directory on the read-only filesystem, exited1
+with no JSON. Directed only container HOME/log/settings to private /tmp storage.
+Host HOME/settings untouched; network-none, read-only root and non-root retained.
+
+Subsequent real tests exposed two fixture issues rather than an application
+finding: the explanatory nosemgrep comment was parsed as an invalid rule ID
+despite suppression being disabled, and a token-free malformed example could be
+prefiltered without a parser diagnostic. Use actual rule IDs in suppression
+fixtures, disable pattern optimizations and test a malformed candidate containing
+a real rule token. Reported parser errors still fail. Semgrep is not a compiler;
+the existing Maven/TypeScript builds remain mandatory for full syntax validation.
+No error/result/coverage guard or rule priority was weakened to make this pass.
+
+Actual Windows Docker Desktop Linux-engine commands after corrections:
+
+- python -B build-config/run_sast.py test: SAST_ENGINE_TESTS_PASSED; all15 rule
+  IDs detected on unsafe fixtures, safe fixtures clean, inline suppression ignored,
+  malformed Java rejected. Fixtures were parsed, never compiled/executed.
+- python -B build-config/run_sast.py scan: SAST_PASS,47 files scanned under the
+ 15-rule bounded project policy,0 findings. Sanitized ignored sast-report.json
+  saved. This is not absence-of-vulnerability or full OWASP/CodeQL evidence.
+-13 SAST policy tests pass after corrections; actionlint and source-only redacted
+  Gitleaks pass again. docker ps with the scanner ownership-label filter returned
+  no containers: temporary scanner instances/snapshots removed, image cache retained.
+
+Ready to publish this correction and obtain fresh hosted CI evidence. Initial
+failed run history is preserved. Status remains In Progress pending evidence.
+
+## Costs, rollback and next steps
+
 No scanner subscription, Sonar server, Azure change, purchase/trial, repository
 visibility/ownership change or merge. Local image uses disk/RAM; CI uses normal
 GitHub runner/artifact allowance and is not guaranteed unlimited free compute.

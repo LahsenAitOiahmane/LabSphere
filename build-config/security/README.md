@@ -66,11 +66,15 @@ certificate; integration/auth/upload tests, review, DAST and wider rules remain.
   network and pull=never. Non-root65532, read-only source/root filesystem, no
   capabilities/new privileges, bounded memory/CPU/PIDs and private temporary space.
   Metrics/version checks and inline nosemgrep suppressions are disabled.
+  Container home/log/settings use only its temporary storage; the host's home or
+  logging configuration is never modified. Pattern optimizations are disabled.
 - Require the exact scanner version, all15 configured blocking rules, no reported
   parse/timeout/config errors, no skipped rules, and an exact match between
   expected files and scanned files. Empty/partial/malformed results fail, not pass.
   Every rule is exercised by real positive fixtures before each CI source scan;
   safe fixtures must stay clean and malformed Java must fail.
+  Semgrep is not a compiler and can prefilter code that cannot match a rule;
+  Maven/TypeScript compilation remains mandatory for complete syntax validation.
 - No application code is compiled/executed by this scanner. Intentional bad-code
   fixtures are inert under build-config, never loaded by Maven/Vite/browser.
 - Temporary containers are removed; exceptional cleanup checks the unique run
