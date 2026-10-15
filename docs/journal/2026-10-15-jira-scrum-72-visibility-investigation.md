@@ -1,7 +1,7 @@
 # SCRUM-72 visibility investigation
 
-Date: 2026-10-15, Africa/Casablanca. Status: read-only checks completed; cause
-unresolved, requires Jira administrator audit/permissions evidence.
+Date: 2026-10-15, Africa/Casablanca. Initial status: read-only checks completed;
+cause unresolved. See the dated recovery follow-up below for the later decision.
 
 ## Reason and scope
 
@@ -57,3 +57,14 @@ Sources: [S0 epic](https://lahsenaitoihmane.atlassian.net/browse/SCRUM-58),
 [manual Azure VM task](https://lahsenaitoihmane.atlassian.net/browse/SCRUM-109),
 and the earlier sprint-order journal. The original issue URL currently fails
 through the connected account; its last known key is recorded above for audit.
+
+## Later follow-up, 2026-10-15: user-approved scope recovery
+
+The user subsequently confirmed there is no SCRUM-72 in their Jira view and
+explicitly approved the presented Azure IaC replacement scope. Created new
+[SCRUM-113](https://lahsenaitoihmane.atlassian.net/browse/SCRUM-113), Task, To Do,
+under SCRUM-58 in S0 sprint16; verified parent/status/sprint after creation.
+This is new backlog scope recovery, not a restoration of the old issue/history.
+The cause of disappearance remains unknown. No Azure or Terraform operation ran.
+See [the recovery journal](2026-10-15-azure-iac-backlog-recovery.md) for commands,
+Jira receipts, acceptance criteria, final CI verification and remaining work.
