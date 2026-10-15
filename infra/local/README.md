@@ -129,6 +129,10 @@ Blob access or business authorization; those have separate implementation tasks.
 
 - Engine unavailable: start a local Linux engine yourself; no daemon/service change
   is made by the helper. `config` can still validate source without the daemon.
+- Slow first image download: the Compose startup command has a15-minute overall
+  limit, including downloads. A timeout is not success. Check engine/connectivity
+  and `status`, then retry the same project's `up` with its existing credentials
+  and cached images. Do not delete volumes, rotate passwords or weaken checks.
 - Port conflict: change the documented local override, never kill unknown listeners
   or expose a dependency publicly. Check SSH tunnel conflicts on8081/15672.
 - Existing resource rejected: inspect its identity privately or choose another
@@ -153,7 +157,8 @@ that unique CI project's containers/network; volumes disappear with the disposab
 runner, not by pruning the developer's machine. Images match the VM's pinned image
 digests, while ports/secrets/resource names are separate. No VM deployment occurs.
 
-Recorded runtime results/OS limitations are in the task journal. A clean Linux
-runner pass plus Windows init/config is not a claim of a tested Docker Desktop
-startup on Windows or a macOS run. Before handoff, teammates should reproduce the
-documented commands with the accepted baseline and their own local engine.
+Recorded runtime results/OS limitations are in the task journal. Linux CI and an
+actual Windows Docker Desktop Linux-engine startup passed; the Windows first
+download needed a same-project retry after the overall timeout. This is not a
+macOS/ARM runtime claim. Teammates should reproduce the documented commands with
+the accepted baseline and their own local engine.

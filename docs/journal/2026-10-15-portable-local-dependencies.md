@@ -129,6 +129,58 @@ checks, update Jira evidence and hand off remaining OS/owner acceptance honestly
 SCRUM-70 deployment, changed-code coverage71, security73, automation68 and IaC113
 are not declared complete by this dependency task. No main merge is performed.
 
+## Final hosted validation of implementation 95dd012
+
+Both complete CI runs succeeded with all four required jobs (Backend quality,
+Frontend quality, Platform safety and Secret scan):
+
+- PR run: https://github.com/LahsenAitOiahmane/LabSphere/actions/runs/38813655943
+- Push run: https://github.com/LahsenAitOiahmane/LabSphere/actions/runs/38813646959
+
+Commands: gh run view for status/jobs; gh run view with the Platform safety job
+and a restricted output filter to inspect test counts and non-secret success
+markers. Linux ran all23 helper tests with no skips, plus7 backup safety tests.
+All four containers were healthy with loopback-only bindings. Fresh startup and
+recreation both emitted LOCAL_VERIFICATION_PASSED. The CI-only persistence probe
+emitted LOCAL_PERSISTENCE_VERIFIED: the exact synthetic PostgreSQL row and all
+credential fingerprints survived container recreation. Cleanup succeeded.
+
+CodeQL was skipped, not passed; the separate security enablement work remains.
+The packaged/dependency scanners in Backend quality passed for these runs; that
+does not prove there are no vulnerabilities or complete every security story.
+
+Read-only docker buildx imagetools inspect --raw against the four pinned digests
+confirmed linux/amd64 and linux/arm64 manifests for each. This establishes image
+availability, not macOS runtime compatibility or an actual ARM startup test.
+
+A subsequent local docker info returned linux: an engine had become available
+without this agent starting/reconfiguring Docker Desktop. User then confirmed
+starting Docker Desktop's Linux engine. Actual Windows validation:
+
+- python -B infra/local/dev.py --project labsphere-local-validation up: first
+  attempt reached its900-second overall timeout after slow initial downloads.
+  Images downloaded and containers were starting; no success was claimed.
+- docker ps/image ls and health-only inspect/stats: scoped observation without
+  credential or application-log output. Host registry HEAD requests returned
+  HTTP401 (expected unauthenticated registry response), establishing reachability,
+  not proving Docker's download speed or changing proxy/firewall settings.
+- Retried the exact same helper up, preserving all existing local state. It
+  passed: all four services healthy, loopback bindings verified, and
+  LOCAL_VERIFICATION_PASSED for PostgreSQL isolation/auth, Redis auth, RabbitMQ
+  API and OIDC roles/PKCE. No image, volume or password reset was used.
+- python -B infra/local/dev.py --project labsphere-local-validation down: success.
+  docker ps --all filtered by this exact project's label returned no containers;
+  its postgres_data and rabbitmq_data named volumes remained. Cached images and
+  ignored owner-only credentials also remain. Ports are no longer occupied by
+  this validation project. No unrelated containers, network or volumes touched.
+
+Updated the guide with the first-download timeout/retry procedure and actual OS
+boundaries. Windows startup is now tested; macOS/ARM startup is still untested.
+Posted final CI evidence in SCRUM-69 comment10040 and updated the same comment
+with Windows success/cleanup. Status remains In Review for owner acceptance.
+Implementation commits are f8e8d75 and95dd012. Main and PR2 merge state remain
+unchanged; the final evidence-only documentation follow-up does not deploy.
+
 ## Sources
 
 - https://docs.docker.com/compose/how-tos/use-secrets/
