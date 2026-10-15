@@ -72,7 +72,16 @@
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
         <version>${jacoco.version}</version>
-        <configuration><excludes><exclude>**/*Application.class</exclude></excludes></configuration>
+        <configuration><excludes>
+          <!-- Only the seven current pure bootstraps; never a name-based wildcard. -->
+          <exclude>com/labsphere/gateway/GatewayApplication.class</exclude>
+          <exclude>com/labsphere/equipment/EquipmentApplication.class</exclude>
+          <exclude>com/labsphere/maintenance/MaintenanceApplication.class</exclude>
+          <exclude>com/labsphere/calibration/CalibrationApplication.class</exclude>
+          <exclude>com/labsphere/stock/StockApplication.class</exclude>
+          <exclude>com/labsphere/document/DocumentApplication.class</exclude>
+          <exclude>com/labsphere/notification/NotificationApplication.class</exclude>
+        </excludes></configuration>
         <executions>
           <execution><goals><goal>prepare-agent</goal></goals></execution>
           <execution><id>coverage-report</id><phase>verify</phase><goals><goal>report</goal><goal>check</goal></goals>

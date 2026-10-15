@@ -121,6 +121,10 @@ builds on personal branches are validation, not production releases. Backend gat
 include Maven tests, formatting, Checkstyle, SpotBugs and 80% line coverage on
 non-bootstrap code; frontend gates include typecheck/lint/format/tests/build,
 80% coverage on the current App component and npm audit High/Critical failures.
+Backend CI also requires >=80% coverage of changed executable Java lines, using
+the exact PR head and merge base. Missing reports/source mappings fail closed;
+see the [coverage policy and local commands](build-config/README.md). This does
+not make the current App-only frontend coverage whole-product coverage.
 Trivy checks both Maven dependencies and packaged runtime archives. A coverage
 guard requires every executable service JAR to appear with a package inventory;
 both JSON scan reports are retained with backend reports. Gitleaks scans history
