@@ -29,9 +29,15 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Test runtime scan coverage guard
+        run: python3 -B -m unittest discover -s build-config -p 'test_*.py'
       - name: Build, test, format, Checkstyle, SpotBugs and 80% JaCoCo gate
+        id: backend-build
         run: bash ./mvnw -B -ntp verify
-      - name: Scan resolved runtime JARs for High/Critical vulnerabilities
+      - name: Scan Maven dependencies for High/Critical vulnerabilities
         uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
         with:
           scan-type: fs
@@ -41,7 +47,29 @@ jobs:
           exit-code: '1'
           ignore-unfixed: false
           version: v0.76.0
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+          format: json
+          output: backend-pom-trivy.json
+          list-all-pkgs: true
+      - name: Scan packaged runtime archives for High/Critical vulnerabilities
+        id: runtime-scan
+        if: ${{ !cancelled() && steps.backend-build.outcome == 'success' }}
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          scan-type: rootfs
+          scan-ref: backend
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: false
+          version: v0.76.0
+          format: json
+          output: backend-runtime-trivy.json
+          list-all-pkgs: true
+          timeout: 10m
+      - name: Require scan coverage of every executable application JAR
+        if: ${{ !cancelled() && steps.runtime-scan.outcome == 'success' }}
+        run: python3 -B build-config/verify_runtime_scan.py backend-runtime-trivy.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
         if: always()
         with:
           name: backend-reports
@@ -50,6 +78,8 @@ jobs:
             backend/**/target/site/jacoco/
             backend/**/target/spotbugsXml.xml
             backend/**/target/checkstyle-result.xml
+            backend-pom-trivy.json
+            backend-runtime-trivy.json
           retention-days: 7
 
   frontend:
@@ -75,7 +105,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm audit --audit-level=high
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
         if: always()
         with:
           name: frontend-coverage

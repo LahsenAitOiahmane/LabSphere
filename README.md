@@ -6,6 +6,8 @@ application. Hosting is Azure; OCI/MinIO proposals in older documents are
 superseded by [ADR-002](docs/adr/0002-azure-and-blob-storage.md).
 The backend now targets Spring Boot 4.1.1 / Java 21 under
 [ADR-003](docs/adr/0003-spring-boot-4-java-21.md); older Boot 3.5 proposals are historical.
+Compatible security patch overrides currently align Tomcat at 11.0.27 and Jackson
+3 at 3.1.7; see the [remediation journal](docs/journal/2026-10-15-boot4-dependency-security-remediation.md).
 
 ## Project structure
 
@@ -96,7 +98,10 @@ builds on personal branches are validation, not production releases. Backend gat
 include Maven tests, formatting, Checkstyle, SpotBugs and 80% line coverage on
 non-bootstrap code; frontend gates include typecheck/lint/format/tests/build,
 80% coverage on the current App component and npm audit High/Critical failures.
-Trivy scans resolved backend artifacts; Gitleaks scans history and checkout.
+Trivy checks both Maven dependencies and packaged runtime archives. A coverage
+guard requires every executable service JAR to appear with a package inventory;
+both JSON scan reports are retained with backend reports. Gitleaks scans history
+and checkout.
 Dependabot proposes Maven/npm/Action/Docker updates weekly. Actions are SHA-pinned.
 
 CodeQL is prepared but disabled unless ENABLE_CODEQL=true and the private repo has
