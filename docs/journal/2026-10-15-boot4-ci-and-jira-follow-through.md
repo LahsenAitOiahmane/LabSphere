@@ -75,7 +75,21 @@ stops tracking only; the local cache remains, and prior content remains in Git
 history. This prevents stale generated compiler state from entering a clean CI
 checkout; no source or user data is deleted.
 
-Pending: synchronized-head CI results, independent review and final Jira receipts.
+Synchronized head8ea2676 PR/push CI failed the vulnerability step after Maven
+passed:8 High/Critical Tomcat/Jackson findings. Added Jira comments10022/10023;
+patched same-line dependencies and added true archive scan coverage under
+commit6225db7. Its POM and archive scans found0 High/Critical findings, but a new
+coverage guard failed because Trivy reports aggregated Java package paths rather
+than per-JAR targets. Corrected the guard, expanded its tests to7 passing cases,
+and replayed it successfully against the downloaded real report for all7 apps.
+See the separate dependency-remediation journal for exact evidence and limitations.
+
+SCRUM-58 comment10021 records the unavailable infrastructure story and asks for
+administrator audit; user says they did not remove it. Separate visibility journal
+records key+ID404, complete visible inventory, limited search and unauthenticated
+browser fallback. No replacement created and no S0 requirement silently dropped.
+
+Pending: corrected-head CI results, independent review and final Jira receipts.
 The preceding migration journal
 records a successful clean Java 21 build (15 tests) but a local Trivy database
 download timeout. This is not evidence that security findings have been fixed.

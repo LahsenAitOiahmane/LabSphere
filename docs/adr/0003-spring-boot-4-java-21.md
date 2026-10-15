@@ -1,8 +1,8 @@
 # ADR-003: Spring Boot 4 foundation, Java 21 retained
 
 Date: 2026-10-15. Status: approved by user; implemented and build-verified on
-Java 21. Security-scan acceptance remains open because the database download
-timed out; no production-readiness or merge clearance is implied.
+Java 21. Remote CI acceptance is under verification; no production-readiness
+or merge clearance is implied.
 
 ## Decision
 
@@ -28,6 +28,13 @@ Maintain all existing negative security/health tests, lint/static analysis and
 coverage gates. Require clean package/test results on Java 21 and a clean
 High/Critical dependency scan of resolved runtime artifacts. A version bump
 alone is not evidence that all vulnerabilities are fixed.
+
+The first remote Boot 4 scan still found vulnerable managed patches. Temporarily
+override Tomcat to 11.0.27 and the Jackson 3.1 BOM to 3.1.7, keeping related modules
+aligned. See the [remediation journal](../journal/2026-10-15-boot4-dependency-security-remediation.md)
+for actual findings, compatible patch research and both POM/runtime scan evidence.
+Remove these overrides only when Boot's BOM supplies equivalent or newer safe
+versions and the build and scans are verified again.
 
 Supersedes Boot 3.5 version recommendations in earlier strategy documents, which
 remain historical. See the [migration journal](../journal/2026-10-15-spring-boot-4-migration.md)

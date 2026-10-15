@@ -56,9 +56,31 @@ name/path/retention inputs. Upgraded both upload steps to its verified commit
 cf430e030ddbb5b0abf93d22962f4752f3646cd9, keeping SHA pinning and7-day retention.
 No token scopes or repository security entitlements changed.
 
-Pending: patch build/tests,
-then personal-branch push and real POM plus runtime-archive scans on the repaired
-head. The failed scan is recorded as failed, not superseded retroactively.
+Patched clean Java21 verify passed (exit0,4m37s): all9 reactor projects,
+15 Java tests, no failures/errors/skips, all Maven quality gates. ZIP-inspected all
+7 executable JARs: tomcat-embed-core11.0.27 and Jackson core/databind3.1.7 present.
+Commit6225db7f8038059e0af3c25799880fa952ba9d97 pushed normally to lahsen.
+
+PR run https://github.com/LahsenAitOiahmane/LabSphere/actions/runs/38753552000:
+Maven, POM vulnerability scan and runtime archive vulnerability scan passed.
+Frontend/Platform/Secret jobs passed. The backend job nevertheless failed its new
+coverage guard, correctly blocking merge: guard assumed per-JAR Result.Target,
+but actual Trivy0.76 JSON aggregates under Target=Java and records archive paths
+in Packages[].FilePath. This was a guard implementation error, not permission to
+skip the guard. Downloaded backend-reports using gh run download into ignored
+.tools/ci-6225db7; reports contain0 High/Critical findings (not a claim about lower
+severities),8 POM results with283 package records,1 Java result with393 records.
+Record counts are not deduplicated component counts.
+
+Fixed guard to require each expected outer application JAR as a whole path
+component immediately under target in per-package FilePath, while retaining
+Type=jar and nonempty inventory checks. Expanded to7 regression tests; all passed.
+Replayed the corrected guard against the ACTUAL downloaded runtime report:
+Verified runtime dependency scan coverage for7 executable JARs. No coverage check
+or scan disabled. Rerun full CI on the corrected guard before ready-for-review.
+
+Jira SCRUM-71/73 comments10022/10023 record the first failed scan and remediation.
+The failed scan is recorded as failed, not superseded retroactively.
 No Done transition, production deployment or main write is authorized by a pass.
 
 ## Cost / rollback / cleanup

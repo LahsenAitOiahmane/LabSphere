@@ -33,6 +33,12 @@ visibility. Do not claim the infrastructure acceptance disappeared or was Done.
 - Operation discovery for Jira audit/deletion returned issue changelog/comment
   operations but no site audit/deleted-item read operation. No unsupported API,
   hidden credential, permission expansion or guessed write was used.
+- Browser fallback: available browser inventory contained no authenticated Jira
+  tab. Opened the single known issue URL in a temporary hidden in-app tab; it
+  redirected to Atlassian's login screen. No identifier/credential submitted,
+  no authentication/access control bypass attempted. Closed the diagnostic tab.
+- Added an evidence/blocker comment to the existing S0 epic SCRUM-58, receipt10021,
+  preserving visibility of the outstanding IaC scope without a speculative duplicate.
 
 ## Changes, cost, rollback and next steps
 

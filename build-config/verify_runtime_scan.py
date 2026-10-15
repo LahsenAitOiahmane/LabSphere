@@ -37,8 +37,13 @@ def validate_report(report: dict, expected: set[str]) -> int:
     for result in report.get("Results", []):
         if result.get("Type") != "jar" or not result.get("Packages"):
             continue
-        target = str(result.get("Target", "")).replace("\\", "/")
-        scanned.add(PurePosixPath(target).name)
+        # Trivy 0.76 groups archives under Target="Java". Per-package FilePath
+        # identifies the outer application JAR and the nested dependency JAR.
+        for package in result["Packages"]:
+            path = PurePosixPath(str(package.get("FilePath", "")).replace("\\", "/"))
+            for index, part in enumerate(path.parts):
+                if part in expected and index > 0 and path.parts[index - 1] == "target":
+                    scanned.add(part)
     missing = expected - scanned
     if missing:
         raise ValueError("Runtime archive scan coverage missing: " + ", ".join(sorted(missing)))

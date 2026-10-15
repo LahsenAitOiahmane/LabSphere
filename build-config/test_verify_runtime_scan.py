@@ -11,8 +11,17 @@ class RuntimeScanTest(unittest.TestCase):
         self.expected = {"one-1.jar", "two-1.jar"}
         self.report = {
             "Results": [
-                {"Target": f"service/target/{name}", "Type": "jar", "Packages": [{"Name": "library"}]}
-                for name in self.expected
+                {
+                    "Target": "Java",
+                    "Type": "jar",
+                    "Packages": [
+                        {
+                            "Name": "library",
+                            "FilePath": f"service/target/{name}/BOOT-INF/lib/library.jar",
+                        }
+                        for name in self.expected
+                    ],
+                }
             ]
         }
 
@@ -20,7 +29,7 @@ class RuntimeScanTest(unittest.TestCase):
         self.assertEqual(validate_report(self.report, self.expected), 2)
 
     def test_missing_application_fails(self):
-        self.report["Results"].pop()
+        self.report["Results"][0]["Packages"].pop()
         with self.assertRaisesRegex(ValueError, "coverage missing"):
             validate_report(self.report, self.expected)
 
@@ -32,6 +41,16 @@ class RuntimeScanTest(unittest.TestCase):
 
     def test_empty_package_inventory_fails(self):
         self.report["Results"][0]["Packages"] = []
+        with self.assertRaises(ValueError):
+            validate_report(self.report, self.expected)
+
+    def test_missing_archive_path_fails(self):
+        self.report["Results"][0]["Packages"][0].pop("FilePath")
+        with self.assertRaises(ValueError):
+            validate_report(self.report, self.expected)
+
+    def test_nonbuild_archive_path_fails(self):
+        self.report["Results"][0]["Packages"][0]["FilePath"] = "unbuilt/one-1.jar/library.jar"
         with self.assertRaises(ValueError):
             validate_report(self.report, self.expected)
 
