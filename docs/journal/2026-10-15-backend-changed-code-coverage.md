@@ -84,10 +84,50 @@ equate a fixture/local build pass with a completed GitHub run or mark CodeQL gre
 
 ## Cost, rollback and next steps
 
+## Publication and final CI evidence
+
+Explicitly staged only the eight scoped files, committed a5427db30b9ccb6f724b32f1efc2e3cfcb5bbcae
+and normally pushed origin lahsen. The server reported the existing owner's
+allowed personal-branch update exception, not a CI/main bypass. Prior journal
+changes remain untouched. PR2 remains open with auto-merge absent.
+
+Both complete runs for this implementation passed all four required jobs:
+
+- PR: https://github.com/LahsenAitOiahmane/LabSphere/actions/runs/38817488163
+- Push: https://github.com/LahsenAitOiahmane/LabSphere/actions/runs/38817480983
+
+Commands: gh run list/view and filtered completed logs, gh pr view and read-only
+main ref API. Linux ran35 guard tests with no skips, Maven Java21 clean verify
+and all existing quality/security checks passed. Runtime scan-coverage guard
+confirmed7 executable archives. Fresh local-dependency startup and exact synthetic
+row/credential persistence remained green in Platform safety.
+
+The PR guard reported comparison=pr-merge-base, base5e459f257985a88543af8b14ebc79b9b20ab8e4a,
+head a5427db30b9ccb6f724b32f1efc2e3cfcb5bbcae,38 covered/42 changed executable
+lines,90.48%, status pass. Push comparison=push-before correctly reported0/0,
+coverage_percent=null and no-changed-executable-lines: this implementation changed
+build/policy files, not production Java. The complete PR still measures the new
+foundation Java against main. Do not describe push's N/A as100% coverage.
+
+Actual Jira updates: implementation-start10041, publication/local proof10042,
+both-run final evidence10043. SCRUM-71 remains In Review for owner acceptance;
+no status/assignee/sprint transition. Its original differential criterion is now
+technically implemented, not waived or silently redefined as module coverage.
+
+Main read back unchanged5e459f257985a88543af8b14ebc79b9b20ab8e4a. CodeQL skipped,
+not passed; SCRUM-73/other security acceptance is separate. No feature, Azure,
+production environment, collaborator branch or permission change occurred.
+This evidence-only documentation follow-up triggers normal CI again; recorded
+results above refer to the tested implementation SHA, not an unobserved rerun.
+
+## Cost, rollback and next steps
+
 No Azure changes or paid features enabled. Local builds use disk/CPU and existing
 dependencies. CI may use additional hosted-runner minutes/artifact storage.
 Rollback, if requested, is a normal reviewed revert on lahsen; never reset main
 or weaken required checks. Keep Jira In Review pending owner acceptance.
+Next platform work: close the separate security/CodeQL gap and Jira-GitHub
+automation, then delivery/container pipeline acceptance. S0 is not closed here.
 
 ## References consulted
 
