@@ -1,6 +1,7 @@
 # GitHub branch ownership and main integration policy
 
-Applied: 2026-10-15. Repository: LahsenAitOiahmane/LabSphere (private, personal).
+Applied: 2026-10-15; owner-only acceptance clarified the same day.
+Repository: LahsenAitOiahmane/LabSphere (private, personal).
 These are active GitHub settings, not a commit-message convention or client hook.
 JSON sources are in `.github/rulesets`; committing them does not apply settings.
 
@@ -53,15 +54,52 @@ Do not broadly allow the write role, all apps, or all actors.
 2. Open a PR from that branch to main, using the real SCRUM key in its title.
 3. CI must pass and review conversations must be resolved. The main branch must
    be up to date according to its strict checks.
-4. Obtain one independent approval. Existing CODEOWNERS/review settings remain;
-   peers can review the owner's PR because GitHub disallows self-approval.
-5. Only Lahsen performs the final squash merge. Peer approval does not grant
-   anyone else permission to write/merge main.
+4. Request Lahsen's review. Only Lahsen decides acceptance and performs the final
+   squash merge. A teammate's approval is neither required nor sufficient to
+   grant that teammate permission to merge main.
+5. For Lahsen's own PR, no separate approval is required: GitHub forbids author
+   self-approval, so the owner's explicit merge is the acceptance action.
+   No auto-merge or settings change itself accepts/merges a PR.
 
-Main's existing PR, four required checks, last-push approval, stale-review
-dismissal, code-owner review setting, admin enforcement, linear history and
-no-force/no-deletion requirements remain intact. This policy does not authorize
-direct owner pushes to main, administrator bypass of those gates or any merge.
+Main still requires a PR, four strict checks, resolved conversations, admin
+enforcement, linear history and no force-push/deletion. To remove the unintended
+peer dependency, required approvals=0, mandatory code-owner review=false and
+last-push approval=false. The PR requirement remains present; its review object
+was not removed. No actor was given permission to bypass CI or main's PR gate.
+Stale voluntary approvals are still dismissed after code changes.
+
+CODEOWNERS routes new reviews to the owner once merged to the base branch; it
+does not enforce branch write permissions or require author self-approval.
+Other collaborators can still comment or voluntarily review (a write-role
+capability), but cannot accept a PR into main. GitHub can mark a PR blocked by a
+changes-requested review or unresolved discussion; the owner can handle/dismiss
+that feedback rather than wait for a teammate to approve. No such rejection was
+present when this setting was changed. Do not confuse optional comments with a
+new approval requirement.
+
+The owner-only review-settings payload is
+.github/branch-protection/main-review-settings.json. Apply it to the classic
+required_pull_request_reviews PATCH endpoint, not the rulesets POST endpoint.
+
+### Keeping a personal branch current
+
+Git branches are refs, not an automatically synchronized parent/child tree.
+Each developer updates only their own branch before working/opening a PR.
+Example for Sultan, after committing or safely stashing unrelated local work:
+
+```bash
+git fetch origin
+git switch sultan
+git merge origin/main
+# Resolve any conflicts and commit the resolution on sultan, never on main.
+git push origin sultan
+```
+
+Use mohamed or anas for the corresponding developer; owner uses lahsen.
+For regular work: edit, git add <specific-files>, git commit, then push that same
+branch and open a PR to main. Do not reset/force-push to synchronize. Strict main
+checks require integration with current main before an accepted merge. This
+configuration task does not silently synchronize or discard anyone's branch work.
 
 ## Validation and maintenance
 

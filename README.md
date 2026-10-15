@@ -96,10 +96,12 @@ branches. That bot exception does not include main, tags or human branches.
 See the [branch access policy](docs/github/branch-access-policy.md) for actual
 ruleset IDs, validation and automation limitations.
 
-Changes reach main only through reviewed PRs. Use titles such as feat(equipment): SCRUM-77 add equipment
+Changes reach main only through owner-accepted PRs. Use titles such as feat(equipment): SCRUM-77 add equipment
 creation. Jira's actual project key is SCRUM, despite CAC examples in old proposals.
-Use squash merges. Owner-only merge authority preserves required checks and
-independent review; it does not authorize direct pushes to main or self-approval.
+Use squash merges. Only Lahsen accepts/merges, including Lahsen-authored PRs;
+no teammate approval is required. GitHub does not permit author self-approval,
+so the owner's explicit merge is acceptance. Required checks and the PR-only
+main policy remain enforced; nobody pushes directly to main.
 
 CI runs for personal-branch/main pushes, PRs to main and merge queues. Four stable
 checks: Backend quality, Frontend quality, Platform safety, Secret scan. Tests and
@@ -121,13 +123,15 @@ There are no cloud credentials, PR deployment permissions or VM self-hosted runn
 Hosted-runner minutes/artifact storage can consume the private account's allowance.
 
 Repository settings are not enforced merely by these files. Main protection was
-applied and read back on 2026-10-15: PR required, one independent approval,
-stale-review dismissal, last-push approval, resolved conversations, four strict CI
-checks, linear history, admin enforcement, and no force-push/deletion. CODEOWNERS
-lists four verified collaborators so the author can obtain independent review.
+applied and read back on 2026-10-15. The user's later owner-only clarification
+supersedes the initial peer-approval setup: PR required, zero required peer
+approvals, no mandatory code-owner/last-pusher approval, resolved conversations,
+four strict CI checks, linear history, admin enforcement and no force/deletion.
+CODEOWNERS now routes review to the owner; server-side rules restrict main merges
+to the owner. CODEOWNERS changes take effect after integration into the base branch.
 See the [protection journal](docs/journal/2026-10-15-main-branch-protection-enforced.md).
-A protected production environment is still future delivery work. One CODEOWNER
-approval does not enforce two security reviews automatically.
+A protected production environment is still future delivery work. No optional
+review grants another collaborator permission to merge main.
 
 No commit, push, PR, branch-protection change, image publication or deployment is
 performed just by creating this foundation. Main-only signed/scanned image release,

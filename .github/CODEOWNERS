@@ -1,7 +1,5 @@
-# Verified repository collaborators with write access (2026-10-15).
-# Any listed teammate can review; GitHub excludes author self-approval.
-# A single owner would prevent that owner from obtaining an independent review.
-* @LahsenAitOiahmane @MAITO465 @Sultan-zd @4n4s2l2rn
-/.github/ @LahsenAitOiahmane @MAITO465 @Sultan-zd @4n4s2l2rn
-/infra/ @LahsenAitOiahmane @MAITO465 @Sultan-zd @4n4s2l2rn
-/backend/platform-security/ @LahsenAitOiahmane @MAITO465 @Sultan-zd @4n4s2l2rn
+# Owner-only review routing, requested on 2026-10-15.
+# GitHub forbids author self-approval, so a separate approval is not required.
+# Only this owner can merge main; its PR requirement and CI gates remain active.
+# CODEOWNERS routes reviews; server-side rulesets enforce branch write access.
+* @LahsenAitOiahmane

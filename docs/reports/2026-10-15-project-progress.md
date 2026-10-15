@@ -1,5 +1,11 @@
 # LabSphere progress report — 15 October 2026
 
+Later policy clarification, same day: the owner explicitly removed mandatory
+peer approval. Only Lahsen accepts/merges any PR, including his own, after CI;
+PR-only main updates and owner-only merge authority remain. Peer-review references
+in the original snapshot below are historical. See the current branch-access
+policy and owner-only-acceptance journal for the updated configuration.
+
 Audience: project owner and engineering team. Period: work recorded so far through
 15 October 2026, Africa/Casablanca. This is a delivery report, not a claim that
 LabSphere is production-ready. The status-report skill guided evidence-based

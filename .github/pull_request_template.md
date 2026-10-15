@@ -21,4 +21,8 @@ List affected data, configuration, deployment steps and rollback limitations.
 
 ## Review
 
-Request a teammate's independent review. No self-approval; no direct push to main.
+Request Lahsen's review and wait for Lahsen to accept/merge. Only
+@LahsenAitOiahmane can merge main; all four required CI checks must pass.
+For Lahsen-authored PRs, no teammate approval is required: the owner's explicit
+merge is acceptance. GitHub does not support author self-approval.
+Never push directly to main. Update your own branch from main before submission.
