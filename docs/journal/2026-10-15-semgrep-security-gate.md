@@ -72,8 +72,6 @@ run the engine. No real-engine/clean-source result is claimed yet. Publish only
 scoped implementation/doc paths, including the prior related entitlement audit;
 preserve unrelated prior journals. Record actual CI/engine outcomes separately.
 
-## Costs, rollback and next steps
-
 ## Real engine integration corrections and local evidence
 
 Published initial implementation b34abb6 normally to lahsen. PR run38820573967
@@ -104,12 +102,53 @@ Actual Windows Docker Desktop Linux-engine commands after corrections:
 - python -B build-config/run_sast.py scan: SAST_PASS,47 files scanned under the
  15-rule bounded project policy,0 findings. Sanitized ignored sast-report.json
   saved. This is not absence-of-vulnerability or full OWASP/CodeQL evidence.
--13 SAST policy tests pass after corrections; actionlint and source-only redacted
+- 13 SAST policy tests pass after corrections; actionlint and source-only redacted
   Gitleaks pass again. docker ps with the scanner ownership-label filter returned
   no containers: temporary scanner instances/snapshots removed, image cache retained.
 
 Ready to publish this correction and obtain fresh hosted CI evidence. Initial
 failed run history is preserved. Status remains In Progress pending evidence.
+
+## Final hosted verification and Jira
+
+Correction59efb18759c68a178f8dc97e91cdc66901b7befb passed both complete CI runs,
+all four required jobs green:
+
+- PR: https://github.com/LahsenAitOiahmane/LabSphere/actions/runs/38821272192
+- Push: https://github.com/LahsenAitOiahmane/LabSphere/actions/runs/38821266131
+
+Commands: gh run list/view, filtered completed job/run logs, gh pr view and
+read-only main protection/ref APIs. Hosted Linux printed
+SAST_ENGINE_TESTS_PASSED for all15 rule IDs, clean safe fixtures, ignored valid
+suppression annotations and rejected malformed Java; then SAST_PASS for47 source
+files with0 findings under this bounded rule pack. Sanitized artifact uploaded
+with7-day retention. Linux also ran48 guard tests with no skips; clean Java21
+Maven/quality/coverage and existing dependency/runtime scans passed, runtime guard
+confirmed7 application archives. Frontend test/build/audit and dependency-stack
+fresh startup/synthetic-row persistence remained green. No raw source report.
+
+Full Windows policy suite rerun after corrections:48 pass, zero skips. Local
+source scan occurred before the correction commit, so its ignored JSON records
+source HEADb34abb6 with unchanged backend/frontend source; journal above records
+the uncommitted runner fixes. Hosted results tie the complete committed runner
+to59efb18. Do not confuse local JSON's source-head field with a signed attestation.
+
+Jira: updated accepted scanner choice while preserving original criterion;
+comments10045 (published/pending),10046 (failure/correction/local proof),10047
+(both-run final proof). Discovered/read actual issue transitions, then used31
+to move SCRUM-73 In Progress→In Review. Assignee and future S1 membership unchanged;
+not Done and not silently inserted into S0.
+
+Main read-back:5e459f257985a88543af8b14ebc79b9b20ab8e4a unchanged. Required checks
+Backend quality/Frontend quality/Platform safety/Secret scan, strict=true,
+admin enforcement=true, required peer approvals=0. No protection write. PR2 open,
+auto-merge absent. CodeQL skipped, not counted passed; no Sonar rating/service.
+
+Also updated strategy04 to distinguish active Semgrep enforcement from future
+CodeQL/Sonar/full production gates. This final evidence-only documentation push
+can trigger new CI runs; evidence above refers to the tested implementation SHA.
+Only this journal and the related strategy change are staged; prior unrelated
+dirty journals remain untouched.
 
 ## Costs, rollback and next steps
 
@@ -118,6 +157,10 @@ visibility/ownership change or merge. Local image uses disk/RAM; CI uses normal
 GitHub runner/artifact allowance and is not guaranteed unlimited free compute.
 No live secrets/data or credentials are needed. Preserve required gate names;
 rollback only through a reviewed normal revert, not a bypass or main rewrite.
+Next: Jira-GitHub automation SCRUM-68, then remaining S0/delivery acceptance.
+S0, production readiness, comprehensive security, Kubernetes and ELK are not
+declared complete by this bounded source gate. No scanner containers remain;
+shared cached image and ignored sanitized local report are intentionally retained.
 
 ## References
 

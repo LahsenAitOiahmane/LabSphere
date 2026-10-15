@@ -4,6 +4,15 @@ Owner-only acceptance clarification, 2026-10-15: the active branch-access policy
 supersedes the earlier independent-peer approval proposal. Remaining workflow
 inventory below is a strategy, not a claim that every workflow is implemented.
 
+Active source-security choice: the owner approved offline Semgrep Community
+Edition in the required CI/Secret scan job instead of the unavailable private
+CodeQL entitlement. Gitleaks/Trivy/SpotBugs and coverage gates stay. The bounded
+15-rule policy and tested scope are in
+[source security](../../build-config/security/README.md). CodeQL remains optional
+and inactive; no Sonar server/rating, complete OWASP coverage or production
+security acceptance is claimed. SonarQube is a separate future quality-platform
+option, not a service deployed by this decision.
+
 ## Branch and release policy
 
 Long-lived branches are exactly `anas`, `lahsen`, `mohamed`, `sultan`, and `main`.
