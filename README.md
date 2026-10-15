@@ -91,7 +91,8 @@ MAITO465 -> mohamed, 4n4s2l2rn -> anas; LahsenAitOiahmane keeps access to all
 branches and is the only account allowed to merge to main. Teammates can still
 read the whole repository and review PRs, but cannot write other branches,
 force-push/delete branches or create release tags. Other branch names are
-owner-only unless a narrowly scoped bot exception is explicitly approved/applied.
+owner-only, except that the verified Dependabot app may manage dependabot/**
+branches. That bot exception does not include main, tags or human branches.
 See the [branch access policy](docs/github/branch-access-policy.md) for actual
 ruleset IDs, validation and automation limitations.
 

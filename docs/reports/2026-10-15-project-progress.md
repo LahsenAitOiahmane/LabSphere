@@ -123,8 +123,9 @@ Actions are SHA-pinned; reports have limited retention. Both POM and actual
 runtime-archive scans passed with no High/Critical findings at the recorded runs.
 That is not an OS/container scan or comprehensive security certification.
 CodeQL remains conditional/skipped, not passed. Dependabot configuration exists;
-its branch-writing ability is subject to the new ownership rules and an explicitly
-approved app exception, if added. No production credentials, deployment runner,
+after explicit approval, verified app29110 may manage only dependabot/** branches.
+Its active rule excludes main/human branches/tags and does not prove a scheduled
+dependency update has executed. No production credentials, deployment runner,
 image signing/provenance, registry publication or staging/prod promotion claimed.
 
 Verified pre-report runs on `0f1b42a`:

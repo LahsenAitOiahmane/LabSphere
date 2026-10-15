@@ -27,17 +27,24 @@ pusher, not the commit author name/email. Use individual accounts and MFA.
 | ownership - sultan | 25171623 | exact sultan; owner + Sultan-zd |
 | ownership - mohamed | 25171671 | exact mohamed; owner + MAITO465 |
 | ownership - anas | 25171673 | exact anas; owner + 4n4s2l2rn |
-| ownership - owner-only remaining branches | 25171676 | all branches except the three above; owner only |
-| branch history safety | 25171678 | all branches: no force update/deletion for teammates; owner bypass |
+| ownership - owner-only remaining branches | 25171676 | all other human branches; owner only; excludes protected bot namespace |
+| branch history safety | 25171678 | human/other branches: no force update/deletion for teammates; owner bypass |
 | release tags - owner only | 25171740 | all tags: creation/update/deletion owner only |
+| ownership - Dependabot namespace | 25172031 | dependabot/** only; owner + verified Integration29110 |
 
 Ownership rules restrict creation, updates and deletion using explicit User
 actors. The separate safety rule also prevents each teammate from force-pushing
 or deleting their own branch. The owner bypass applies only to these new narrow
 ownership/safety rules; it does not bypass the separate classic main protection.
-Unknown/new branch names, including nested feature branches, are owner-only.
-Dependabot branch exceptions, if approved/applied, are documented separately;
-do not broadly allow the write role, all apps, or all actors.
+Unknown/new human branch names, including nested feature branches, are owner-only.
+After explicit approval, Dependabot app29110 (verified GitHub-owned slug
+dependabot) may manage only its namespace. The actual recursive GitHub pattern
+is refs/heads/dependabot/**/*, verified against shallow and nested branch names.
+The global safety/catchall rules exclude that namespace so the app can perform
+its normal update/rebase/delete lifecycle. Its dedicated ownership rule still
+blocks all three teammates from writing there. No app bypass applies to main,
+human branches or tags. This is not proof that a scheduled update job has run.
+Do not broadly allow the write role, all apps, or all actors.
 
 ## Pull requests and reviews
 

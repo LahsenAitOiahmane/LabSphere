@@ -120,6 +120,12 @@ the impact and asked whether to add a narrowly scoped verified-app exception;
 do not claim dependency-update creation works until that is resolved. No broad
 app bypass should be added to main or other human branches.
 
+Later follow-up: user approved the scoped Dependabot exception. See
+2026-10-15-scoped-dependabot-branch-permissions.md for the separate creation,
+catchall/safety exclusions, validation and updated policy. Original six rules
+and their initial behavior above remain a historical record, not the final bot
+permission snapshot.
+
 ## Cost, rollback and next steps
 
 No Azure resource, paid GitHub plan, repository visibility or ownership change.
