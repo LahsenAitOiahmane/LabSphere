@@ -89,6 +89,23 @@ come from the new CI run and, later, a teammate's laptop validation.
 
 ## Publication and acceptance gates
 
+Initial implementation commit f8e8d757232229d0c803fc0b5f71311ffecf009d was explicitly
+staged (ten scoped files) and normally pushed to lahsen. Source-only redacted
+Gitleaks scan found no leaks. Updated Jira with implementation/local evidence,
+receipt10039, and initial run links38813034368/38813029833. Platform safety on
+the PR run has already passed real fresh Linux startup and a down/up verification;
+other jobs were still running when this intermediate observation was made.
+
+Self-review follow-up strengthens two claims before acceptance: normalized config
+now refuses secret symlinks without resolving both sides to the same outside
+target, and a CI-only persistence probe inserts one synthetic row in a new,
+allowlisted local_bootstrap_ci schema. It refuses execution outside GitHub CI or
+the numeric unique CI project namespace, refuses an existing probe schema, then
+recreates containers and checks that exact row plus in-memory credential hashes.
+No DROP, real data access, volume-delete or secret output. New tests cover the
+guard and secret redirect:23 Windows tests,19 pass/4 explicit platform skips;
+all23 are expected to execute on Linux. Record actual CI outcome separately.
+
 Stage only the known implementation/docs paths and this journal. Preserve prior
 uncommitted journal changes. Commit/push normally on lahsen; PR2 remains open.
 Record actual CI results/failures rather than treating source existence as success.

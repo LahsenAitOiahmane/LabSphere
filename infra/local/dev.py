@@ -273,7 +273,8 @@ class Project:
         require(set(model["services"]) == set(SERVICES), "Unexpected local Compose services.")
         require(set(model.get("secrets", {})) == set(SECRET_NAMES), "Unexpected local secret definitions.")
         for name, secret in model["secrets"].items():
-            require(Path(secret["file"]).resolve() == (self.secret_dir / name).resolve(),
+            reject_link(Path(secret["file"]))
+            require(Path(secret["file"]).resolve() == self.secret_dir.resolve() / name,
                     "Secret source is outside this local project.")
         for kind in ("networks", "volumes"):
             for resource in model[kind].values():

@@ -136,9 +136,7 @@ jobs:
         id: local-start
         run: python3 -B infra/local/dev.py --project labsphere-local-ci-${{ github.run_id }}-${{ github.run_attempt }} up
       - name: Verify idempotent restart with retained local data
-        run: |
-          python3 -B infra/local/dev.py --project labsphere-local-ci-${{ github.run_id }}-${{ github.run_attempt }} down
-          python3 -B infra/local/dev.py --project labsphere-local-ci-${{ github.run_id }}-${{ github.run_attempt }} up
+        run: python3 -B infra/local/ci_persistence.py --project labsphere-local-ci-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Stop only this disposable CI project (retain volumes until runner teardown)
         if: ${{ always() && steps.local-start.outcome != 'skipped' }}
         run: python3 -B infra/local/dev.py --project labsphere-local-ci-${{ github.run_id }}-${{ github.run_attempt }} down

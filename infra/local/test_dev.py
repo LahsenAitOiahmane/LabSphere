@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import patch
 
 import dev
+import ci_persistence
 
 
 class LocalDevTests(unittest.TestCase):
@@ -191,6 +192,27 @@ class LocalDevTests(unittest.TestCase):
         model = self.config_model(project)
         with patch.object(project, "compose", return_value=subprocess.CompletedProcess([], 0, json.dumps(model), "")):
             self.assertEqual(project.check_config()["name"], project.name)
+
+    @unittest.skipIf(os.name == "nt", "Creating symlinks requires extra Windows privilege")
+    def test_config_cannot_follow_secret_symlink_outside_project(self):
+        project = self.project()
+        project.secret_dir.mkdir(parents=True)
+        target = self.repo / "outside-fixture"
+        target.write_text("not-a-credential")
+        (project.secret_dir / dev.SECRET_NAMES[0]).symlink_to(target)
+        model = self.config_model(project)
+        with patch.object(project, "compose", return_value=subprocess.CompletedProcess([], 0, json.dumps(model), "")):
+            with self.assertRaisesRegex(dev.LocalError, "symlink"):
+                project.check_config()
+
+    def test_persistence_probe_is_not_a_general_developer_database_write(self):
+        for project, enabled in (("labsphere-local", "true"), ("labsphere-dev", "true"),
+                                 ("labsphere-local-ci-123-1", "false")):
+            with self.subTest(project=project, enabled=enabled), patch.dict(os.environ, {"GITHUB_ACTIONS": enabled}):
+                with self.assertRaisesRegex(dev.LocalError, "restricted"):
+                    ci_persistence.check_ci_scope(project)
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
+            ci_persistence.check_ci_scope("labsphere-local-ci-123-1")
 
     def test_public_ports_remote_secrets_external_resources_and_unsafe_binds_refused(self):
         project = self.project()

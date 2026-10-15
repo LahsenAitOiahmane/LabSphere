@@ -144,7 +144,11 @@ Blob access or business authorization; those have separate implementation tasks.
 
 CI's Platform safety check tests helper safeguards, starts all four dependencies
 from empty project volumes, runs positive/negative auth and isolation checks,
-then performs down/up and verifies again with retained data. Cleanup removes only
+then performs down/up and verifies again with retained data. A CI-only synthetic database row and
+in-memory credential fingerprints prove actual data/credential persistence, not
+merely recreation of an empty schema. The probe refuses normal laptop project
+names and execution outside GitHub CI. It never drops a schema or overwrites
+existing probe data. Cleanup removes only
 that unique CI project's containers/network; volumes disappear with the disposable
 runner, not by pruning the developer's machine. Images match the VM's pinned image
 digests, while ports/secrets/resource names are separate. No VM deployment occurs.
