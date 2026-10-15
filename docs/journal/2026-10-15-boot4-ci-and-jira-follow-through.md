@@ -50,8 +50,33 @@ validation passed without starting services. Frontend checks are being rerun.
 Main protection read-back still confirms strict checks and independent review.
 Updated README's stale bootstrap-only protection/ownership text to actual state.
 
-Pending: targeted staging/commit, personal-branch push, actual CI results,
-review-request URL and Jira write receipts. The preceding migration journal
+Frontend rerun passed: typecheck, ESLint, Prettier, 2 tests, production build and
+npm audit (0 vulnerabilities). Explicit `git add -- <known paths>` staged48 known
+files; staged diff/check inspected. `git commit` created095d149e8cb4f589c20dc7c5ecbfc6a35dc129c4;
+`git push origin HEAD:lahsen` succeeded without force. No direct main write.
+
+`gh pr create --base main --head lahsen --draft --body-file .tools/boot4-pr-body.md`
+created https://github.com/LahsenAitOiahmane/LabSphere/pull/2; attached to this chat.
+The PR necessarily includes earlier personal-branch foundation commits not yet in
+main, disclosed in its body. Initial push run38751367095 and PR run38751478915
+started. Frontend, Platform safety and Secret scan succeeded on the initial push;
+backend was still building. CodeQL's optional analyze job was skipped, not passed.
+Added SCRUM-67 evidence comment10020 with protection, commit, draft PR and CI URLs.
+
+Strict protection reports the branch behind main. `git log HEAD..origin/main` and
+`git diff HEAD...origin/main` show only earlier merge commit5e459f2, no new file
+content. Merge origin/main into the personal branch with `git merge --no-commit`
+then a normal commit, not rebase/force-push. Main remains untouched; eventual PR
+integration must use squash to preserve main's required linear history.
+
+Found a generated frontend/tsconfig.tsbuildinfo already tracked by the bootstrap
+commit despite the new ignore rule. `git rm --cached -- frontend/tsconfig.tsbuildinfo`
+stops tracking only; the local cache remains, and prior content remains in Git
+history. This prevents stale generated compiler state from entering a clean CI
+checkout; no source or user data is deleted.
+
+Pending: synchronized-head CI results, independent review and final Jira receipts.
+The preceding migration journal
 records a successful clean Java 21 build (15 tests) but a local Trivy database
 download timeout. This is not evidence that security findings have been fixed.
 All new remote scan findings must be evaluated without ignoring High/Critical
