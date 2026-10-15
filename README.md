@@ -86,11 +86,19 @@ Never rerun the first-use disk bootstrap to start development.
 
 ## Branches, reviews and CI
 
-Human developers push to anas, lahsen, mohamed or sultan. Changes reach main only
-through reviewed PRs. Use titles such as feat(equipment): SCRUM-77 add equipment
+Active GitHub rulesets enforce human branch ownership: Sultan-zd -> sultan,
+MAITO465 -> mohamed, 4n4s2l2rn -> anas; LahsenAitOiahmane keeps access to all
+branches and is the only account allowed to merge to main. Teammates can still
+read the whole repository and review PRs, but cannot write other branches,
+force-push/delete branches or create release tags. Other branch names are
+owner-only unless a narrowly scoped bot exception is explicitly approved/applied.
+See the [branch access policy](docs/github/branch-access-policy.md) for actual
+ruleset IDs, validation and automation limitations.
+
+Changes reach main only through reviewed PRs. Use titles such as feat(equipment): SCRUM-77 add equipment
 creation. Jira's actual project key is SCRUM, despite CAC examples in old proposals.
-Use squash merges. Dependency bot PRs are allowed; this does not authorize humans
-to push directly to main.
+Use squash merges. Owner-only merge authority preserves required checks and
+independent review; it does not authorize direct pushes to main or self-approval.
 
 CI runs for personal-branch/main pushes, PRs to main and merge queues. Four stable
 checks: Backend quality, Frontend quality, Platform safety, Secret scan. Tests and
@@ -102,7 +110,9 @@ Trivy checks both Maven dependencies and packaged runtime archives. A coverage
 guard requires every executable service JAR to appear with a package inventory;
 both JSON scan reports are retained with backend reports. Gitleaks scans history
 and checkout.
-Dependabot proposes Maven/npm/Action/Docker updates weekly. Actions are SHA-pinned.
+Dependabot is configured to propose Maven/npm/Action/Docker updates weekly;
+its branch-writing permissions must also satisfy the active rulesets.
+Actions are SHA-pinned.
 
 CodeQL is prepared but disabled unless ENABLE_CODEQL=true and the private repo has
 the required entitlement enabled. A skipped scan is NOT a passing security gate.
@@ -150,6 +160,9 @@ to be added. Do not expose the seven backend ports publicly.
 5. Add container build/scan/sign/publish and staging promotion from main, then
    the remaining domain slices and observability as documented.
 
-Keep S0 open until all six acceptance scopes are met. Cloud operator work may be
+Keep S0 open until all outstanding acceptance scopes are met. Cloud operator work may be
 Done independently while Terraform, CI, local portability and integration remain.
 Every task must have a new docs/journal Markdown entry with actual validation.
+
+See the [15 October progress report](docs/reports/2026-10-15-project-progress.md)
+for the evidence-backed work-so-far summary and remaining delivery gaps.
