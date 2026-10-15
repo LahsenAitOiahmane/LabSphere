@@ -133,6 +133,12 @@ Dependabot is configured to propose Maven/npm/Action/Docker updates weekly;
 its branch-writing permissions must also satisfy the active rulesets.
 Actions are SHA-pinned.
 
+The required Secret scan job also runs offline Semgrep CE with15 repository-owned
+blocking security rules, real positive/negative engine fixtures and complete-file
+scan validation. See the [source-security policy](build-config/security/README.md).
+This is the owner's approved private-repo SAST choice, not CodeQL equivalence,
+an exhaustive vulnerability audit or a Sonar quality-rating claim.
+
 CodeQL is prepared but disabled unless ENABLE_CODEQL=true and the private repo has
 the required entitlement enabled. A skipped scan is NOT a passing security gate.
 There are no cloud credentials, PR deployment permissions or VM self-hosted runners.
