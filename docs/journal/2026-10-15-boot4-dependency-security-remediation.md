@@ -1,6 +1,7 @@
 # Boot 4 dependency remediation and runtime scan coverage
 
-Date: 2026-10-15 (Africa/Casablanca). Status: implementation/validation in progress.
+Date: 2026-10-15 (Africa/Casablanca). Status: patched dependencies and runtime
+coverage verified locally and in GitHub; independent review pending.
 
 ## Trigger and evidence
 
@@ -82,6 +83,15 @@ or scan disabled. Rerun full CI on the corrected guard before ready-for-review.
 Jira SCRUM-71/73 comments10022/10023 record the first failed scan and remediation.
 The failed scan is recorded as failed, not superseded retroactively.
 No Done transition, production deployment or main write is authorized by a pass.
+
+Final code verification: corrected guard commit3abc93e passed PR run38754767281
+and push run38754754774, all4 required jobs. Downloaded final backend-reports:
+POM and runtime reports each0 High/Critical findings; all7 archives verified by
+their package file paths. The three patched dependency versions each appear7
+times in the runtime inventory, once per application. No vulnerable patch was
+merely hidden by a changed scanner target. Actual final Surefire reports contain
+15 Java tests across9 suites, no failures/errors/skips. PR2 is ready for independent
+review; SCRUM-71 In Review and SCRUM-73 still In Progress (CodeQL not active).
 
 ## Cost / rollback / cleanup
 

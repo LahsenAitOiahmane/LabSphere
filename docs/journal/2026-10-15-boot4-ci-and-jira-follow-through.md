@@ -1,6 +1,7 @@
 # Boot 4 GitHub validation and Jira follow-through
 
-Date: 2026-10-15 (Africa/Casablanca). Status: in progress.
+Date: 2026-10-15 (Africa/Casablanca). Status: code published and CI verified;
+PR ready for independent review. S0 acceptance remains incomplete.
 
 ## Authorization and scope
 
@@ -89,7 +90,51 @@ administrator audit; user says they did not remove it. Separate visibility journ
 records key+ID404, complete visible inventory, limited search and unauthenticated
 browser fallback. No replacement created and no S0 requirement silently dropped.
 
-Pending: corrected-head CI results, independent review and final Jira receipts.
+## Verified review hand-off
+
+Corrected code commit3abc93e1cab622236a097a550d508e2f5f3626f4 passed both runs:
+
+- PR CI: https://github.com/LahsenAitOiahmane/LabSphere/actions/runs/38754767281
+- Personal-branch push CI: https://github.com/LahsenAitOiahmane/LabSphere/actions/runs/38754754774
+
+All4 required jobs succeeded: Backend quality, Frontend quality, Platform safety,
+Secret scan. Downloaded backend-reports with gh run download;9 Surefire suites,
+15 Java tests and0 failures/errors/skips. Both JSON Trivy reports contain0
+High/Critical findings. Replayed the corrected runtime guard against the actual
+report: all7 executable JARs covered. The CI guard's7 regression tests passed.
+These are dependency findings, not container/OS/production security certification.
+CodeQL remains SKIPPED and is not counted among the four required successes.
+
+Updated PR2 body with the real evidence/history, marked ready using gh pr ready,
+and requested peer reviews from verified collaborators MAITO465, Sultan-zd and
+4n4s2l2rn. Server read-back: isDraft=false, REVIEW_REQUIRED, merge state BLOCKED
+as expected while approval is missing. Only1 independent approval is required.
+Main still5e459f257985a88543af8b14ebc79b9b20ab8e4a; no merge/deployment performed.
+
+Jira current status was read again through primary JQL before transitions. Earlier
+per-issue transition lists confirmed31=In Review. A refresh via executeRead timed
+out; did not treat that as success or issue duplicate writes. Primary JQL and
+transition/comment tools subsequently succeeded. Returned transition states:
+
+| Issue | State after this task | Remaining acceptance / evidence receipt |
+|---|---|---|
+| SCRUM-67 | In Review | Independent PR approval; comment10024 |
+| SCRUM-70 | In Review | Source review and actual deployment acceptance; comment10025 |
+| SCRUM-71 | In Review | Pipeline review and original new-code coverage criterion; comment10026 |
+| SCRUM-73 | In Progress, unchanged | CodeQL conditional/entitlement gap; comment10027 |
+| SCRUM-58 | In Progress, unchanged | S0 summary and open gaps; comment10028 |
+
+In Review is a technical review queue, not Done. The current Maven80% gate is
+per non-bootstrap module, not a dedicated changed-line/differential gate; that
+original acceptance distinction is explicitly recorded on SCRUM-71, not silently
+rewritten. Application deployment and real Keycloak token-flow acceptance are
+also not claimed. Existing assignees, estimates, dates and sprint placement were
+not changed. The4 earlier Done operator tasks were not duplicated or reclosed.
+
+Only documentation is updated after the verified code commit to record these
+receipts. Push that journal/ADR follow-up normally to lahsen; required CI will run
+again on the documentation head. No code/configuration differs from verified3abc93e.
+
 The preceding migration journal
 records a successful clean Java 21 build (15 tests) but a local Trivy database
 download timeout. This is not evidence that security findings have been fixed.

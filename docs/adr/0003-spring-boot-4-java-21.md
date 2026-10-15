@@ -1,8 +1,9 @@
 # ADR-003: Spring Boot 4 foundation, Java 21 retained
 
-Date: 2026-10-15. Status: approved by user; implemented and build-verified on
-Java 21. Remote CI acceptance is under verification; no production-readiness
-or merge clearance is implied.
+Date: 2026-10-15. Status: approved by user; implemented and verified on Java 21
+locally and in GitHub CI, including POM and packaged-JAR vulnerability gates.
+Independent PR review is pending; no production-readiness or merge approval is
+implied. See the follow-through and remediation journals for exact run evidence.
 
 ## Decision
 

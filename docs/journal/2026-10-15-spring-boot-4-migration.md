@@ -1,8 +1,13 @@
 # Spring Boot 4 migration and vulnerability gate
 
 Date: 2026-10-15, Africa/Casablanca.
-Status: implemented; clean Java 21 build verified; vulnerability scan unverified
-because its database download timed out. Not cleared for merge or production.
+Status at the original local hand-off: implemented; clean Java 21 build verified;
+local vulnerability scan unavailable because its database download timed out.
+Subsequent same-day GitHub validation and dependency patches are recorded in
+[the follow-through journal](2026-10-15-boot4-ci-and-jira-follow-through.md) and
+[the remediation journal](2026-10-15-boot4-dependency-security-remediation.md).
+Those later runs verified both dependency scans; independent review and production
+acceptance are still separate. Original local command results below are historical.
 
 ## Authorization and reason
 

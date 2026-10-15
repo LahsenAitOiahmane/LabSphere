@@ -47,11 +47,26 @@ and must be checked against existing tickets before adding narrow new stories.
 
 ## Changes and validation
 
-Pending. Record actual writes, issues, command results, failures and evidence here.
-No completion claimed from proposed source files, a PR without approval, or skipped
-checks. No deployment, Azure modification, subscription purchase or credential
-transfer authorized merely by this journal. Every meaningful later task needs its
-own journal entry before it is considered complete.
+Later execution applied and independently read back main protection; committed
+the four verified review owners. Existing Done operator tasks109-112 were moved
+into S0 under the user's scope instruction, not recreated. Original sprint
+ordering/dates stayed unchanged. The later visible inventory has9 S0 issues because
+SCRUM-72 became inaccessible (key and original ID10071 both404); user did not
+remove it, and no duplicate was fabricated. See its dedicated visibility journal.
+
+The user approved Boot4: migrated to4.1.1 / Java21, then patched Tomcat11.0.27 and
+Jackson3.1.7 after real findings. Added actual runtime archive scans and fail-closed
+coverage checks, resolving a Trivy JSON grouping mistake through regression tests.
+Code commit3abc93e passed all4 required checks in push and PR CI. PR2 is ready,
+independent review requested; SCRUM-67/70/71 are In Review, not Done. Security73
+remains In Progress because CodeQL is skipped. No merge or deployment.
+
+S0 remains incomplete: human review/deployment acceptance, original differential
+coverage requirement, real Jira-GitHub automation68, portable development-stack
+acceptance69 and the missing IaC story need resolution. See
+[the detailed follow-through](2026-10-15-boot4-ci-and-jira-follow-through.md) for
+run/PR links, exact Jira receipts and limitations. These later records supersede
+the initial observations above, not their historical outcomes.
 
 ## Cost / rollback / next steps
 
