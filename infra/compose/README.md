@@ -1,5 +1,8 @@
 # Private development dependencies
 
+VM operator guide only. Developers on laptops should use
+[the separate local setup](../local/README.md), not root-owned VM secret paths.
+
 PostgreSQL, RabbitMQ, Redis and Keycloak for vm-labsphere-dev-01. This is a
 development stack, not a publicly exposed production configuration.
 Images are pinned by digest. No real application data should be loaded until
@@ -11,7 +14,8 @@ backup/restore and identity administration have been configured.
 - Secrets: /srv/labsphere/config/secrets (root-only directory)
 - PostgreSQL/RabbitMQ: named volumes under /var/lib/docker on the managed disk
 - Redis: disposable authenticated cache, no persistence
-- Documents: Azure Blob Storage selected, not provisioned yet (see ADR-002)
+- Documents: Azure Blob Storage provisioned by the owner and VM identity access
+  smoke-tested; business document-service adapter remains pending (see ADR-002)
 
 The repository's infra/scripts/deploy-dev-dependencies.sh generates missing
 64-character hex credentials once, validates configuration, pulls pinned images
@@ -40,12 +44,13 @@ for these ports should be added. PostgreSQL and Redis have no host port bindings
 use compose exec for administration. A separate reviewed development overlay can
 add local database access later if required.
 
-Bootstrap usernames: Keycloak `bootstrap-admin`; RabbitMQ `labsphere_admin`.
-To view the corresponding password privately in your own SSH terminal, use
-`sudo cat /srv/labsphere/config/secrets/keycloak_admin_password` or
-`sudo cat /srv/labsphere/config/secrets/rabbitmq_admin_password`. Do not paste
-the output into chats, tickets, logs or commits. Create a permanent administrator
-and remove the temporary Keycloak bootstrap administrator before real use.
+The VM's permanent Keycloak administrator is now `lahsen-admin`; OTP presence and
+removal of the temporary `bootstrap-admin` were verified in the handover journal.
+The retained bootstrap-password file is not the permanent account's password.
+RabbitMQ's operator username remains `labsphere_admin`. Use the owner's approved
+private operator access; never copy VM passwords into laptop configuration or
+paste credentials into chats, tickets, logs or commits. The local-only Keycloak
+administrator is a different account/dataset, documented in infra/local.
 
 Realm `cac` contains DIRECTEUR, QUALITE, RESPONSABLE_POLE, TECHNICIEN and
 UTILISATEUR. The local SPA client `labsphere-frontend-dev` requires PKCE and uses

@@ -15,6 +15,7 @@ tmp/
 *.dump
 __pycache__/
 .tools/
+/.labsphere-local/
 **/target/
 **/node_modules/
 **/dist/

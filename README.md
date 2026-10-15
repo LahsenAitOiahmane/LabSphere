@@ -34,6 +34,17 @@ an implemented domain. platform-security contains no shared business model.
 
 ## Prerequisites and local checks
 
+Start local dependencies with Python3.12+ and a local Linux Docker engine:
+
+```powershell
+py -3 infra/local/dev.py up
+```
+
+This creates only local development credentials and validates four healthy
+dependencies. Linux/macOS use python3. See the [laptop setup guide](infra/local/README.md)
+for prerequisites, ports, safe lifecycle and troubleshooting. It does not deploy
+or read secrets from the Azure VM. Application start commands follow below.
+
 Java 21 recommended (compile target 21; Boot-compatible JDK 21-25 accepted),
 Node >=22.12 (CI uses Node 24 LTS), Git. Maven 3.9.16 is checksum-pinned by its
 generated wrapper; no global Maven install needed. Frontend lockfile is committed.
@@ -81,7 +92,8 @@ localhost:8081 through an SSH tunnel. No application service is deployed by CI.
   allowlist and SPA login are separate implementation steps, not completed here.
 
 The VM operator dependency stack is documented in [infra/compose](infra/compose/README.md).
-It expects root-owned VM secret paths; it is NOT a fresh-laptop one-command setup.
+It expects root-owned VM secret paths; use [infra/local](infra/local/README.md)
+for fresh-laptop development, not the VM operator deployment script.
 Never rerun the first-use disk bootstrap to start development.
 
 ## Branches, reviews and CI

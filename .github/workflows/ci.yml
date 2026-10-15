@@ -115,7 +115,7 @@ jobs:
   platform:
     name: Platform safety
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -130,6 +130,18 @@ jobs:
         run: find infra -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
       - name: Validate dependency Compose without starting services
         run: docker compose -f infra/compose/compose.yaml config --quiet
+      - name: Test portable local bootstrap safeguards
+        run: python3 -B -m unittest discover -s infra/local -p 'test_*.py'
+      - name: Start and verify fresh local dependencies
+        id: local-start
+        run: python3 -B infra/local/dev.py --project labsphere-local-ci-${{ github.run_id }}-${{ github.run_attempt }} up
+      - name: Verify idempotent restart with retained local data
+        run: |
+          python3 -B infra/local/dev.py --project labsphere-local-ci-${{ github.run_id }}-${{ github.run_attempt }} down
+          python3 -B infra/local/dev.py --project labsphere-local-ci-${{ github.run_id }}-${{ github.run_attempt }} up
+      - name: Stop only this disposable CI project (retain volumes until runner teardown)
+        if: ${{ always() && steps.local-start.outcome != 'skipped' }}
+        run: python3 -B infra/local/dev.py --project labsphere-local-ci-${{ github.run_id }}-${{ github.run_attempt }} down
 
   secrets:
     name: Secret scan
