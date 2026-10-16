@@ -11,13 +11,16 @@ offered; destination space has not been supplied, so none is silently published.
 Portable local dependencies and the Java21/Boot4 + React source foundation are
 usable for feature development. Main is not yet that foundation: PR2 remains
 unmerged; teammates must not assume they already received it. The newest delivery
-code had a push coverage failure, corrected locally with an added behavioral
-test, and is pending fresh CI. Do not merge/synchronize until the exact final
+code had a push coverage failure, corrected with an added behavioral test.
+Candidate d646ef5 passes all four required push and PR CI jobs. Subsequent actual
+VM image scanning found an OS-level OpenSSL issue; the package fix and scanner
+scratch correction require a new candidate scan and fresh CI. Do not merge/synchronize until the exact final
 head is green and the owner accepts it. No destructive synchronization is allowed.
 
 Azure dependencies are healthy after the user started the VM. The new application
-delivery controller is installed but timer disabled; private authentication and
-real runtime delivery acceptance are not complete. No public application, HTTPS,
+delivery controller is installed but timer disabled; authenticated API preflight
+passed and correctly waits for qualifying main CI. Real runtime delivery acceptance
+is not complete. No public application, HTTPS,
 domain features or production readiness is implied by working cloud dependencies.
 
 ## In Review acceptance decisions
@@ -65,7 +68,9 @@ Manual GitHub configuration: a fine-grained token for only LabSphere with
 Contents-read/Actions-read, entered only through the VM's private hidden prompt.
 An exposed token must be revoked/replaced, never reused. No administrator token,
 GitHub deployment secret, public SSH allowlist expansion or paid runner required.
-Actual private-repo access and main build/run must pass before Done for delivery.
+Private-repo API read access passed; actual main build/run must pass before Done
+for delivery. Owner revocation of the previously exposed credential remains
+unverified; the credential must not be reused.
 
 ## Safe main/branch handoff sequence
 
@@ -95,10 +100,19 @@ deliverable, once their accepted main foundation is actually handed off.
 Acceptance references: Jira comments10052-10054, hosted original head272eeb7
 PR38821960095/push38821952315 and branch-rule readback. Newer85c098e PR CI passes
 38833104700 but push38833101130 fails66.67% changed-line coverage, fixed by a
-new discovery test without lowering gates. Local Java21 clean verify and targeted
-library verify,62 build-policy and13 delivery tests pass. VM initial checksum
+new discovery test without lowering gates. Corrected d646ef5 push38949065671
+and PR38949078473 now both pass all four required jobs; metadata38949078599 also
+passes. CodeQL38949078670 remains skipped. Local Java21 clean verify and targeted
+library verify,62 build-policy and14 delivery tests pass. VM initial checksum
 failure/repaired Docker source build are documented, not concealed. Latest hosted
 and deployment results are appended when available.
+
+The new image gate first exposed insufficient scanner temporary space; database
+scratch now uses the existing private persistent scanner cache. Once scanning
+completed, it blocked HIGH CVE-2026-84782 in the runtime base's libssl3. A signed
+package update/minimum version assertion is implemented; no finding suppressed.
+See [Ubuntu fix](https://ubuntu.com/security/notices/USN-8847-1). Rescan pending;
+no application runtime or automated-main success is claimed from earlier CI alone.
 
 No new Azure SKU, cloud role, NSG port or paid scanner/runner. Existing VM/disks/IP
 still bill, builds/scans consume CPU/network/disk and CI/Jira use allowances.
@@ -107,3 +121,5 @@ use; limits alone are not measured capacity or an availability guarantee.
 
 Detailed execution/provenance/recovery:
 [task journal](../journal/2026-10-16-readiness-review-and-azure-delivery.md).
+Current VM candidate/authentication/runtime continuation:
+[validation journal](../journal/2026-10-16-vm-candidate-runtime-validation.md).

@@ -124,12 +124,26 @@ The build stage installs unzip so Maven's pinned ZIP checksum is checked against
 the ZIP even on a minimal Linux image; do not remove/bypass checksum validation.
 Build-only apt packages come from the pinned base's configured signed Ubuntu
 repositories at build time; this is not a bit-for-bit reproducible offline build.
+The pinned runtime base also needs the signed Ubuntu `libssl3` update, with
+minimum version3.0.2-0ubuntu1.30 asserted during build. The original base's1.29
+package was blocked by the actual image scan for CVE-2026-84782; see
+[Ubuntu USN-8847-1](https://ubuntu.com/security/notices/USN-8847-1). Only that
+affected runtime package is updated; newer signed versions may be selected.
+All resulting images still require the complete High/Critical scan.
 
 Before changing running apps, each built image is scanned from a saved image tar
 by pinned Trivy0.76.0 with High/Critical blockers. Scanner has no Docker socket,
-root privileges or host secrets. It needs outbound access for its vulnerability
+root privileges or host secrets. `TMPDIR=/cache` puts large database/download
+temporary files on the existing private persistent scanner cache, not RAM. Both
+128MiB and1GiB tmpfs-only attempts failed the real Java DB download; do not solve
+this by allocating unbounded RAM. Memory remains bounded at2GiB and general
+`/tmp` at128MiB. Persistent scratch/cache usage has the same16GiB pre-build free
+space guard and operator retention requirements, not a separate filesystem quota.
+This follows [Trivy temporary-space guidance](https://trivy.dev/docs/latest/references/troubleshooting/).
+It needs outbound access for its vulnerability
 database; this is not the separate offline Semgrep source scan. Per-image pass
-summaries record image ID/scanner; only the controller-created scan tar is removed.
+summaries record image ID/scanner. Private per-image scan logs retain success or
+failure evidence; only the controller-created scan tar is removed.
 Scanner failure blocks deployment; no ignore-unfixed or vulnerability allowlist.
 
 The root-installed controller renders Compose itself rather than executing an

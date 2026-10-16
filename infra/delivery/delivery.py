@@ -145,14 +145,19 @@ def scan_image(image, release, cache):
     command(["docker", "image", "save", "-o", str(archive), image], timeout=300)
     archive.chmod(0o644)  # parent is root-only; container sees only this explicit mount
     try:
-        command(["docker", "run", "--rm", "--user", "10001:10001", "--cap-drop=ALL",
-                 "--security-opt=no-new-privileges:true", "--read-only", "--memory=1g", "--cpus=1",
-                 "--pids-limit=256", "--tmpfs", "/tmp:rw,size=128m,mode=1777",
-                 "--mount", f"type=bind,src={archive},dst=/image.tar,readonly",
-                 "--mount", f"type=bind,src={cache},dst=/cache", TRIVY,
-                 "image", "--input", "/image.tar", "--cache-dir", "/cache", "--no-progress",
-                 "--scanners", "vuln", "--severity", "HIGH,CRITICAL", "--exit-code", "1",
-                 "--format", "json"], timeout=900)
+        # DB downloads exceed small tmpfs limits. Use only the already-mounted
+        # private disk cache for Trivy temporary files, not unbounded RAM tmpfs.
+        evidence = release / (image.replace(":", "-") + "-scan.log")
+        with evidence.open("wb") as log:
+            command(["docker", "run", "--rm", "--user", "10001:10001", "--cap-drop=ALL",
+                     "--security-opt=no-new-privileges:true", "--read-only", "--memory=2g", "--cpus=1",
+                     "--pids-limit=256", "--tmpfs", "/tmp:rw,size=128m,mode=1777",
+                     "--env", "TMPDIR=/cache",
+                     "--mount", f"type=bind,src={archive},dst=/image.tar,readonly",
+                     "--mount", f"type=bind,src={cache},dst=/cache", TRIVY,
+                     "image", "--input", "/image.tar", "--cache-dir", "/cache", "--no-progress",
+                     "--scanners", "vuln", "--severity", "HIGH,CRITICAL", "--exit-code", "1",
+                     "--format", "json"], output=log, timeout=900)
         summary = release / (image.replace(":", "-") + "-scan.json")
         summary.write_text(json.dumps({"image": image, "scanner": TRIVY,
                                        "blocked_severities": ["HIGH", "CRITICAL"], "passed": True}), encoding="utf-8")

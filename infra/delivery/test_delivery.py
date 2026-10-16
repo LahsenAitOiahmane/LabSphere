@@ -95,6 +95,45 @@ class ManifestTest(unittest.TestCase):
                 self.assertIn("keycloak:8080", service["environment"]["OIDC_JWK_SET_URI"])
 
 
+class ScannerTest(unittest.TestCase):
+    def test_bounded_scanner_retains_evidence_and_cleans_only_its_archive(self):
+        for fail in (False, True):
+            with self.subTest(fail=fail), tempfile.TemporaryDirectory() as directory:
+                release = Path(directory)
+                cache = release / "cache"
+                cache.mkdir()
+                sentinel = cache / "keep"
+                sentinel.write_text("retained")
+
+                def fake_command(arguments, **kwargs):
+                    if arguments[:3] == ["docker", "image", "save"]:
+                        Path(arguments[4]).write_bytes(b"disposable image fixture")
+                    else:
+                        self.assertIn("--memory=2g", arguments)
+                        self.assertIn("/tmp:rw,size=128m,mode=1777", arguments)
+                        self.assertEqual(arguments[arguments.index("--env") + 1], "TMPDIR=/cache")
+                        self.assertIn("--read-only", arguments)
+                        self.assertNotIn("--ignore-unfixed", arguments)
+                        self.assertIn("HIGH,CRITICAL", arguments)
+                        kwargs["output"].write(b"synthetic scanner evidence")
+                        if fail:
+                            raise d.DeliveryError("synthetic scan failure")
+                    return ""
+
+                with patch.object(d, "command", side_effect=fake_command):
+                    if fail:
+                        with self.assertRaises(d.DeliveryError):
+                            d.scan_image(IMAGE, release, cache)
+                    else:
+                        d.scan_image(IMAGE, release, cache)
+                self.assertFalse((release / "scan-image.tar").exists())
+                self.assertEqual(sentinel.read_text(), "retained")
+                prefix = IMAGE.replace(":", "-")
+                self.assertEqual((release / (prefix + "-scan.log")).read_bytes(),
+                                 b"synthetic scanner evidence")
+                self.assertEqual((release / (prefix + "-scan.json")).exists(), not fail)
+
+
 class ArchiveTest(unittest.TestCase):
     def archive(self, directory, name="backend/file.txt", kind=tarfile.REGTYPE, duplicates=False):
         path = Path(directory) / "source.tar"
