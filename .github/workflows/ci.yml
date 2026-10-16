@@ -1,0 +1,191 @@
+name: CI
+
+on:
+  push:
+    branches: [main, anas, lahsen, mohamed, sultan]
+  pull_request:
+    branches: [main]
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  backend:
+    name: Backend quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          # Measure/build the PR head, not a synthetic merge with shifted line numbers.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          fetch-tags: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Test runtime scan and changed-code coverage guards
+        run: python3 -B -m unittest discover -s build-config -p 'test_*.py'
+      - name: Build, test, format, Checkstyle, SpotBugs and 80% JaCoCo gate
+        id: backend-build
+        run: bash ./mvnw -B -ntp clean verify
+      - name: Scan Maven dependencies for High/Critical vulnerabilities
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          scan-type: fs
+          scan-ref: backend
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: false
+          version: v0.76.0
+          format: json
+          output: backend-pom-trivy.json
+          list-all-pkgs: true
+      - name: Scan packaged runtime archives for High/Critical vulnerabilities
+        id: runtime-scan
+        if: ${{ !cancelled() && steps.backend-build.outcome == 'success' }}
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          scan-type: rootfs
+          scan-ref: backend
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: false
+          version: v0.76.0
+          format: json
+          output: backend-runtime-trivy.json
+          list-all-pkgs: true
+          timeout: 10m
+      - name: Require scan coverage of every executable application JAR
+        if: ${{ !cancelled() && steps.runtime-scan.outcome == 'success' }}
+        run: python3 -B build-config/verify_runtime_scan.py backend-runtime-trivy.json
+      - name: Require 80% coverage on changed executable backend Java lines
+        if: ${{ !cancelled() && steps.backend-build.outcome == 'success' }}
+        run: python3 -B build-config/verify_changed_coverage.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
+        if: always()
+        with:
+          name: backend-reports
+          path: |
+            backend/**/target/surefire-reports/
+            backend/**/target/site/jacoco/
+            backend/**/target/spotbugsXml.xml
+            backend/**/target/checkstyle-result.xml
+            backend-pom-trivy.json
+            backend-runtime-trivy.json
+            backend-changed-coverage.json
+          retention-days: 7
+
+  frontend:
+    name: Frontend quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=high
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
+        if: always()
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
+          retention-days: 7
+
+  platform:
+    name: Platform safety
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m compileall -q infra/scripts
+      - name: Test backup safety using disposable fixtures only
+        run: sudo python3 infra/scripts/test-postgres-backup.py
+      - name: Check shell syntax
+        run: find infra -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
+      - name: Validate dependency Compose without starting services
+        run: docker compose -f infra/compose/compose.yaml config --quiet
+      - name: Test portable local bootstrap safeguards
+        run: python3 -B -m unittest discover -s infra/local -p 'test_*.py'
+      - name: Test main-only VM delivery policy without cloud credentials
+        run: python3 -B -m unittest discover -s infra/delivery -p 'test_*.py'
+      - name: Start and verify fresh local dependencies
+        id: local-start
+        run: python3 -B infra/local/dev.py --project labsphere-local-ci-${{ github.run_id }}-${{ github.run_attempt }} up
+      - name: Verify idempotent restart with retained local data
+        run: python3 -B infra/local/ci_persistence.py --project labsphere-local-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Stop only this disposable CI project (retain volumes until runner teardown)
+        if: ${{ always() && steps.local-start.outcome != 'skipped' }}
+        run: python3 -B infra/local/dev.py --project labsphere-local-ci-${{ github.run_id }}-${{ github.run_attempt }} down
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install checksum-verified Gitleaks
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output "$RUNNER_TEMP/gitleaks.tar.gz"
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  '"$RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+      - name: Scan Git history and checkout (redacted output)
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner .
+          "$RUNNER_TEMP/gitleaks" dir --redact --no-banner .
+      - name: Test offline Semgrep engine and all blocking security rules
+        run: python3 -B build-config/run_sast.py test
+      - name: Scan every tracked backend/frontend source with offline Semgrep CE
+        run: python3 -B build-config/run_sast.py scan
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: source-security-sanitized
+          path: sast-report.json
+          retention-days: 7

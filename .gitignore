@@ -1,0 +1,28 @@
+AGENTS.md
+# Runtime credentials and local overrides never belong in Git.
+.env
+.env.*
+!.env.example
+**/secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+tmp/
+*.log
+# Database backups can contain credential hashes and personal data.
+**/backups/
+*.dump
+__pycache__/
+.tools/
+/.labsphere-local/
+**/target/
+**/node_modules/
+**/dist/
+**/coverage/
+/backend-changed-coverage.json
+/sast-report.json
+.idea/
+*.iml
+.DS_Store
+*.tsbuildinfo

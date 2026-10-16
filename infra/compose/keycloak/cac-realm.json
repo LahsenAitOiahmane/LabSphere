@@ -1,0 +1,40 @@
+{
+  "realm": "cac",
+  "displayName": "LabSphere CAC-UCA",
+  "enabled": true,
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "sslRequired": "none",
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "accessTokenLifespan": 300,
+  "eventsEnabled": true,
+  "eventsExpiration": 604800,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": false,
+  "roles": {
+    "realm": [
+      {"name": "DIRECTEUR"},
+      {"name": "QUALITE"},
+      {"name": "RESPONSABLE_POLE"},
+      {"name": "TECHNICIEN"},
+      {"name": "UTILISATEUR"}
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "labsphere-frontend-dev",
+      "name": "LabSphere local frontend",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"],
+      "attributes": {"pkce.code.challenge.method": "S256"}
+    }
+  ]
+}

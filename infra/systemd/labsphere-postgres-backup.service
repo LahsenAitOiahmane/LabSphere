@@ -1,0 +1,24 @@
+[Unit]
+Description=LabSphere PostgreSQL logical backup and isolated restore drill
+Requires=docker.service
+After=docker.service
+RequiresMountsFor=/srv/labsphere /var/lib/docker /var/lib/containerd
+ConditionPathIsMountPoint=/srv/labsphere
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 /usr/local/lib/labsphere/postgres-backup.py backup
+TimeoutStartSec=30min
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/labsphere/backups /run/lock
+
+# Docker socket access is root-equivalent; this is an operator job, not an app.
+# No new ports, application credentials or cloud permissions are introduced.

@@ -1,0 +1,5 @@
+# Owner-only review routing, requested on 2026-10-15.
+# GitHub forbids author self-approval, so a separate approval is not required.
+# Only this owner can merge main; its PR requirement and CI gates remain active.
+# CODEOWNERS routes reviews; server-side rulesets enforce branch write access.
+* @LahsenAitOiahmane
