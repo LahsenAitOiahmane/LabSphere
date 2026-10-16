@@ -9,21 +9,27 @@ offered; destination space has not been supplied, so none is silently published.
 ## Current assessment
 
 Portable local dependencies and the Java21/Boot4 + React source foundation are
-usable for feature development. Main is not yet that foundation: PR2 remains
-unmerged; teammates must not assume they already received it. The newest delivery
-code had a push coverage failure, corrected with an added behavioral test.
-Candidate ed88f97 passes all four required push and PR CI jobs and all eight
-actual VM image scans, with the OpenSSL issue fixed. Actual private runtime and
-unhealthy-rollout recovery also pass after the Docker network correction.
-The final controller fixes require fresh CI before handoff. Do not merge/synchronize until the exact final
-head is green and the owner accepts it. No destructive synchronization is allowed.
+usable for feature development. Owner merged PR2: main is now
+c653c81fb6e38bfd1a3bb56c4b2b57daa1ef1d3a. Its push CI38958156343 passed all four
+required jobs. Teammate branches were not synchronized by this assistant;
+inspect current divergence and preserve developer changes before normal merges.
 
-Azure dependencies are healthy after the user started the VM. The new application
-delivery controller is installed and timer enabled/active after actual candidate
-validation; authenticated polling correctly waits for qualifying main CI.
-No accepted-main automatic deployment has happened yet. Temporary validation
-containers were removed, leaving dependencies/images/evidence intact. No public application, HTTPS,
-domain features or production readiness is implied by working cloud dependencies.
+The first actual hardened-service build exposed a Docker client state-path
+defect despite successful interactive candidate tests. Owner approved the repair:
+private DOCKER_CONFIG/BUILDX_CONFIG under persistent delivery state, with unchanged
+ProtectHome/ProtectSystem and narrow writable path.19 offline tests pass on
+Windows/Linux; actual installer refuses a running/activating service and unsafe
+directory fixtures. Repair is installed on VM but its source PR still needs
+owner review/merge so future installations from main retain the correction.
+
+Actual accepted-main service build/scan/deploy succeeded at21:18:20 Casablanca;
+all8 runtime images pass High/Critical scans and all8 app containers are healthy.
+Each backend health/liveness/readiness returns200/UP, emits JSON ECS logs and
+rejects unauthenticated API requests401; frontend200. Container image identities
+and revision labels match recorded main exactly. Next naturally scheduled poll
+21:20:36 returned DELIVERY_UNCHANGED without restarting the apps. Four existing
+dependency containers/data remain intact. No public app exposure, HTTPS, real
+user OIDC, implemented business features or production-readiness claim.
 
 ## In Review acceptance decisions
 
@@ -36,8 +42,8 @@ domain features or production readiness is implied by working cloud dependencies
 | SCRUM-74 | Keep In Review | Realm/roles/discovery/admin safety verified, but actual application OIDC login/JWT roles issuance still unproven |
 
 Owner explicitly requested Done only for completed criteria, which authorized
-the67/70/71/73 transitions. This is acceptance of those bounded stories, not a merge
-of PR2 or a waiver of other story criteria. SCRUM-69 was already Done. Test task114
+the67/70/71/73 transitions. This is acceptance of those bounded stories, not a
+waiver of other story criteria; the owner separately merged PR2 later. SCRUM-69 was already Done. Test task114
 is not a story/feature and stays outside sprints; negative-test manual preparation
 currently leaves it In Progress, not evidence the positive automation was undone.
 
@@ -64,27 +70,31 @@ source on VM, scans each image, uses immutable image IDs/private app endpoints,
 waits for health and restores prior images on a failed rollout. Polling coalesces
 intermediate commits; two-minute interval, no execution while VM is shut down.
 See [delivery runbook](../../infra/delivery/README.md) for real prerequisites,
-trust/cost limits, private token entry and operator rollback. Timer is now armed,
-but main remains the old5e459f2 and correctly waits for qualifying CI. This is
-not proof of the first automatic deployment; SCRUM-79 remains In Progress.
+trust/cost limits, private token entry and operator rollback. Timer is enabled
+and active. Actual main-gated service execution and the next scheduled unchanged
+poll now pass after the approved operator repair. SCRUM-79 source repair is being
+submitted for review; do not mark the story Done merely because the VM is patched
+while the reproducible installer correction is not yet accepted into main.
 
 Manual GitHub configuration: a fine-grained token for only LabSphere with
 Contents-read/Actions-read, entered only through the VM's private hidden prompt.
 An exposed token must be revoked/replaced, never reused. No administrator token,
 GitHub deployment secret, public SSH allowlist expansion or paid runner required.
-Private-repo API read access passed; actual main build/run must pass before Done
-for delivery. Owner explicitly confirmed the exposed credential was revoked and
+Private-repo API access, authenticated main Git fetch and actual main build/run
+passed. Owner explicitly confirmed the exposed credential was revoked and
 replaced; personal token settings were not independently inspected. Never reuse
 the exposed value or send a replacement in chat.
 
 ## Safe main/branch handoff sequence
 
-1. Publish only reviewed fixes/docs; all four required jobs plus metadata checks
-   must pass on the exact intended PR head. Run containers/health and record limits.
-2. Owner inspects PR2 and explicitly accepts/merges it. Do not bypass failed gates,
-   force-push main, or merge simply to make this report appear complete.
-3. Observe main push CI, then the configured VM controller's exact-SHA build,
-   scan/health/rollback evidence. Only then claim automatic dev delivery works.
+1. Main foundation PR2 is already accepted/merged and its exact-SHA CI/runtime
+   checks pass. Submit the small Docker-state installer repair on lahsen; require
+   all four checks and metadata on that final PR head.
+2. Owner reviews/merges that repair PR. No peer approval dependency, direct main
+   push, force-push or bypass of failed gates. Controller remains separately
+   operator-installed, not automatically replaced by a checkout script.
+3. Observe main CI and normal unattended deployment/convergence on the next
+   accepted change. Keep real health/image/recovery evidence and limits explicit.
 4. Each developer fetches main into their own branch and performs a normal merge
    (fast-forward where possible), tests and pushes only that personal branch.
    Inspect divergence/unpushed work first; never reset/force or overwrite conflicts.
@@ -132,3 +142,5 @@ Detailed execution/provenance/recovery:
 [task journal](../journal/2026-10-16-readiness-review-and-azure-delivery.md).
 Current VM candidate/authentication/runtime continuation:
 [validation journal](../journal/2026-10-16-vm-candidate-runtime-validation.md).
+Post-merge service correction,19 regressions and actual accepted-main runtime:
+[repair journal](../journal/2026-10-16-fix-delivery-docker-state.md).
