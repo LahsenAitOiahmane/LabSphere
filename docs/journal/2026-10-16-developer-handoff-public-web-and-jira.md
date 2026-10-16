@@ -178,3 +178,80 @@ Latest accepted-main auto-build/deploy was already independently proven in the
 post-PR20 check. Edge routing automatically follows the same stable app ports.
 Need refresh Confluence, link evidence index into Jira, verify final branch/runtime
 and repository status, and append resulting checks/PR before handoff.
+
+## Recovery fixture, final source and external records
+
+Real safe rollback test used a deliberately invalid nonsecret config under exact
+staging child /tmp/labsphere-edge.FFXCUreS/invalid. Installer's nginx -t rejected
+the unknown directive before any reload; nonzero exit observed, before/after
+installed-site SHA256 identical, nginx active, fresh config parse passes and UI
+still200/LabSphere. Temporary local invalid-fixture file removed via apply_patch;
+remote nonsecret fixture and private operator backups retained for audit, not
+automatically reused. No running app or data was removed.
+
+Actual external TCP probes:80 reachable;443 NOT reachable despite its NSG allow;
+8080–8088,15672,5432,6379,5672 all NOT reachable. The earlier Docker port listings
+and HTTP/admin checks agree with these results. No TLS success claimed. Owner
+can refresh explicit HTTP URL; browser security warning is not bypassed.
+
+Git commit a3d237c contains the14 scoped source/docs files and earlier pending
+journals. Normal `git merge --no-edit origin/main` encountered two documentation
+conflicts caused by the earlier squash merge; inspected `git diff --cc`, retained
+the locally updated historical descriptions using apply_patch, resolved only that
+file, then merge commit b13e43978f25e5f933fa7febd3acf6fd5c24c2fc. main ancestor
+check passed. Normal `git push origin lahsen` succeeded; no force or main write.
+Root owner branch is intentionally ahead with the new implementation; developers
+retain only accepted-main content until owner accepts it.
+
+Created owner-review PR22:
+https://github.com/LahsenAitOiahmane/LabSphere/pull/22
+Attached it to this chat. No main merge or auto-merge enabled. PR title links115/
+116, metadata gate passed and native automation moved115 to In Review.116/117
+remain Done,118/119 To Do. Explicit parent fields and parent-specific JQL verified
+115/116/118/119 under58 and117 under66; compact response had hidden the parent,
+evidence read returned it. No sprint move/duplicate new task/recreated story.
+
+Twenty-one Jira comments10065–10085 link grouped journals from all54 entries;
+global index linked as well. Additional scope clarifications and actual runtime
+comment10064 retained. Counts may overlap where journals span multiple packages;
+no duplicate feature delivery claimed. Raw source token never read or copied.
+
+Confluence page425986 updated with complete fresh HTML read/snapshot token,
+new top checkpoint and preserved all earlier body/IDs; no media/comment removed.
+Version2 saved16/10/2026T21:21:33.739Z (22:21:33 Casablanca), full readback verifies
+public URL, PR22, new/current status and retained historical headings. Public
+link remains DISABLED, existing space access unchanged. No new page/space/plan.
+Readiness report includes equivalent checkpoint; wiki is a dated snapshot.
+
+Live GitHub main protection readback: admins enforced, force push false,
+peer approvals0, four required Backend quality/Frontend quality/Platform safety/
+Secret scan contexts unchanged. Owner still accepts main; no weakened gate.
+
+PR22 initial head CI: push38968617436 and PR38968679733; metadata38968679764
+passed, CodeQL38968679687 skipped. Final required-check conclusions are verified
+again after the last source/journal commit and recorded with exact head in Jira115.
+No promise of main deployment for an unmerged source PR. Actual live application
+remains accepted eeaf5c6; new edge is reviewed operator configuration.
+
+## Completion boundary and handoff
+
+Implemented now: preserved/synchronized three developer branch trees, public
+non-sensitive preview, versioned/tested edge + CI parser, corrected Jira scope,
+new bounded missing task records,54-journal index, updated Confluence and owner PR.
+Source PR acceptance remains owner action. Repeat main CI/deploy/equality checks
+after any future owner merge before distributing that newly accepted snapshot.
+No owner laptop work discarded or automatically pulled on developers' computers.
+
+Outstanding tracked infrastructure/feature tasks are not concealed: HTTPS99,
+SPA OIDC80/gateway business routes76, Terraform113, unverified budget118, safe SSH
+restriction119, off-VM full recovery103, ELK/SIEM97/98 and developer feature stories.
+No DNS choice/private credential/management permission invented. Current HTTP is
+not suitable for real user logins or documents. VM shutdown23:00 remains unchanged.
+
+For rollback of this task: close unmerged PR without merging; preserve current
+main/branch histories, no resets. Restore only dedicated Nginx config from the
+printed backup/recreate stock symlink if desired, test before reload; if stopping
+Nginx, confirm no other sites depend on it. No NSG rule added to remove. Jira
+field history/original description and Confluence version history allow reviewed
+reversal of documentation, not deletion of audit evidence. No new SKU/paid plan;
+ordinary CPU/disk/public-egress/CI/Atlassian allowances apply, costs unmeasured.
