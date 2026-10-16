@@ -9,6 +9,7 @@ ConditionPathExists=/etc/labsphere-delivery/github-token
 Type=oneshot
 User=root
 UMask=0077
+Environment=DOCKER_CONFIG=/srv/labsphere/delivery/docker-config BUILDX_CONFIG=/srv/labsphere/delivery/docker-config/buildx
 ExecStart=/usr/bin/python3 -B /opt/labsphere-delivery/delivery.py
 TimeoutStartSec=3h
 NoNewPrivileges=true
