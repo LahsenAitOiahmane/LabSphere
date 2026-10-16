@@ -2,6 +2,11 @@
 
 SCRUM-<number>
 
+Put the real key(s) in the **PR title**, not only this body, for example
+`feat(equipment): SCRUM-77 add equipment`. Keep your assigned personal branch.
+The Jira linkage check validates title syntax offline; it does not confirm issue
+existence, enable the Jira connection, or mark a story Done.
+
 ## Change and reason
 
 Describe the behavior, scope and acceptance criteria.

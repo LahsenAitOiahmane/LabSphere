@@ -106,7 +106,33 @@ acceptance. Do not mark SCRUM-67 or S0 Done merely because review policy changed
 No website configuration is necessary; later owner acceptance uses a protected
 squash merge after the checks, not a settings change or CI bypass.
 
-## Official references
+## Final verification follow-up
+
+Committed/pushed the eight scoped source/docs files as
+b4a94ac815e126ce6c2063b4137ec50d3172ef34. Explicit path staging excluded the prior
+untracked S0 status journal. Source JSON parsing, git diff --check and staged
+whitespace validation passed; only existing CRLF normalization warnings appeared.
+The owner push to lahsen logged the expected narrow ownership-rule bypass, not a
+main/CI bypass. No source or runtime test configuration changed.
+
+Both exact-head runs completed successfully, all four required jobs:
+
+- PR: https://github.com/LahsenAitOiahmane/LabSphere/actions/runs/38772408142
+- Push: https://github.com/LahsenAitOiahmane/LabSphere/actions/runs/38772405060
+
+CodeQL remains skipped. Review count remains0; reviewDecision empty and no peer
+review requests remain. Owner-only25171676 remains active and reports
+current_user_can_bypass=always for its narrow ownership rule. Main still5e459f2.
+
+Despite those results, generic mergeStateStatus remains BLOCKED. No causal claim
+or actual merge test was made. Asked the owner for the exact merge-box message
+or screenshot, explicitly not to merge/bypass checks yet. Jira received the final
+CI/settings evidence and unresolved generic-block caveat. SCRUM-67 stays In Review.
+This follow-up is saved locally after the verified source commit; it is not a
+new pushed commit with separately verified CI. No further GitHub setting was
+changed speculatively to clear an unexplained flag.
+
+## Reference links
 
 - https://docs.github.com/en/rest/branches/branch-protection#update-pull-request-review-protection
 - https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews

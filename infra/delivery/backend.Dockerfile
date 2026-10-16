@@ -1,0 +1,17 @@
+# Source builds run on the dev VM, never in a privileged PR runner.
+FROM eclipse-temurin:21-jdk-jammy@sha256:e0c60c487345d1dc9d0fc7b6f0496f3cc941e5132e09296cc17a6decc71b902b AS build
+WORKDIR /workspace
+COPY pom.xml mvnw ./
+COPY .mvn/ .mvn/
+COPY backend/ backend/
+COPY build-config/ build-config/
+ENV MAVEN_OPTS="-Xmx1024m"
+RUN bash ./mvnw -B -ntp clean verify
+
+FROM eclipse-temurin:21-jre-jammy@sha256:f04fb34e053148344e83317976114ec3f37e4b830ec8bdab5a2fe3cecd7d010b
+ARG MODULE
+WORKDIR /app
+COPY --from=build --chown=10001:10001 /workspace/backend/${MODULE}/target/*.jar /app/application.jar
+USER 10001:10001
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70.0 -Djava.io.tmpdir=/tmp" PORT=8080
+ENTRYPOINT ["java", "-jar", "/app/application.jar"]

@@ -115,6 +115,13 @@ no teammate approval is required. GitHub does not permit author self-approval,
 so the owner's explicit merge is acceptance. Required checks and the PR-only
 main policy remain enforced; nobody pushes directly to main.
 
+The separate `Jira linkage` PR check requires real `SCRUM-n` title syntax without
+renaming personal branches. Only verified Dependabot PRs from this repository's
+`dependabot/**` branches are exempt. This is metadata validation, not an enabled
+Jira integration or an additional required branch-protection context yet. See
+[Jira-GitHub setup and acceptance](docs/github/jira-github-automation.md) for the
+live connection steps, policy safeguards and remaining event tests.
+
 CI runs for personal-branch/main pushes, PRs to main and merge queues. Four stable
 checks: Backend quality, Frontend quality, Platform safety, Secret scan. Tests and
 builds on personal branches are validation, not production releases. Backend gates

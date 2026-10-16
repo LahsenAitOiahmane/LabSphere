@@ -1,0 +1,11 @@
+[Unit]
+Description=Check accepted LabSphere main every two minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=2min
+RandomizedDelaySec=15s
+Unit=labsphere-delivery.service
+
+[Install]
+WantedBy=timers.target

@@ -48,8 +48,13 @@ public class PlatformSecurityConfiguration {
   @Bean
   JwtDecoder jwtDecoder(
       @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}") String issuer,
-      @Value("${labsphere.security.audience}") String audience) {
-    NimbusJwtDecoder decoder = NimbusJwtDecoder.withIssuerLocation(issuer).build();
+      @Value("${labsphere.security.audience}") String audience,
+      @Value("${OIDC_JWK_SET_URI:}") String jwkSetUri) {
+    // Container-private key retrieval must not change the token's public issuer.
+    NimbusJwtDecoder decoder =
+        jwkSetUri.isBlank()
+            ? NimbusJwtDecoder.withIssuerLocation(issuer).build()
+            : NimbusJwtDecoder.withJwkSetUri(jwkSetUri).build();
     decoder.setJwtValidator(
         new DelegatingOAuth2TokenValidator<>(
             JwtValidators.createDefaultWithIssuer(issuer), new AudienceValidator(audience)));
