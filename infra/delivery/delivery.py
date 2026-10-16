@@ -108,7 +108,7 @@ def manifest(images):
             "cap_drop": ["ALL"], "security_opt": ["no-new-privileges:true"],
             "tmpfs": ["/tmp:size=64m,mode=1777"], "pids_limit": 256,
             "mem_limit": "128m" if frontend else "512m", "cpus": 0.75,
-            "init": True, "networks": ["web" if frontend else "data"],
+            "init": True, "networks": ["web"] if frontend else ["access", "data"],
             "ports": [f"127.0.0.1:{8088 if frontend else MODULES[name]}:8080"],
             "logging": {"driver": "json-file", "options": {"max-size": "5m", "max-file": "3"}},
         }
@@ -128,13 +128,21 @@ def manifest(images):
         }
         services[name] = service
     return {"name": PROJECT, "services": services, "networks": {
-        "data": {"external": True, "name": "labsphere-dev-data"}, "web": {"internal": True}
+        "data": {"external": True, "name": "labsphere-dev-data"},
+        # Internal-only endpoints do not publish host ports on the prepared VM.
+        # Keep data internal; dedicated ordinary bridges enable loopback access.
+        "web": {"driver": "bridge", "driver_opts": {"com.docker.network.bridge.host_binding_ipv4": "127.0.0.1"}},
+        "access": {"driver": "bridge", "driver_opts": {"com.docker.network.bridge.host_binding_ipv4": "127.0.0.1"}}
     }}
 
 
 def command(arguments, *, environment=None, output=None, timeout=180):
-    result = subprocess.run(arguments, env=environment, stdout=output or subprocess.PIPE,
-                            stderr=output or subprocess.PIPE, timeout=timeout, check=False)
+    try:
+        result = subprocess.run(arguments, env=environment, stdout=output or subprocess.PIPE,
+                                stderr=output or subprocess.PIPE, timeout=timeout, check=False)
+    except (OSError, subprocess.SubprocessError):
+        # Rollout timeouts must enter the same recovery path as a nonzero exit.
+        raise DeliveryError("external command unavailable or timed out; inspect private operator evidence") from None
     if result.returncode:
         raise DeliveryError("external command failed; inspect private operator evidence")
     return result.stdout.decode("utf-8").strip() if output is None else ""

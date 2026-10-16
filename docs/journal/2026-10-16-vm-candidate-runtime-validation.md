@@ -110,3 +110,119 @@ apt lists removed only within the image build. No host OS package changes. The
 resulting image must be rescanned; a patch command alone is not a passing verdict.
 Live source image validation will use the newly committed fix, not falsely label
 an operator source overlay as an untouched d646ef5 image.
+
+## Patched exact source build/scans — passed
+
+- Published ed88f973ffb187af47b8c2f17cc96a43131efce4 only to lahsen; main and
+  teammate branches unchanged. `git archive` exported that exact commit; full tar
+  SHA256 be9ed07227dbe92bfdc5aac4cb5c4ca252e87c24e757e0272e20125222aefd89
+  matched after SCP, then the controller's safe extractor created root-only
+  `/srv/labsphere/candidate-ed88f97`. No source overlay for these images.
+- Actual Java21 Maven reactor build succeeded on the VM; all eight images
+  (seven backends and frontend) then passed the full Trivy HIGH/CRITICAL gate.
+  Immutable image IDs and private per-image logs/summaries retained under
+  `/srv/labsphere/delivery-candidate-check/ed88f973ffb187af47b8c2f17cc96a43131efce4`.
+  No scanner exclusion, suppression or reduced threshold was used.
+- Hosted ed88f97 push38950624346 and PR38950631794 both SUCCESS/all four jobs.
+  Metadata38950631837 passed; CodeQL38950631849 skipped, not a passing scan.
+- Review also found subprocess timeouts would bypass the rollout recovery catch.
+  Converted timeout/start failures into safe DeliveryError, with tests proving
+  that real subprocess-timeout handling restores the previous manifest and keeps
+  current state. Suite now16 tests, passing on Windows and actual VM Linux.
+  Installed controller hash7f213f8e7fd6d412a3fcd630dff5e4c6ddd788761e6ad94d9d46e8b6589dd504
+  matched locally/on VM. This later operator patch does not change built app images.
+- User explicitly confirmed the exposed credential was revoked and a new one
+  entered privately. This is user-reported revocation, not independent access to
+  personal token settings; no credential values were retrieved or recorded.
+- Started identical private runtime manifest using only the isolated manual
+  `labsphere-validation` project/state, not the automatic main-only project.
+  Actual HTTP/JSON/API protection and controlled unhealthy-candidate recovery are
+  being verified before cleanup. No production or automatic-main proof implied.
+
+## Real host HTTP check caught a networking defect
+
+All8 validation containers became healthy internally, but the first host HTTP
+request was refused. `docker ps`, `ss -ltn`, curl to127.0.0.1:8080/8088 and filtered
+inspect showed configured HostConfig port bindings but null effective network
+ports. VM Docker29.9.1; both the app web network and existing data network were
+internal. Health status alone was therefore insufficient acceptance evidence.
+
+Preserve the existing internal data network unchanged. Add ordinary app-owned
+bridge networks: web for frontend, access for backends (also attached to data).
+Both default host bindings and every explicit published port remain127.0.0.1.
+No Azure NSG/firewall/public-port change. Access bridges permit outbound traffic;
+do not claim an egress-deny policy. Updated runtime policy tests to require this
+layout. Remove/recreate only the disposable validation project so its own web
+network can change; no dependency volume/network/container deletion. Repeat
+actual host HTTP/JSON/security/rollback checks after the correction.
+
+## Final runtime/recovery results and activation
+
+Actual corrected runtime check passed on the VM, not mocked tests:
+
+| Component | Actual result |
+| --- | --- |
+| Seven backends | Each health/liveness/readiness route HTTP200, statusUP, no detail exposure |
+| API protection | Each unauthenticated /api/v1/not-implemented returned401 |
+| Structured logs |12 actual ECS JSON records per backend; service/timestamp/log/ecs fields validated |
+| Runtime package | All seven report libssl3 3.0.2-0ubuntu1.30 |
+| Frontend | HTTP200 on root; Docker health healthy |
+| Runtime restrictions | All8 non-root, read-only, cap-dropALL; effective published bindings127.0.0.1 only |
+| Recovery | Deliberately failing gateway health probe rejected; previous image-ID manifest restored |
+| Post-recovery | All8 healthy; all HTTP/security/JSON checks repeated successfully |
+| State/data safety | Previous current.json bytes preserved; four dependency container IDs unchanged |
+
+The failing rollout used a clearly synthetic40-character-f fixture directory in
+the isolated validation state, not a Git SHA offered to automatic delivery.
+It changed only the test gateway health command to exit1; no bad application,
+database migration, actual data or credential was introduced. The test exercised
+the real Docker Compose failure/recovery path, not only a unit-test mock.
+
+`docker compose --project-name labsphere-validation --file <retained compose.json>
+down` removed only the8 disposable application containers and their app-owned
+networks. No `-v`, global prune or dependency stop. Retained image IDs, build/scan
+logs, manifests and runtime-validation.json permit recreation; no unique user
+data was deleted. The automatic labsphere-app project was not seeded by this
+manual candidate test. Source snapshot ed88f97 and later operator-controller
+manifest/timeout fixes are distinguished; final controller hash
+301352d0e2d34eaf4cb901ac06c32f9859a7f373fadeb876222407b8247b457a matched
+locally and on VM.16 offline controller tests pass on Windows and Linux.
+
+Re-read SCRUM-70 transitions, added acceptance evidence comment10057 and moved
+it In Review -> Done via41, as explicitly requested for satisfied review AC.
+No assignee/sprint change. Fresh Jira query confirms S0 now8/10 Done:
+67/69/70/71/109/110/111/112;68 In Progress,113 To Do.74 remains In Review in
+S1 (real user OIDC/JWT still needed).79 remains In Progress in S2 (first automatic
+accepted-main path still unproven); no sprint closed.
+
+Under the requested automatic-main deployment setup, after runtime/recovery and
+the user's revocation confirmation, verified main still5e459f2 via `gh api`.
+Ran `sudo systemctl enable --now labsphere-delivery.timer`, started one fixed
+controller check and inspected is-enabled/is-active/list-timers/journal. Timer
+is enabled/active; authenticated check19:01:59 UTC returns
+`DELIVERY_WAITING_FOR_MAIN_CI 5e459f257985a88543af8b14ebc79b9b20ab8e4a`.
+This is correct wait behavior, not a deployed application or completed79.
+
+## Handoff / remaining work
+
+Publish only these reviewed changes on lahsen, verify fresh required push/PR CI
+on the final head using `gh run list` and `gh run view` before handoff; current
+ed88f97 baseline has both successful runs referenced above. Local actionlint
+(ShellCheck/Pyflakes disabled), redacted Gitleaks delivery scan and diff check pass.
+No main merge or teammate branch synchronization. Owner reviews/accepts PR2
+first; then observe actual main CI -> VM source build/scan/healthy run and record
+that separate acceptance before completing79. Synchronize personal branches by
+normal merge only after inspecting divergence/unpushed work. Do not reset/force.
+
+Still outside this completion: SCRUM-68 native negative-event audit/merge-to-Done
+policy, SCRUM-113 approved Terraform adoption without recreating resources,
+real user OIDC proof74, application business features and public production
+TLS/availability/recovery/observability. This validation is not a claim all S0 or
+production work is complete. Confluence destination still needs confirmation.
+
+Recovery: `sudo systemctl disable --now labsphere-delivery.timer` stops future
+polls without deleting data; inspect any running service before stopping it.
+Current validation images/evidence are retained; no broad cleanup. No new Azure
+resource/SKU/role/public ingress or paid runner; temporary build/scan disk and
+CPU/network use increased, while existing billing/auto-shutdown/budget caveats
+remain. Scanner persistent scratch is private but not separately quota-limited.

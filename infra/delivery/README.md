@@ -151,6 +151,13 @@ arbitrary checkout deployment script/Compose file. It deploys image IDs, not
 mutable tags, with non-root users, read-only roots, dropped capabilities, bounded
 tmpfs/RAM/CPU/PIDs/log rotation and health checks. No application volumes or VM
 credential mounts. Existing `labsphere-dev-data` is external and untouched.
+That dependency network remains internal. Separate ordinary `web`(frontend) and
+`access`(backends) Docker bridges permit host-loopback publication, with default
+binding also set to127.0.0.1. The actual VM's internal-only attachment produced
+healthy containers but no reachable host ports, caught by real HTTP checks.
+These access bridges allow outbound connectivity; they are not an egress deny
+policy or Kubernetes NetworkPolicy. Explicit port bindings still forbid public
+application listeners. See [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/).
 
 Host-loopback endpoints: frontend8088, gateway8080, equipment8082, maintenance8083,
 calibration8084, stock8085, document8086, notification8087. Access via your private
@@ -179,6 +186,9 @@ Inspect only safe journal status markers and root-only release/build evidence.
 Unit tests cover fail-closed approval, source extraction, runtime policy and rollback
 commands; real service/container/rollback checks must be recorded separately.
 Rollback failure is an error requiring operator action, never a success marker.
+Subprocess timeouts/start failures are normalized to the same safe failure type,
+so a timed-out rollout also attempts the recorded recovery path. Unit tests cover
+that timeout path; actual unhealthy-container recovery is validated separately.
 There is no external alert, GitHub deployment-status publisher or24/7 health
 monitor yet. Read-only token cannot post GitHub statuses; inspect the VM journal.
 

@@ -36,3 +36,16 @@ no credential use or remote GitHub mutation. Token revocation/replacement is
 pending user execution; no false claim of completed rotation. No source rollback
 needed. If later leaked-credential use is suspected, inspect account/token audit
 activity and repository access without copying secret-bearing records into Git.
+
+## Subsequent resolution — user confirmation and actual safe preflight
+
+User entered a newly generated replacement through the private VM helper and
+explicitly confirmed the exposed token was revoked/replaced. Revocation is
+user-reported, not an independent inspection of personal token settings.
+The installed fixed controller's authenticated repository/main/Actions read
+preflight succeeded without revealing credential values. After real isolated
+runtime/image/rollback validation, enabled the requested main-only timer; it
+correctly waits for successful current-main CI. No source/workflow receives the
+credential. See2026-10-16-vm-candidate-runtime-validation.md for actual commands,
+costs, policy, runtime evidence and activation; the earlier pending text above
+describes the initial incident checkpoint, not the final rotation status.

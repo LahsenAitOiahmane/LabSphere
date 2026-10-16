@@ -4,6 +4,7 @@ from copy import deepcopy
 import io
 import json
 from pathlib import Path
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -70,6 +71,10 @@ class ManifestTest(unittest.TestCase):
         result = d.manifest(images())
         self.assertEqual(len(result["services"]), 8)
         self.assertEqual(result["networks"]["data"], {"external": True, "name": "labsphere-dev-data"})
+        for network in ("web", "access"):
+            self.assertFalse(result["networks"][network].get("internal", False))
+            self.assertEqual(result["networks"][network]["driver_opts"][
+                "com.docker.network.bridge.host_binding_ipv4"], "127.0.0.1")
         for name, service in result["services"].items():
             with self.subTest(service=name):
                 self.assertTrue(service["read_only"])
@@ -81,6 +86,7 @@ class ManifestTest(unittest.TestCase):
                 self.assertTrue(service["ports"][0].startswith("127.0.0.1:"))
                 self.assertIn("healthcheck", service)
                 self.assertIn("mem_limit", service)
+                self.assertEqual(service["networks"], ["web"] if name == "frontend" else ["access", "data"])
         self.assertNotIn("postgres", result["services"])
 
     def test_no_mutable_tag_missing_image_or_unapproved_service(self):
@@ -132,6 +138,16 @@ class ScannerTest(unittest.TestCase):
                 self.assertEqual((release / (prefix + "-scan.log")).read_bytes(),
                                  b"synthetic scanner evidence")
                 self.assertEqual((release / (prefix + "-scan.json")).exists(), not fail)
+
+
+class CommandTest(unittest.TestCase):
+    def test_timeout_and_start_failure_are_safe_delivery_errors(self):
+        for failure in (subprocess.TimeoutExpired(["fixture"], 1), OSError("fixture")):
+            with self.subTest(failure=type(failure).__name__), patch.object(
+                d.subprocess, "run", side_effect=failure
+            ), self.assertRaises(d.DeliveryError) as error:
+                d.command(["fixture"])
+            self.assertNotIn("fixture", str(error.exception))
 
 
 class ArchiveTest(unittest.TestCase):
@@ -193,6 +209,24 @@ class RollbackTest(unittest.TestCase):
             with self.assertRaises(d.DeliveryError):
                 d.deploy(images(), self.release, self.state)
         self.assertEqual(compose.call_args_list[-1].args[0], self.state / OLD / "compose.json")
+        self.assertEqual(json.loads((self.state / "current.json").read_text()), record)
+
+    def test_rollout_subprocess_timeout_also_restores_previous(self):
+        record = {"sha": OLD, "images": images()}
+        (self.state / "current.json").write_text(json.dumps(record))
+        calls = []
+
+        def subprocess_result(arguments, **kwargs):
+            calls.append(arguments)
+            if len(calls) == 2:
+                raise subprocess.TimeoutExpired(arguments, 420)
+            return subprocess.CompletedProcess(arguments, 0, stdout=b"", stderr=b"")
+
+        with patch.object(d.subprocess, "run", side_effect=subprocess_result):
+            with self.assertRaises(d.DeliveryError):
+                d.deploy(images(), self.release, self.state)
+        self.assertEqual(len(calls), 3)
+        self.assertIn(str(self.state / OLD / "compose.json"), calls[-1])
         self.assertEqual(json.loads((self.state / "current.json").read_text()), record)
 
     def test_initial_failure_stops_only_our_candidate(self):
