@@ -80,6 +80,21 @@ and systemd units, backs up existing regular root-owned files once, and does not
 enable the timer, alter dependency services, generate a token or deploy anything.
 On first install it creates root-only `/etc/labsphere-delivery`,
 `/opt/labsphere-delivery`, `/srv/labsphere/delivery`.
+It also provisions root-owned0700 `docker-config` and `docker-config/buildx`
+inside that persistent state directory, rejecting symlinks or unexpected owners.
+Both installer and systemd service set `DOCKER_CONFIG` and `BUILDX_CONFIG` to
+these paths. The hardened service cannot write `/root/.docker`; interactive
+operator builds alone do not test this systemd boundary. Keep ProtectHome=true,
+ProtectSystem=strict and the existing narrow ReadWritePaths; do not make /root
+writable or copy a personal Docker credential directory into the service state.
+
+After correcting an operator configuration failure, first stop the timer and
+confirm the service is inactive before installing reviewed changes. Preserve
+the failed build log. A deliberate early retry may archive only that exact
+release's last-attempt marker after verifying current main/CI, rather than
+disabling the general30-minute backoff or bypassing any source/scan gate. Do not
+alter another release or touch markers while a delivery is running. Restart the
+timer after installation and validate through the actual systemd service.
 
 In your own interactive SSH terminal (not a captured/chat session):
 
