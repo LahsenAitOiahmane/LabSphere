@@ -1,0 +1,16 @@
+**
+!pom.xml
+!mvnw
+!.mvn
+!.mvn/**
+!backend
+!backend/**
+!build-config
+!build-config/**
+**/target
+**/__pycache__
+**/.env*
+**/secrets
+**/*.pem
+**/*.key
+**/*.log

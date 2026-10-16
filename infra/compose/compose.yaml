@@ -1,0 +1,140 @@
+name: labsphere-dev
+
+x-runtime: &runtime
+  restart: unless-stopped
+  security_opt: [no-new-privileges:true]
+  networks: [data]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  postgres:
+    <<: *runtime
+    image: postgres:16-bookworm@sha256:0ea6700a3b4f0ae6ce746519073558aed4d88a79d8d07622a9a644946c7319c4
+    environment:
+      POSTGRES_DB: cac
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_admin_password
+      POSTGRES_INITDB_ARGS: --data-checksums --auth-host=scram-sha-256
+      TZ: UTC
+    command: [postgres, -c, max_connections=100, -c, shared_buffers=256MB]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sh:/docker-entrypoint-initdb.d/10-labsphere.sh:ro
+    secrets:
+      - postgres_admin_password
+      - keycloak_db_password
+      - equipment_db_password
+      - maintenance_db_password
+      - calibration_db_password
+      - stock_db_password
+      - document_db_password
+      - notification_db_password
+    shm_size: 256m
+    mem_limit: 2g
+    cpus: 1.5
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U postgres -d cac"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  rabbitmq:
+    <<: *runtime
+    image: rabbitmq:4-management@sha256:8d0592c8f13b9ca76d844aa269f54461503223f36d0bf955859608d78baaf8fb
+    hostname: labsphere-rabbitmq
+    entrypoint: [/bin/sh, /opt/labsphere/entrypoint.sh]
+    environment:
+      RABBITMQ_DEFAULT_USER: labsphere_admin
+      RABBITMQ_DEFAULT_VHOST: labsphere
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2"
+    networks: [data, admin]
+    ports: ["127.0.0.1:15672:15672"]
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      - ./rabbitmq/entrypoint.sh:/opt/labsphere/entrypoint.sh:ro
+    secrets: [rabbitmq_admin_password]
+    mem_limit: 1g
+    cpus: 1
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, check_running]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 45s
+
+  redis:
+    <<: *runtime
+    image: redis:8-alpine@sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0
+    entrypoint: [/bin/sh, /opt/labsphere/entrypoint.sh]
+    volumes:
+      - ./redis/entrypoint.sh:/opt/labsphere/entrypoint.sh:ro
+    secrets: [redis_password]
+    tmpfs: [/tmp:size=16m, /data:size=64m]
+    mem_limit: 256m
+    cpus: 0.5
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$(cat /run/secrets/redis_password)" redis-cli ping | grep -qx PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    <<: *runtime
+    image: quay.io/keycloak/keycloak:26.8.0@sha256:27b3230fbabb8c9ff3c66c864cf09dcd8a41aca82e5100679d109ef0eeb05741
+    entrypoint: [/bin/bash, /opt/labsphere/entrypoint.sh]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_BOOTSTRAP_ADMIN_USERNAME: bootstrap-admin
+      KC_HOSTNAME: http://localhost:8081
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      JAVA_OPTS_KC_HEAP: -Xms256m -Xmx768m
+    networks: [data, admin]
+    ports: ["127.0.0.1:8081:8080"]
+    volumes:
+      - ./keycloak/entrypoint.sh:/opt/labsphere/entrypoint.sh:ro
+      - ./keycloak/cac-realm.json:/opt/keycloak/data/import/cac-realm.json:ro
+    secrets: [keycloak_db_password, keycloak_admin_password]
+    depends_on:
+      postgres: {condition: service_healthy}
+    mem_limit: 1536m
+    cpus: 1.5
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000; printf \"GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\" >&3; grep -q \"200 OK\" <&3'"
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+
+networks:
+  data:
+    name: labsphere-dev-data
+    internal: true
+  admin:
+    name: labsphere-dev-admin
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: 127.0.0.1
+
+volumes:
+  postgres_data:
+  rabbitmq_data:
+
+secrets:
+  postgres_admin_password: {file: /srv/labsphere/config/secrets/postgres_admin_password}
+  keycloak_db_password: {file: /srv/labsphere/config/secrets/keycloak_db_password}
+  equipment_db_password: {file: /srv/labsphere/config/secrets/equipment_db_password}
+  maintenance_db_password: {file: /srv/labsphere/config/secrets/maintenance_db_password}
+  calibration_db_password: {file: /srv/labsphere/config/secrets/calibration_db_password}
+  stock_db_password: {file: /srv/labsphere/config/secrets/stock_db_password}
+  document_db_password: {file: /srv/labsphere/config/secrets/document_db_password}
+  notification_db_password: {file: /srv/labsphere/config/secrets/notification_db_password}
+  rabbitmq_admin_password: {file: /srv/labsphere/config/secrets/rabbitmq_admin_password}
+  redis_password: {file: /srv/labsphere/config/secrets/redis_password}
+  keycloak_admin_password: {file: /srv/labsphere/config/secrets/keycloak_admin_password}

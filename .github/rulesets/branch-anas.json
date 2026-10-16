@@ -1,0 +1,15 @@
+{
+  "name": "LabSphere ownership - anas",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": [
+    { "actor_id": 108772283, "actor_type": "User", "bypass_mode": "always" },
+    { "actor_id": 256844771, "actor_type": "User", "bypass_mode": "always" }
+  ],
+  "conditions": { "ref_name": { "include": ["refs/heads/anas"], "exclude": [] } },
+  "rules": [
+    { "type": "creation" },
+    { "type": "update", "parameters": { "update_allows_fetch_and_merge": false } },
+    { "type": "deletion" }
+  ]
+}

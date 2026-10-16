@@ -1,0 +1,224 @@
+:root {
+  font-family: 'IBM Plex Sans', sans-serif;
+  color: #15252a;
+  background: #f5f7f8;
+  font-synthesis: none;
+  --surface: #fff;
+  --muted: #607278;
+  --teal: #087f73;
+  --border: #cad5d8;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+.skip-link {
+  position: fixed;
+  inset-block-start: -100px;
+  inset-inline-start: 16px;
+  background: white;
+  padding: 12px;
+  z-index: 2;
+}
+.skip-link:focus {
+  inset-block-start: 12px;
+}
+.app-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 32px 20px;
+  border-inline-end: 1px solid var(--border);
+  background: var(--surface);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 25px;
+  font-weight: 600;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  background: var(--teal);
+  color: white;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 4px;
+  font-size: 24px;
+}
+.institution {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-block: 20px 40px;
+}
+nav {
+  display: grid;
+  gap: 8px;
+}
+nav button {
+  text-align: start;
+  min-block-size: 44px;
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  padding: 12px;
+  background: transparent;
+  color: inherit;
+  border-radius: 0 4px 4px 0;
+}
+nav button:hover {
+  background: #f0f5f5;
+}
+nav button[aria-current='page'] {
+  border-inline-start-color: var(--teal);
+  color: #076b61;
+  background: #e8f4f1;
+  font-weight: 600;
+}
+.sidebar-footer {
+  margin-block-start: auto;
+  padding-block-start: 48px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.workspace-header {
+  min-block-size: 64px;
+  padding: 16px 40px;
+  border-block-end: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+}
+.environment {
+  color: var(--muted);
+}
+.workspace {
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding: 48px 40px;
+}
+h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+h2 {
+  font-size: 16px;
+  line-height: 1.5;
+  margin-block: 0 8px;
+  font-weight: 600;
+}
+p {
+  line-height: 1.6;
+  max-inline-size: 72ch;
+}
+.page-description {
+  color: var(--muted);
+  margin-block: 12px 32px;
+}
+.status-rail {
+  border-inline-start: 4px solid #b56a00;
+  background: #fff8ec;
+  padding: 20px 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.status-symbol {
+  inline-size: 24px;
+  block-size: 24px;
+  border: 1.5px solid #895000;
+  color: #895000;
+  border-radius: 50%;
+  text-align: center;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.status-rail p {
+  margin: 0;
+  color: #634e2b;
+}
+.work-area {
+  min-block-size: 280px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-block: 24px;
+  padding: 40px 32px;
+}
+.work-area p,
+.next-step p {
+  margin-block-end: 0;
+  color: var(--muted);
+}
+.register-lines {
+  inline-size: 64px;
+  display: grid;
+  gap: 8px;
+  margin-block-end: 24px;
+}
+.register-lines span {
+  block-size: 5px;
+  border-radius: 2px;
+  background: #dce7e8;
+}
+.register-lines span:first-child {
+  background: var(--teal);
+  inline-size: 40px;
+}
+.next-step {
+  padding-block: 8px;
+}
+@media (max-width: 760px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    padding: 20px;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--border);
+  }
+  .institution {
+    margin-block: 12px 20px;
+  }
+  nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sidebar-footer {
+    display: none;
+  }
+  .workspace-header {
+    padding: 16px 20px;
+    flex-wrap: wrap;
+  }
+  .workspace {
+    padding: 32px 20px;
+  }
+  .status-rail {
+    padding: 16px;
+  }
+  .work-area {
+    padding: 28px 20px;
+  }
+}

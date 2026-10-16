@@ -1,5 +1,18 @@
 # GitHub Actions, code review and delivery
 
+Owner-only acceptance clarification, 2026-10-15: the active branch-access policy
+supersedes the earlier independent-peer approval proposal. Remaining workflow
+inventory below is a strategy, not a claim that every workflow is implemented.
+
+Active source-security choice: the owner approved offline Semgrep Community
+Edition in the required CI/Secret scan job instead of the unavailable private
+CodeQL entitlement. Gitleaks/Trivy/SpotBugs and coverage gates stay. The bounded
+15-rule policy and tested scope are in
+[source security](../../build-config/security/README.md). CodeQL remains optional
+and inactive; no Sonar server/rating, complete OWASP coverage or production
+security acceptance is claimed. SonarQube is a separate future quality-platform
+option, not a service deployed by this decision.
+
 ## Branch and release policy
 
 Long-lived branches are exactly `anas`, `lahsen`, `mohamed`, `sultan`, and `main`.
@@ -8,13 +21,24 @@ Long-lived branches are exactly `anas`, `lahsen`, `mohamed`, `sultan`, and `main
 - Work reaches `main` only through a PR. Update the personal branch from `main` and resolve conflicts there.
 - `main` is releasable and updates staging. Production deploys only from a signed annotated semantic tag on a tested `main` commit.
 - Hotfix: start locally from the production tag, push to the owner's branch, pass an expedited but complete PR, then issue a patch tag.
-- Squash merge; title `type(scope): CAC-123 concise description`.
+- Only Lahsen accepts/merges PRs, including his own; no teammate approval needed.
+- Squash merge; title `type(scope): SCRUM-123 concise description`.
 
-Protect `main`: PR required; one approval normally and two for security, infrastructure, migrations, authentication or audit; CODEOWNERS; dismiss stale approvals; resolve conversations; merge queue; linear history; block force-push/deletion. Restrict workflow and production-environment changes.
+Protect `main`: PR required, four strict CI checks, resolved conversations,
+admin enforcement, linear history, no force-push/deletion. Owner-only server-side
+update restriction; zero mandatory peer approvals, mandatory code-owner review
+off and last-push approval off. CODEOWNERS routes review to Lahsen. Because an
+author cannot self-approve in GitHub, his explicit merge accepts his own PR.
+No CI bypass or direct main push is authorized. Merge queue/production protections
+remain future proposals, not an owner-approval workaround.
 
 ## Review protocol
 
 Prefer PRs below about 400 changed logical lines. Include Jira key, purpose, screenshots/API examples, risk/rollback, tests, affected data/contracts, migration compatibility and security/privacy impact. Review correctness, authorization and pole scope, validation, transactions, concurrency/idempotency, compatibility, safe logs, failure handling, tests, accessibility and operations. No self-approval.
+
+Here no self-approval means GitHub's separate review action is unavailable to a
+PR author; it does not require another teammate to approve Lahsen's PR. Only
+Lahsen can accept/merge any PR after its CI passes. Voluntary feedback is allowed.
 
 ## Workflow inventory
 

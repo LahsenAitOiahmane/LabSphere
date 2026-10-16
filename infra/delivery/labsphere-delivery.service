@@ -1,0 +1,23 @@
+[Unit]
+Description=Build and run accepted LabSphere main after successful CI
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+ConditionPathExists=/etc/labsphere-delivery/github-token
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 -B /opt/labsphere-delivery/delivery.py
+TimeoutStartSec=3h
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/labsphere/delivery
+ReadOnlyPaths=/etc/labsphere-delivery
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+StandardOutput=journal
+StandardError=journal

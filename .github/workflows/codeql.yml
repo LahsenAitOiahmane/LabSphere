@@ -1,0 +1,44 @@
+name: CodeQL
+
+# Private repositories require the applicable GitHub code-security entitlement.
+# Set ENABLE_CODEQL=true only after enabling that feature. Not a required check
+# until its first successful run; a skipped workflow is not security evidence.
+# Owner approved offline Semgrep CE as the active SAST gate (SCRUM-73).
+# See ci.yml / Secret scan and build-config/security/README.md. This optional
+# CodeQL workflow remains inactive; never enable a paid feature without approval.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    if: vars.ENABLE_CODEQL == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      security-events: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [java-kotlin, javascript-typescript]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@f051dc808ef3645eb0d08647ec751634ec2304ac # v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@f051dc808ef3645eb0d08647ec751634ec2304ac # v4
+        with:
+          category: /language:${{ matrix.language }}
