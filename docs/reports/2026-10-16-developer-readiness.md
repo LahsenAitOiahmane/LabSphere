@@ -1,10 +1,71 @@
 # LabSphere developer readiness and review acceptance
 
+## Latest checkpoint — 2026-10-16, after PR20 merge and public web setup
+
+Accepted main is eeaf5c61f0daa2189e4340511e6186bddfe44271. Owner merged PR20
+at21:46:50 Casablanca; exact-main push CI38964704133 passed all four required
+jobs. The normal VM timer waited for CI then deployed that SHA and subsequently
+reported DELIVERY_UNCHANGED. Eight healthy apps match immutable image/revision
+records; backend probes200/UP, unauthenticated API401, no restarts/OOM.
+
+The three developer branches now have byte-identical accepted-main content.
+Sultan/Mohamed fast-forwarded; Anas's older identical-foundation commit was
+preserved through non-forced merge746ff35, main ancestry and tree equality verified.
+Developer laptops still need normal fetch/merge/pull without resetting local work.
+Lahsen remains the review/implementation branch and may contain the next PR.
+
+Public preview: [LabSphere on Azure](http://172.208.106.244/). Host Nginx80 now
+forwards to the unchanged private frontend8088 and gateway8080. Real browser renders
+LabSphere; frontend and both built assets200, no-token API401, admin/realms/actuator/
+Swagger404. Owner screenshot confirms existing NSG80/443 rules; none added.
+**HTTP preview only: no login, JWTs or real data before trusted HTTPS.** A443 rule
+alone does not provide a certificate/listener. Existing SSH rule is sourceAny;
+restriction awaits trusted IPs/authenticated Azure session, not a blind lockout.
+
+Current Jira: S0 nine of ten Done, only Terraform113 To Do.74 and79 are now Done
+by external acceptance; OIDC application proof remains80. Added115(public edge,
+source PR awaiting owner),116(branch sync Done),117(Confluence publication Done),
+118(budget verification To Do) and119(SSH restriction To Do). Corrected15 active
+issue scopes/titles while retaining history; nine duplicate legacy epics point to
+active58–66. Unknown SCRUM-4 is flagged, not guessed or closed. All54 journals
+are mapped in the [Jira evidence index](2026-10-16-jira-evidence-index.md).
+
+Delivery remains developer branch -> PR -> owner acceptance -> main push CI ->
+VM source build/test/scan -> health-checked release -> stable Nginx web entry.
+No direct teammate main push, self-hosted privileged runner or public database.
+The edge is operator-installed; new repo source/CI changes need owner PR acceptance.
+Full features/OIDC/gateway business routing, TLS, independent recovery, IaC, budget
+verification and full observability are not all finished. Developers can start
+on the accepted source foundation now; public preview shows a skeleton, not CRUD.
+
+## Historical evidence below (pre-merge publication snapshot)
+
+The following dated observations retain the earlier investigation/acceptance
+history. Statements such as PR20 open or eight S0 issues Done are superseded by
+the latest checkpoint above; do not treat them as current state.
+
 Date: 2026-10-16, Africa/Casablanca. Audience: owner and development team.
 Scope: current review issues/S0, developer handoff and requested Azure delivery.
 This report uses the status-report skill to distinguish acceptance evidence from
-implementation, historical plans and future deployment claims. Confluence copy
-offered; destination space has not been supplied, so none is silently published.
+implementation, historical plans and future deployment claims. Owner authorized
+a team Confluence copy. The earlier Confluence 404 "Site temporarily unavailable"
+has cleared: the Software Development space (SD) is now accessible and selected
+for the team copy. No subscription or permissions have been changed.
+
+Published and read back at21:44:28 Casablanca:
+[team Confluence copy](https://lahsenaitoihmane.atlassian.net/wiki/spaces/SD/pages/425986).
+Page425986, version1, under the Software Development homepage. Public-link
+sharing is disabled; existing space access applies. Individual teammate access
+has not been independently tested. The wiki copy is a dated snapshot, not an
+automatic live sync with this Markdown file.
+
+Publication preflight on 2026-10-16 re-read Jira: S0 remains eight of ten Done,
+68 In Progress and113 To Do;74 and79 remain In Review. GitHub confirms PR20
+is OPEN at74f811f68be0642878fc1a99a52d227b0496e31f, all four jobs pass in both
+push CI38961849757 and PR CI38961859509, and metadata38961859406 passes.
+CodeQL38961859493 is skipped, not passed. Main remains c653c81 below. Runtime
+results in this report are the earlier dated verification, not a new VM probe
+during publication. No merge, branch synchronization or issue transition occurred.
 
 ## Current assessment
 
@@ -72,8 +133,9 @@ intermediate commits; two-minute interval, no execution while VM is shut down.
 See [delivery runbook](../../infra/delivery/README.md) for real prerequisites,
 trust/cost limits, private token entry and operator rollback. Timer is enabled
 and active. Actual main-gated service execution and the next scheduled unchanged
-poll now pass after the approved operator repair. SCRUM-79 source repair is being
-submitted for review; do not mark the story Done merely because the VM is patched
+poll now pass after the approved operator repair. SCRUM-79 source repair is open
+for owner review in [PR20](https://github.com/LahsenAitOiahmane/LabSphere/pull/20);
+do not mark the story Done merely because the VM is patched
 while the reproducible installer correction is not yet accepted into main.
 
 Manual GitHub configuration: a fine-grained token for only LabSphere with
@@ -88,8 +150,8 @@ the exposed value or send a replacement in chat.
 ## Safe main/branch handoff sequence
 
 1. Main foundation PR2 is already accepted/merged and its exact-SHA CI/runtime
-   checks pass. Submit the small Docker-state installer repair on lahsen; require
-   all four checks and metadata on that final PR head.
+   checks pass. The small Docker-state installer repair on lahsen is PR20;
+   all four checks and metadata pass on its final head74f811f.
 2. Owner reviews/merges that repair PR. No peer approval dependency, direct main
    push, force-push or bypass of failed gates. Controller remains separately
    operator-installed, not automatically replaced by a checkout script.
