@@ -1,5 +1,7 @@
 # Source builds run on the dev VM, never in a privileged PR runner.
 FROM eclipse-temurin:21-jdk-jammy@sha256:e0c60c487345d1dc9d0fc7b6f0496f3cc941e5132e09296cc17a6decc71b902b AS build
+# The wrapper's pinned ZIP checksum must validate the ZIP, not a tar.gz fallback.
+RUN apt-get update && apt-get install -y --no-install-recommends unzip
 WORKDIR /workspace
 COPY pom.xml mvnw ./
 COPY .mvn/ .mvn/

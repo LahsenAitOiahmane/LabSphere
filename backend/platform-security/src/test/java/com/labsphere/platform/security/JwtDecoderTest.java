@@ -52,6 +52,19 @@ class JwtDecoderTest {
             output.write(jwks);
           }
         });
+    server.createContext(
+        "/issuer/.well-known/openid-configuration",
+        exchange -> {
+          String origin = "http://127.0.0.1:" + server.getAddress().getPort();
+          byte[] discovery =
+              ("{\"issuer\":\"" + origin + "/issuer\",\"jwks_uri\":\"" + origin + "/certs\"}")
+                  .getBytes(StandardCharsets.UTF_8);
+          exchange.getResponseHeaders().add("Content-Type", "application/json");
+          exchange.sendResponseHeaders(200, discovery.length);
+          try (var output = exchange.getResponseBody()) {
+            output.write(discovery);
+          }
+        });
     server.start();
     decoder =
         new PlatformSecurityConfiguration()
@@ -66,6 +79,18 @@ class JwtDecoderTest {
     if (server != null) {
       server.stop(0);
     }
+  }
+
+  @Test
+  void blankPrivateJwksLocationRetainsIssuerDiscovery() throws Exception {
+    String issuer = "http://127.0.0.1:" + server.getAddress().getPort() + "/issuer";
+    JwtDecoder discoveryDecoder =
+        new PlatformSecurityConfiguration().jwtDecoder(issuer, "labsphere-api", "");
+    assertThat(
+            discoveryDecoder
+                .decode(token(issuer, "labsphere-api", Instant.now().plusSeconds(300)))
+                .getIssuer())
+        .hasToString(issuer);
   }
 
   @Test
