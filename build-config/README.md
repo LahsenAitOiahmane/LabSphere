@@ -24,8 +24,10 @@ mutation, integration, E2E or security-authorization completeness measure.
 
 The existing JaCoCo >=80% line gate per non-bootstrap module is retained. A PR
 with excellent historic coverage but an uncovered changed executable line can
-still fail the differential gate. Existing frontend coverage remains App-only;
-this backend story does not claim whole-frontend or whole-product coverage.
+still fail the differential gate. Frontend coverage now measures App.tsx,
+HealthPage.tsx and health.ts (see frontend/vite.config.ts); extend that inventory
+for new production UI code. This backend story does not claim whole-frontend or
+whole-product coverage.
 
 ### Source and report scope
 
@@ -57,14 +59,14 @@ this backend story does not claim whole-frontend or whole-product coverage.
 
 ### Immutable Git baselines
 
-| Event | Compared source |
-|---|---|
-| PR into main | merge-base(event base SHA, event head SHA) → exact PR head |
-| Normal push | event before SHA → event after SHA; ancestor relationship required |
-| New human branch | merge-base(origin/main, event head SHA) → event head |
-| Initial main push | empty tree → event head; measure all new source |
-| Merge queue | merge-base(group base SHA, group head SHA) → group head |
-| Manual workflow | merge-base(origin/main, workflow SHA) → workflow SHA |
+| Event             | Compared source                                                    |
+| ----------------- | ------------------------------------------------------------------ |
+| PR into main      | merge-base(event base SHA, event head SHA) → exact PR head         |
+| Normal push       | event before SHA → event after SHA; ancestor relationship required |
+| New human branch  | merge-base(origin/main, event head SHA) → event head               |
+| Initial main push | empty tree → event head; measure all new source                    |
+| Merge queue       | merge-base(group base SHA, group head SHA) → group head            |
+| Manual workflow   | merge-base(origin/main, workflow SHA) → workflow SHA               |
 
 Backend checkout fetches full history and explicitly checks out the PR head.
 It does **not** combine line numbers from the PR diff with a synthetic merge's
