@@ -22,6 +22,8 @@ See [current handoff checklist](2026-10-17-developer-handoff-checklist.md).
 | [Post-start readiness](../journal/2026-10-17-post-start-public-readiness-check.md) | SCRUM-115, SCRUM-79 |
 | [PR22 main deployment](../journal/2026-10-17-verify-pr22-main-deployment.md) | SCRUM-115, SCRUM-79 |
 | [HTTPS/health handoff](../journal/2026-10-17-https-health-developer-handoff.md) | SCRUM-120, SCRUM-99, SCRUM-116 |
+| [Post-PR23 final health/main verification](../journal/2026-10-17-post-pr23-health-handoff-verification.md) | SCRUM-120, SCRUM-79, SCRUM-116, SCRUM-121 |
+| [README onboarding, branch/runtime inventory](../journal/2026-10-17-readme-onboarding-and-branch-inventory.md) | SCRUM-102, SCRUM-116 |
 
 ### Earlier 2026-10-16 checkpoint
 
