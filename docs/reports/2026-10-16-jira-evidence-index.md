@@ -8,6 +8,23 @@ may overlap when a task spans scopes; do not double-count them as feature delive
 
 ## Current facts and missing work
 
+### Superseding checkpoint — 2026-10-17
+
+PR22 merged; accepted main96f74ce deployed. Developer branches non-destructively
+synchronized again (Anas merge5378590, exact main tree). Trusted IP HTTPS/HTTP308/
+automatic renewal/private raw ports verified. SCRUM-120 tracks health UI/source
+acceptance;99 In Progress for OIDC/DAST. Earlier TLS-pending text is historical.
+See [current handoff checklist](2026-10-17-developer-handoff-checklist.md).
+
+| Additional journal | Jira work package(s) |
+| --- | --- |
+| [Final edge CI/availability](../journal/2026-10-16-final-edge-ci-and-availability-check.md) | SCRUM-115, SCRUM-79 |
+| [Post-start readiness](../journal/2026-10-17-post-start-public-readiness-check.md) | SCRUM-115, SCRUM-79 |
+| [PR22 main deployment](../journal/2026-10-17-verify-pr22-main-deployment.md) | SCRUM-115, SCRUM-79 |
+| [HTTPS/health handoff](../journal/2026-10-17-https-health-developer-handoff.md) | SCRUM-120, SCRUM-99, SCRUM-116 |
+
+### Earlier 2026-10-16 checkpoint
+
 - Accepted main eeaf5c6 has successful hosted CI and automatic exact-SHA VM delivery.
 - All three developer branch trees now match accepted main. Anas retains its
   earlier1ce072d history through merge746ff35; no force/reset or lost commits.

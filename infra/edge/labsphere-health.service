@@ -1,0 +1,24 @@
+[Unit]
+Description=Sanitized fixed-list LabSphere service health snapshot
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/labsphere-edge/collect_health.py
+TimeoutStartSec=45
+User=root
+Group=root
+UMask=0022
+RuntimeDirectory=labsphere-health
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/run/labsphere-health
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+LockPersonality=yes
