@@ -8,7 +8,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     coverage: {
       provider: 'v8',
-      include: ['src/App.tsx'],
+      include: ['src/App.tsx', 'src/HealthPage.tsx', 'src/health.ts'],
       reporter: ['text', 'lcov'],
       thresholds: { lines: 80, branches: 80, functions: 80, statements: 80 },
     },

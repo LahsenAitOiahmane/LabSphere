@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh LabSphere public sanitized status every 30 seconds
+
+[Timer]
+OnBootSec=5s
+OnUnitInactiveSec=30s
+AccuracySec=1s
+Unit=labsphere-health.service
+
+[Install]
+WantedBy=timers.target

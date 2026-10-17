@@ -1,8 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { App } from './App';
 
+afterEach(() => window.history.replaceState({}, '', '/'));
+
 describe('LabSphere development shell', () => {
+  it('returns from the health register to the requested module safely', () => {
+    window.history.replaceState({}, '', '/?module=stock');
+    render(<App />);
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Stocks' }),
+    ).toBeInTheDocument();
+  });
   it('opens the equipment workspace without pretending the API is connected', () => {
     render(<App />);
     expect(

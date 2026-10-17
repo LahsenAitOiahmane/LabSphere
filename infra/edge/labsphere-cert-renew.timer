@@ -1,0 +1,12 @@
+[Unit]
+Description=Catch up certificate renewal after shutdown and check every six hours
+
+[Timer]
+OnBootSec=1min
+OnCalendar=*-*-* 00,06,12,18:00:00
+RandomizedDelaySec=5min
+Persistent=true
+Unit=labsphere-cert-renew.service
+
+[Install]
+WantedBy=timers.target
