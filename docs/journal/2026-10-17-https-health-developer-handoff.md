@@ -1,6 +1,11 @@
 # HTTPS, service health and developer handoff — 2026-10-17
 
-Africa/Casablanca. Work in progress; outcomes below are updated after execution.
+Africa/Casablanca. Initial implementation journal plus dated checkpoints.
+Final requested Azure handoff verified after owner merge PR23: main7232386
+automatically deployed, public HTTPS `/health` renders12/12, all4 personal remote
+trees equal main, Jira120Done. Full post-acceptance proof and remaining limitations:
+[final verification](2026-10-17-post-pr23-health-handoff-verification.md).
+Earlier pending observations below are chronological, not current blockers.
 
 ## Request and authority
 
@@ -109,3 +114,44 @@ Never remove persistent Docker data or certificate keys as routine cleanup.
 Record actual certificate lifetime/renewal, endpoint checks, CI/PR and Jira evidence
 before handoff. Existing auto-shutdown and SSH-source restriction remain explicit
 operational caveats, not silently changed by this task.
+
+## Source acceptance checkpoint — 17:29 UTC
+
+PR23 https://github.com/LahsenAitOiahmane/LabSphere/pull/23 created and attached,
+head4b989b57dc662c33371fff89bf4e5fdb92efc943. Both push CI39053541756 and PR
+CI39053558789 completed successfully; latter explicitly4/4 required jobs success.
+Metadata39053558822 passed; CodeQL39053558810 skipped, not passed. No weakened gates.
+This journal's follow-up documentation commit may trigger another exact-head CI;
+read current PR checks rather than treating an older head as proof of the latest.
+
+Default Windows fork workers failed startup. Isolated single-thread retry passed
+11 tests with98.48% statements/98.03% branches/100% functions/lines before final
+navigation/expiry additions. Final local retry also timed out at thread startup
+without running tests; do NOT report it as pass. Local Node22.18.0/npm10.9.3 differ
+from recommended/CI Node24. Final exact-source Linux frontend CI passed ALL steps
+including tests/coverage/build. Local build previously passed; final build/test
+proof is Linux CI. Windows native runner startup remains an environment limitation,
+not a source regression proven by test assertions. No coverage exclusions added.
+
+Browser local preview visibly showed12 unknown/error rows and refresh in established
+lab theme when no local collector exists. Desktop screenshot inspected; mobile
+visual check unavailable in this browser's capabilities, not claimed. First browser
+open timed out; second localhost open succeeded. No fake healthy local data served.
+
+Certificate private key stat600/root (contents never read). Host listeners confirm
+only22/80/443 public; all app/admin ports loopback. Renewal oneshot Result=success,
+ExecMainStatus=0; nginx/delivery/health/renewal timers active. Separate19 delivery
+policy tests pass. No application restart or unaccepted source deployed.
+
+Jira120 automatically entered In Review after PR creation, correctly not Done.
+99 title/description reconciled for actual IP TLS; comment10092.116 evidence10093,
+115 evidence10094,120 evidence10095; epic58 now explicitly supersedes old TLS claim.
+Confluence425986 version6 published a new checkpoint before old history, read back
+successfully; no old blocks deleted or sharing/access changed. The status-report
+skill kept remaining OIDC/DAST/IaC/recovery/budget/SSH work visible.
+
+Owner was asked to review/merge PR23 after green CI. Remaining requested work:
+owner acceptance -> successful exact-main delivery -> rendered health page check ->
+preserving any new work, re-sync branches to that newly accepted main. No agent
+merge, bypass or main push. Friends may start LOCAL feature work from accepted main
+now, but do not advertise the new public health UI as deployed until verified.

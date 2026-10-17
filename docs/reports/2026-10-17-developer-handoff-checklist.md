@@ -3,6 +3,19 @@
 Audience: Lahsen and developers. Africa/Casablanca. Development-ready is not
 production-ready. Evidence: SCRUM-120 and same-date HTTPS/health journal.
 
+## Superseding final checkpoint
+
+Owner merged PR23; main7232386 passed all4 required jobs in CI39054095686 and the
+normal VM timer automatically deployed it at17:37:09UTC. Actual HTTPS `/health`
+renders12/12Actif and refresh works;8 image IDs/revisions/scans match recorded main,
+4 dependencies remain healthy,13 raw ports still private. All4 personal remote
+branch trees match main with histories retained. SCRUM-120Done; Windows native
+Vitest startup limitation remains121ToDo. The pending source/rollout gates below
+are historical checkpoints, now satisfied on Azure, not remaining merge requests.
+See [final proof](../journal/2026-10-17-post-pr23-health-handoff-verification.md)
+and [current README onboarding](../../README.md). Each developer must still fetch/
+merge and verify their own PC; production/S0/operations scope is not all Done.
+
 ## Verified checkpoint
 
 - Accepted main96f74ce (owner-merged PR22) deployed; all8 apps/4 dependencies healthy.
