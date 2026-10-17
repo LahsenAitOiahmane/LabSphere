@@ -4,6 +4,12 @@ set -Eeuo pipefail
 [[ $EUID -eq 0 ]] || { echo 'Run with sudo' >&2; exit 1; }
 command -v nginx >/dev/null
 source_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+config=labsphere-http.conf
+if [[ ${1:-} == --https && $# -eq 1 ]]; then
+  config=labsphere-https.conf
+elif [[ $# -ne 0 ]]; then
+  echo 'Usage: install.sh [--https]' >&2; exit 1
+fi
 target=/etc/nginx/sites-enabled/labsphere-http.conf
 default=/etc/nginx/sites-enabled/default
 [[ ! -L $target ]] || { echo 'Refusing a symlink target' >&2; exit 1; }
@@ -29,7 +35,7 @@ restore() {
   fi
   if $had_default; then ln -s /etc/nginx/sites-available/default "$default"; fi
 }
-install -o root -g root -m 0644 "$source_dir/labsphere-http.conf" "$target"
+install -o root -g root -m 0644 "$source_dir/$config" "$target"
 if $had_default; then unlink "$default"; fi
 if ! nginx -t; then restore; echo 'Validation failed; old files restored' >&2; exit 1; fi
 if systemctl is-active --quiet nginx; then
@@ -38,4 +44,4 @@ else
   if ! systemctl start nginx; then restore; exit 1; fi
 fi
 systemctl enable nginx
-printf 'LABSPHERE_HTTP_EDGE_INSTALLED backup=%s\n' "$backup"
+printf 'LABSPHERE_EDGE_INSTALLED config=%s backup=%s\n' "$config" "$backup"

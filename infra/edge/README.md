@@ -1,82 +1,121 @@
-# Public development preview on the existing Azure VM
+# HTTPS development edge and public service register
 
-The application remains on private loopback ports. Ubuntu host Nginx exposes only
-TCP80: `/` goes to frontend127.0.0.1:8088; `/api/` preserves the path to the JWT-
-protected gateway127.0.0.1:8080. There is no route to Keycloak administration,
-RabbitMQ management, databases or individual microservices. Diagnostic/admin
-prefixes return404 rather than the SPA fallback. No generic Actions runner added.
+Development address: **https://172.208.106.244/**. HTTP redirects308 to the fixed
+HTTPS address, except the ACME challenge directory. The certificate covers the IP
+itself; paid DNS is not required. This is not production or completed user login.
 
-## Developer delivery contract
+## Boundaries
 
-Developer checks out only their branch (`sultan`, `mohamed`, `anas`), normally
-merges latest `origin/main`, implements/tests and pushes that branch. Include the
-real SCRUM issue key in commits/PR title. Open PR to `main`; owner Lahsen alone
-accepts/merges after CI. Teammates never push main. Owner-authored PRs do not
-require peer self-approval. Keep the four required checks/branch restrictions.
+- Host Nginx80/443; TLS1.2/1.3, session tickets disabled, nosniff, frame denial,
+  referrer policy, request/time limits and environment label.
+- `/` -> loopback frontend8088; `/api/` -> JWT-protected gateway8080, path preserved.
+  Forwarded client headers are replaced, not blindly appended.
+- `/health` is a frontend route; `/health/status` serves only a sanitized JSON file.
+  No caller input can choose a service, URL or command.
+- Raw Actuator, metrics, admin, realms, Swagger and API-doc prefixes return404.
+  No Keycloak/RabbitMQ admin proxy or direct domain-service/data ingress. Keep
+  host bindings on127.0.0.1. Database/Redis/AMQP are not host-published.
+- SSH22 is a separate operator interface: the supplied NSG screenshot still has
+  sourceAny. Restrict safely under119; never close operator access blindly.
+  Management-plane/effective NSG state was not independently retrieved here.
 
-After accepted main push, hosted CI runs. The existing VM timer checks that exact
-main SHA's successful push CI, builds/tests/scans all images on VM, deploys and
-waits for health. The edge forwards to the stable loopback ports, so newly
-deployed frontend/backend changes become available without copying static files
-or restarting Nginx. A failed gate keeps the previous healthy release. Two-minute
-polling plus build time is not instantaneous and may coalesce rapid merges.
-VM23:00 Morocco auto-shutdown still stops availability until it is started again.
+## Health design
 
-This ingress does not implement domain gateway routes, CRUD or SPA OIDC. Those
-stay developer stories. Health200/API401 proves the boundary, not feature success.
+`labsphere-health.timer` runs a root-owned fixed-list collector every30s. It asks
+Docker only for Running/Health.Status of12 exact names, bounded3s per command;
+no logs, environment, image IDs or probe output. Root-owned `/run/labsphere-health`
+holds atomically replaced0644 `status.json`; nginx can read but not write. Systemd
+has a read-only filesystem except that directory, AF_UNIX only, no new privileges
+and no home access. Web containers never receive the Docker socket or root endpoint.
 
-## Installation (operator, reviewed files only)
+JSON: `checkedAt` UTC ISO8601 plus `services`, exactly12 `{id,status}` entries.
+IDs: frontend, api-gateway, equipment, maintenance, calibration, stock, document,
+notification, identity, database, messaging, cache. States only `up`, `down`,
+`unknown`. Missing container/daemon, no probe or starting=unknown; stopped/unhealthy
+=down; running+healthy=up. Adding a service requires BOTH fixed lists/tests updated.
+
+French UI: accessible register table, text+symbols, refresh,8s request timeout,
+30s polling,90s freshness rejection. Stale/invalid/partial/failed responses are
+never green. JSON200 means the document was retrieved, not aggregate readiness.
+Container health does NOT prove business workflows, migrations, external Azure
+Blob availability or actual OIDC login. Public status intentionally has no detail.
+
+## Reviewed operator installation
+
+Runbook commands below are not claims a checkout was installed. Inspect exact
+reviewed scripts before root execution. `install.sh` defaults to HTTP bootstrap;
+after TLS use `--https` so a reinstall does not downgrade the edge.
 
 ```bash
 sudo apt-get update
 sudo apt-get install --no-install-recommends nginx
-sudo bash /path/to/reviewed/infra/edge/install.sh
-sudo nginx -t
-sudo systemctl is-active nginx
-curl -I http://127.0.0.1/
-curl -i http://127.0.0.1/api/v1/not-implemented
-curl -i http://127.0.0.1/actuator/health
+sudo install -d -o root -g root -m 0755 /var/lib/letsencrypt/.well-known/acme-challenge
+sudo bash infra/edge/install.sh
+sudo snap install --classic certbot
+sudo /snap/bin/certbot --version
 ```
 
-Package installation uses the configured signed Ubuntu repositories. Inspect the
-existing default site first. Installer refuses unexpected/symlink target content,
-backs up existing LabSphere config privately and restores files if validation or
-reload fails. It removes only the known stock default site's symlink, not its
-underlying config. No Docker config, volumes or credentials touched.
+Certbot5.4+ required. Obtain owner's explicit Subscriber Agreement approval before
+registering. Test staging first; never install its untrusted certificate publicly.
 
-Azure Portal: inspect VM NIC/subnet NSGs and permit **TCP80 only**, sourceInternet,
-destination appropriate VM, unused priority (e.g.300), Allow-LabSphere-HTTP.
-Both attached NSGs must allow it. Keep SSH source restrictions and do not expose
-8080–8088/5432/6379/5672/15672. NSG changes require an authorized Azure management
-session; SSH root does not grant Azure subscription management permission.
-See [Microsoft NSG guidance](https://learn.microsoft.com/en-us/azure/virtual-network/tutorial-filter-network-traffic).
+```bash
+sudo /snap/bin/certbot certonly --non-interactive --agree-tos \
+  --register-unsafely-without-email --preferred-profile shortlived \
+  --webroot --webroot-path /var/lib/letsencrypt --ip-address 172.208.106.244 \
+  --cert-name 172.208.106.244 --dry-run
+# Repeat this approved command WITHOUT --dry-run for trusted issuance.
+sudo bash infra/edge/install-health.sh
+sudo bash infra/edge/install-renewal.sh
+sudo bash infra/edge/install.sh --https
+sudo nginx -t
+sudo /snap/bin/certbot renew --dry-run --run-deploy-hooks --no-random-sleep-on-renew
+sudo systemctl list-timers --all labsphere-health.timer labsphere-cert-renew.timer snap.certbot.renew.timer
+```
 
-Browse `http://172.208.106.244/` explicitly, not HTTPS yet. Public IP may change;
-verify current allocation before changing rules. HeaderX-LabSphere-Environment
-must be dev; frontend content and built asset URLs must load; API request without
-a token must401; `/actuator/health`, `/admin/`, `/realms/cac/` must404. Direct
-backend/admin ports must remain inaccessible publicly. Repeat after accepted
-main CI/deploy and compare VMcurrent.json/image revision to that main SHA.
+IP certificates last about160h. Snap renewal is enabled; our additional persistent
+six-hour/boot timer catches shutdown downtime and provides daytime checks, because
+the generated snap schedule may fall when VM is off. Both renew only when due.
+Deploy hook validates nginx before graceful reload. Keys/ACME accounts stay outside
+Git in `/etc/letsencrypt`, never in builds/artifacts/journals. No email submitted.
+No long-lived HSTS on this auto-shutdown IP-bound dev VM.
 
-## Security and cost limitations
+IP allocation mode is unverified. If IP changes, update reviewed config and obtain
+a matching certificate. VM off longer than certificate validity needs SSH renewal
+before browsers connect; never suppress certificate errors. Auto-shutdown unchanged.
 
-**HTTP is only a non-sensitive development preview. Do not sign in, transmit JWTs,
-passwords, real documents or personal data until trusted HTTPS is configured.**
-No real production deployment, TLS certificate, public Keycloak or paid load
-balancer is supplied by this change. Add a controlled hostname, trusted certificate,
-HTTPS redirect and secure OIDC issuer/client configuration as a separately reviewed
-task. Do not add HSTS on HTTP or suppress browser certificate errors.
+## Validation, recovery and delivery
 
-Existing VM/disks/IP still bill; Nginx uses existing CPU/RAM/disk and public traffic
-may incur egress. No new SKU/registry/paid scanner. Budget alerts are not a cap.
-Ubuntu logrotate handles standard Nginx logs; monitor disk/spam and keep packages
-patched. HTTP request limits are not a WAF or distributed denial-of-service service.
+```bash
+python3 -B -m unittest discover -s infra/edge -p 'test_*.py'
+bash infra/edge/test-tls.sh
+python3 -B infra/edge/check_public.py  # outside VM, normal system CA/IP validation
+sudo systemctl status labsphere-health.timer labsphere-cert-renew.timer
+sudo journalctl -u labsphere-health.service -u labsphere-cert-renew.service --since today
+```
 
-## Recovery
+CI parses HTTP/TLS with pinned nonroot/no-network Nginx; self-signed syntax fixtures
+are disposable, never served publicly. External probes assert HTTPS/assets,308,
+fresh sanitized JSON, API401, admin404 and13 unreachable raw ports. Browser-check
+the actual12 rows after owner merges the frontend PR and main deploys; SPA200 alone
+does not prove the new page exists.
 
-Installer prints a unique `/etc/nginx/labsphere-before.*` backup folder. Inspect it
-before restoring its regular config file, recreate only the known default symlink
-if needed, run `nginx -t` and reload. To remove this new edge without touching apps:
-stop/disable Nginx (only if no other sites use it), remove only this dedicated site
-file after backup, and remove only the HTTP NSG rule created for this task. Keep
-all app/dependency volumes and the delivery timer. No blanket NSG/firewall reset.
+Installer refuses unexpected/symlink sites, backs up config root-only under
+`/etc/nginx/labsphere-before.*`, validates before reload and restores on failure.
+Inspect/restore a prior TLS config, `nginx -t`, then reload; do not silently
+downgrade to HTTP. Stopping health timer makes UI unknown after90s. Keep renewal
+while using TLS. No app volumes, credentials or blanket NSG resets in recovery.
+
+Personal branch -> four required hosted CI jobs -> Lahsen alone merges main ->
+successful exact-main push CI -> fixed root-owned VM pull controller -> VM
+build/test/scan -> health-gated rollout/rollback. No privileged generic Actions
+runner. Polling~2min plus builds is not instantaneous. Stable private ports mean
+UI/backend changes appear through HTTPS without manual copying. Operator edge/
+collector changes are separately reviewed/installed, not auto-root PR scripts.
+
+Existing23:00 Morocco auto-shutdown stops website/builds. Let's Encrypt is free;
+no paid domain/LB/VM/SKU/AKS/registry added. Existing compute/storage/IP/egress bill
+continues; alerts are not a spending cap. Request limits are not WAF/DDoS service.
+Monitor expiry, renewal failures, patches, disk, backups and private GitHub token.
+
+References: [Let's Encrypt IP/Certbot guidance](https://letsencrypt.org/2026/03/11/shorter-certs-certbot),
+[official Certbot installation](https://certbot.eff.org/instructions?ws=nginx&os=snap).
