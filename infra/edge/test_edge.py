@@ -1,0 +1,50 @@
+"""Offline policy regressions; real nginx parsing/HTTP probes are separate."""
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parent
+
+
+class EdgePolicyTest(unittest.TestCase):
+    def setUp(self):
+        self.config = (ROOT / "labsphere-http.conf").read_text(encoding="utf-8")
+
+    def test_only_standard_http_listener_is_added(self):
+        self.assertEqual(re.findall(r"listen ([^;]+);", self.config),
+                         ["80 default_server", "[::]:80 default_server"])
+
+    def test_only_loopback_ui_and_gateway_are_upstreams(self):
+        self.assertEqual(re.findall(r"proxy_pass ([^;]+);", self.config),
+                         ["http://127.0.0.1:8080", "http://127.0.0.1:8088"])
+
+    def test_api_path_is_preserved(self):
+        self.assertIn("location /api/", self.config)
+        self.assertIn("proxy_pass http://127.0.0.1:8080;", self.config)
+        self.assertNotIn("proxy_pass http://127.0.0.1:8080/;", self.config)
+
+    def test_admin_and_diagnostics_are_not_spa_routes(self):
+        self.assertIn("(actuator|metrics|admin|realms|q|swagger-ui|v3/api-docs)", self.config)
+        self.assertIn("return 404;", self.config)
+
+    def test_client_cannot_spoof_forwarded_chain(self):
+        self.assertEqual(self.config.count("proxy_set_header X-Forwarded-For $remote_addr;"), 2)
+        self.assertNotIn("$proxy_add_x_forwarded_for", self.config)
+
+    def test_bounds_and_environment_are_explicit(self):
+        for directive in ("client_max_body_size 10m;", "limit_req_status 429;",
+                          "proxy_connect_timeout 5s;", "X-LabSphere-Environment dev"):
+            self.assertIn(directive, self.config)
+        self.assertNotIn("Strict-Transport-Security", self.config)
+
+    def test_installer_validates_before_reload_and_restores(self):
+        script = (ROOT / "install.sh").read_text(encoding="utf-8")
+        self.assertLess(script.index("if ! nginx -t"), script.index("systemctl reload nginx"))
+        self.assertIn("restore;", script)
+        self.assertIn("Unexpected default site", script)
+        self.assertIn("Refusing a symlink target", script)
+        self.assertNotIn("docker", script.lower().split("set -eeuo pipefail", 1)[1])
+
+
+if __name__ == "__main__":
+    unittest.main()
