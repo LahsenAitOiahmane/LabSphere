@@ -5,6 +5,25 @@ import { App } from './App';
 afterEach(() => window.history.replaceState({}, '', '/'));
 
 describe('LabSphere development shell', () => {
+  it('keeps navigation in the URL and responds to browser history', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Stocks' }));
+    expect(new URLSearchParams(window.location.search).get('module')).toBe(
+      'stock',
+    );
+    expect(document.getElementById('content')).toHaveFocus();
+    expect(document.title).toBe('Stocks · LabSphere');
+    window.history.replaceState({}, '', '/?module=maintenance');
+    fireEvent(window, new PopStateEvent('popstate'));
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Maintenance' }),
+    ).toBeInTheDocument();
+    window.history.replaceState({}, '', '/?module=unknown');
+    fireEvent(window, new PopStateEvent('popstate'));
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Équipements' }),
+    ).toBeInTheDocument();
+  });
   it('returns from the health register to the requested module safely', () => {
     window.history.replaceState({}, '', '/?module=stock');
     render(<App />);
