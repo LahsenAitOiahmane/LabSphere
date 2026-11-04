@@ -108,6 +108,36 @@ No API/auth bypass, demo seeding or public Keycloak admin exposure suggested.
 
 ## Cost / recovery / next steps
 
+### Submitted cleanup and additional read-only deployment evidence
+
+Created/attached PR33 from382516d302060db652a15d7b7a96c3738e8a20b5, non-force
+owner-branch push with authorized personal-ref bypass notice; no rule edit/main
+push. Jira73 comment10139 records cleanup and review boundaries; no status change.
+PR CI41911024543 and push41911013335 started; metadata41911024656 passes.
+
+Read-only guest follow-up after accepted PR32: main15d526d CI41909040457 succeeds,
+normal controller polls/builds and reaches a new failure at20:51UTC. Explicit target
+release evidence inspection finds7 successful image-scan summaries, completed
+frontend image export6e3b25f78849a8d5e0918daff6173ef23f60158a8cacfcbcb910a51975f064f5,
+then frontend scan failure. Commands: bounded strict SSH, journalctl safe markers,
+find exact release maxdepth1 filenames/mtime, tail build.log, grep VulnerabilityID
+contexts in that exact frontend scan log, count only matching scan.json summaries.
+No remote write, manual build/scan/deploy or retry marker manipulation.
+
+Trivy reports frontend Alpine3.24.2 brotli-libs1.2.0-r1 (fixed1.2.1-r0),
+curl/libcurl8.22.0-r0 (fixed8.23.0-r0), libexpat2.8.5-r0 (fixed2.10.0-r0), with
+CVE-2026-111497/92392/113351/117610/118370 among the inspected output. These are
+scanner observations, not an independent complete advisory or live exploit audit.
+PR32's backend patch is now evidenced on all7 actual backend images; full rollout
+still fails closed on the frontend runtime and current.json remainscc76e43.
+This shared-base issue is NOT attributed to PR31's application changes. Added
+separate checkpoint to review; no unrequested frontend patch folded into cleanup.
+Further patch/review is needed before claiming public deployment success.
+
+This new checkpoint is a documentation-only follow-up on the cleanup PR; record
+its final source SHA/checks after publication. Do not call earlier run IDs proof
+of an amended head or claim a currently pending job succeeded.
+
 No new Azure service/licence/role, auth secret, generic privileged runner or cloud
 configuration. Normal CI/downloads and existing VM/disk/IP billing continue.
 Only explicitly requested workflow file removed; recoverable from Git history/

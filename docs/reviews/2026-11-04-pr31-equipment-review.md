@@ -164,3 +164,19 @@ patterns alone; downstream validation and framework firewalls must be considered
 No PR31 approval/rejection/comment/merge, Jira status/assignee change or developer
 branch edit was posted by this review. Owner can forward the feedback above.
 The separate requested CodeQL cleanup has its own reviewed change and journal.
+
+## Separate current-main deployment checkpoint (not a PR31 finding)
+
+Owner-merged PR32/main15d526d passed exact-main CI41909040457. Normal VM delivery
+then built/scanned the seven backend images successfully (seven retained success
+summaries) and built the frontend. At20:51UTC its frontend scan failed on the
+pinned Alpine/Nginx base: Trivy reports brotli-libs1.2.0-r1, curl/libcurl8.22.0-r0,
+libexpat2.8.5-r0 findings, among its output. This is existing shared container
+maintenance, not a defect introduced by Sultan's new equipment business logic.
+The installed release remainscc76e43 and automatic retry/backoff remains active.
+
+Therefore PR32's backend fix is verified through real VM image scans, but the
+whole new deployment is **not** healthy/promoted yet. A separately authorized,
+reviewed frontend-runtime base update/scan is still required; it is not silently
+added to the CodeQL-removal PR or bypassed. Never infer public feature availability
+from any of these green source-test counts.
