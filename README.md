@@ -32,6 +32,16 @@ laboratory workflows, persistence adapters or user login are finished.
 
 ## Current implementation and counts
 
+**Equipment register source increment (4 November 2026):** the working branch now
+contains PostgreSQL/Flyway persistence, equipment CRUD/archive, generated codes,
+scoped paginated search, pole/type catalogs and transactional audit/outbox storage.
+The browser journey now connects React, Keycloak PKCE and the equipment gateway
+routes. See [the step-by-step team demo](docs/equipment-demo.md).
+See [equipment-service guide](backend/equipment-service/README.md) and its OpenAPI
+contract for exact scope, setup and remaining integration. This source change is
+not evidence of an Azure deployment. The dated baseline below predates this work;
+its statements about equipment being only a skeleton are historical.
+
 Verified development baseline: **17 October 2026**, Africa/Casablanca. PR23/main
 `7232386` was automatically built, scanned and deployed on the existing VM.
 This is a dated checkpoint, not a permanently pinned latest release.

@@ -1,5 +1,18 @@
 # SCRUM-78 — contrat de recherche proposé
 
+## Backend ajouté le 4 novembre 2026
+
+Un premier contrat exécutable existe désormais dans
+`backend/equipment-service/src/main/resources/openapi/equipment-api.yaml`.
+Endpoint direct : `GET /api/v1/equipments`, avec q/pole/type/status/page/size.
+`pole` et `type` sont des codes stables (`CHIM`, `RAMAN`) ; `status` et le champ
+de réponse `state` utilisent les quatre valeurs uppercase du modèle métier.
+Le frontend de démonstration conserve ses libellés fictifs : il devra charger les
+référentiels et mapper explicitement ces valeurs avant l’intégration réelle.
+La gateway et la connexion SPA sont maintenant implémentées pour ce registre
+(voir `docs/equipment-demo.md`) ; la proposition initiale
+ci-dessous est conservée pour tracer l’évolution.
+
 Statut : **proposition frontend à valider avec AA (SCRUM-76 / SCRUM-77)**.
 Ce document et les tests de l’adaptateur de démonstration ne prouvent pas
 l’existence d’une API backend compatible. Aucun endpoint réseau n’est branché.

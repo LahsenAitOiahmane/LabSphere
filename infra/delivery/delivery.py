@@ -120,6 +120,15 @@ def manifest(images):
                 "OIDC_JWK_SET_URI": "http://keycloak:8080/realms/cac/protocol/openid-connect/certs",
                 "OIDC_AUDIENCE": "labsphere-api",
             }
+            if name == "equipment-service":
+                service["environment"].update({
+                    "EQUIPMENT_DB_URL": "jdbc:postgresql://postgres:5432/cac?currentSchema=equipment",
+                    "EQUIPMENT_DB_USER": "svc_equipment",
+                    "EQUIPMENT_SECRETS_DIR": "/run/secrets/",
+                })
+                service["secrets"] = ["equipment_db_password"]
+            if name == "api-gateway":
+                service["environment"]["EQUIPMENT_SERVICE_URL"] = "http://equipment-service:8080"
             probe = ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080; "
                      "printf 'GET /actuator/health/readiness HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3; "
                      "head -n 1 <&3 | grep -q ' 200 '"]
@@ -127,7 +136,9 @@ def manifest(images):
             "test": probe, "interval": "10s", "timeout": "5s", "retries": 18, "start_period": "60s"
         }
         services[name] = service
-    return {"name": PROJECT, "services": services, "networks": {
+    return {"name": PROJECT, "services": services,
+            "secrets": {"equipment_db_password": {"file": "/srv/labsphere/config/secrets/equipment_db_password"}},
+            "networks": {
         "data": {"external": True, "name": "labsphere-dev-data"},
         # Internal-only endpoints do not publish host ports on the prepared VM.
         # Keep data internal; dedicated ordinary bridges enable loopback access.
