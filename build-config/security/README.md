@@ -1,8 +1,11 @@
 # Source security: Semgrep Community Edition
 
 Owner decision2026-10-15: use Semgrep CE for immediate private-repository SAST.
-CodeQL's entitlement gap is documented separately; a skipped CodeQL job is never
-counted as security success. Semgrep is not presented as an equivalent engine.
+On2026-11-04 the owner requested removal of the inactive conditional CodeQL
+workflow. It was gated off, not incompatible with Java/TypeScript. Historical
+skipped runs are never counted as security success. Semgrep remains the active
+SAST gate and is not presented as an equivalent engine. No entitlement or paid
+GitHub feature is enabled by this cleanup.
 
 ## Why Semgrep now, and where SonarQube fits
 

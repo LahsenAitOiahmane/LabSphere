@@ -44,17 +44,19 @@ This is a dated checkpoint, not a permanently pinned latest release.
 | Application containers on Azure         |  **8** | Seven backend services plus frontend                               |
 | Dependency containers on Azure          |  **4** | PostgreSQL, RabbitMQ, Redis, Keycloak                              |
 | Long-running Docker containers on Azure | **12** | Eight applications + four dependencies                             |
-| Committed GitHub Actions workflows      |  **3** | CI, PR metadata, conditional CodeQL                                |
+| Committed GitHub Actions workflows      |  **2** | CI, PR metadata                                                    |
 | Required jobs within CI                 |  **4** | Backend quality, Frontend quality, Platform safety, Secret scan    |
 | Separate VM delivery pipeline           |  **1** | Main-only build/test/scan/deploy controlled by systemd             |
 
-These are different units: four jobs are not four workflow files. CodeQL is
-conditional and has been skipped on this baseline, not passed. Dependabot update
+These are different units: four jobs are not four workflow files. The unused
+conditional CodeQL workflow was removed at the owner's request on November4;
+Semgrep CE remains the active SAST gate. Historical skipped runs are not passes.
+Dependabot update
 runs and temporary build/scanner containers are not additional application
 services. The host Nginx HTTPS edge is **not another Docker container**. Azure Blob
 Storage is a managed Azure service, **not a thirteenth container**.
 
-Current source: **Java 21 / Spring Boot 4.1.1**, Maven wrapper; **React 19 /
+Current source: **Java 21 / Spring Boot 4.1.2**, Maven wrapper; **React 19 /
 TypeScript / Vite**, CSS and IBM Plex Sans; Docker Compose on Ubuntu 24.04 Azure VM.
 Exact dependency versions and security overrides live in [pom.xml](pom.xml),
 [frontend/package.json](frontend/package.json) and the committed lockfile.
@@ -84,7 +86,7 @@ LabSphere/
 ├── mvnw / mvnw.cmd                   Linux/macOS / Windows Maven entry points
 ├── .mvn/wrapper/                    Checksum-pinned Maven distribution settings
 ├── .github/
-│   ├── workflows/                   ci.yml, pr-metadata.yml, codeql.yml
+│   ├── workflows/                   ci.yml, pr-metadata.yml
 │   ├── CODEOWNERS                   Routes review to Lahsen; not access enforcement alone
 │   ├── dependabot.yml               Dependency-update configuration
 │   ├── main-branch-protection.json  Documented protection payload; live server rules govern
@@ -152,6 +154,7 @@ LabSphere/
     ├── github/                     Branch access and Jira/GitHub integration policy
     ├── azure/                      Blob, budget and PostgreSQL backup runbooks
     ├── reports/                    Dated readiness/progress reports and Jira evidence index
+    ├── reviews/                    Revision-specific code findings and developer feedback
     └── journal/                    Per-task commands, actual results, failures and next steps
 ```
 
@@ -581,13 +584,13 @@ release running. See the [November4 diagnosis and team-change checkpoint](docs/r
 | ------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **CI**                          | [.github/workflows/ci.yml](.github/workflows/ci.yml)                           | Push to main/personal branches, PR to main, merge group or manual dispatch; four quality/security jobs                                             |
 | **PR metadata**                 | [.github/workflows/pr-metadata.yml](.github/workflows/pr-metadata.yml)         | PR lifecycle/title updates; `Jira linkage` job validates SCRUM title syntax, with scoped verified Dependabot exception                             |
-| **CodeQL**                      | [.github/workflows/codeql.yml](.github/workflows/codeql.yml)                   | Main/PR/weekly/manual events; analyze jobs gated on `ENABLE_CODEQL=true` and applicable entitlement; currently optional/skipped, not a passed gate |
 | **Main-only Azure VM delivery** | [infra/delivery/delivery.py](infra/delivery/delivery.py) and its systemd units | VM polls accepted main and successful exact-main push CI, builds/tests/scans 8 images, deploys and health-checks/rolls back                        |
 
-Thus **3 Actions workflow definitions +1 separate delivery pipeline**. Of the
-Actions definitions, CI and PR metadata execute active validation; optional
-CodeQL analyze jobs are not active security evidence on this baseline. Dependabot
-is configured dependency maintenance, not a fourth hand-written workflow file.
+Thus **2 Actions workflow definitions +1 separate delivery pipeline**. Both
+Actions definitions execute active validation. The previously conditional CodeQL
+workflow was deliberately removed; this does not remove Semgrep, Gitleaks,
+Trivy or npm audit. Dependabot is configured dependency maintenance, not a third
+hand-written workflow file.
 Backup, health snapshot and certificate-renewal timers are operations jobs, not
 additional code-build pipelines.
 
