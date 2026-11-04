@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { EquipmentSearch } from './EquipmentSearch';
 import { fr } from './i18n/fr';
 import { HealthPage } from './HealthPage';
 
@@ -11,8 +12,25 @@ export function App() {
           new URLSearchParams(window.location.search).get('module'),
       )?.id ?? 'equipment',
   );
-  const healthPage = window.location.pathname.replace(/\/$/, '') === '/health';
+  const [pathname, setPathname] = useState(window.location.pathname);
+  const healthPage = pathname.replace(/\/$/, '') === '/health';
   const module = fr.modules.find((entry) => entry.id === selected)!;
+
+  useEffect(() => {
+    function syncModule() {
+      setPathname(window.location.pathname);
+      const id = new URLSearchParams(window.location.search).get('module');
+      setSelected(
+        fr.modules.find((entry) => entry.id === id)?.id ?? 'equipment',
+      );
+    }
+    window.addEventListener('popstate', syncModule);
+    return () => window.removeEventListener('popstate', syncModule);
+  }, []);
+
+  useEffect(() => {
+    document.title = `${healthPage ? 'Santé de la plateforme' : module.name} · LabSphere`;
+  }, [healthPage, module.name]);
 
   return (
     <div className="app-shell">
@@ -38,7 +56,13 @@ export function App() {
                 key={entry.id}
                 type="button"
                 aria-current={selected === entry.id ? 'page' : undefined}
-                onClick={() => setSelected(entry.id)}
+                onClick={() => {
+                  const url = new URL(window.location.href);
+                  url.searchParams.set('module', entry.id);
+                  window.history.pushState({}, '', url);
+                  setSelected(entry.id);
+                  document.getElementById('content')?.focus();
+                }}
               >
                 {entry.name}
               </button>
@@ -71,15 +95,19 @@ export function App() {
                   <p>{fr.connectionDetail}</p>
                 </div>
               </section>
-              <section className="work-area" aria-labelledby="module-status">
-                <div className="register-lines" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </div>
-                <h2 id="module-status">{fr.emptyTitle}</h2>
-                <p>{fr.emptyDescription}</p>
-              </section>
+              {selected === 'equipment' ? (
+                <EquipmentSearch />
+              ) : (
+                <section className="work-area" aria-labelledby="module-status">
+                  <div className="register-lines" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                  <h2 id="module-status">{fr.emptyTitle}</h2>
+                  <p>{fr.emptyDescription}</p>
+                </section>
+              )}
               <section className="next-step">
                 <h2>{fr.next}</h2>
                 <p>{fr.nextDetail}</p>

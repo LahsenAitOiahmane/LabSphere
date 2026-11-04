@@ -276,6 +276,74 @@ p {
   color: var(--muted);
   font-size: 14px;
 }
+.equipment-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+  margin-block: 24px;
+}
+.equipment-filters label {
+  display: grid;
+  gap: 8px;
+}
+.equipment-filters input,
+.equipment-filters select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 8px;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.demo-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 44px;
+  margin-block-start: 16px;
+}
+.demo-notice {
+  border-inline-start: 4px solid #b56a00;
+  padding: 12px;
+  background: #fff8ec;
+}
+.equipment-table-scroll {
+  overflow-x: auto;
+}
+.equipment-table-scroll table {
+  min-inline-size: 650px;
+}
+.equipment-table-scroll caption {
+  text-align: start;
+  padding-block: 12px;
+}
+.equipment-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-block: 16px;
+}
+.equipment-pagination label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.equipment-pagination select {
+  font: inherit;
+  min-block-size: 44px;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--border);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
 .visually-hidden {
   position: absolute;
   inline-size: 1px;
