@@ -56,7 +56,7 @@ runs and temporary build/scanner containers are not additional application
 services. The host Nginx HTTPS edge is **not another Docker container**. Azure Blob
 Storage is a managed Azure service, **not a thirteenth container**.
 
-Current source: **Java 21 / Spring Boot 4.1.1**, Maven wrapper; **React 19 /
+Current source: **Java 21 / Spring Boot 4.1.2**, Maven wrapper; **React 19 /
 TypeScript / Vite**, CSS and IBM Plex Sans; Docker Compose on Ubuntu 24.04 Azure VM.
 Exact dependency versions and security overrides live in [pom.xml](pom.xml),
 [frontend/package.json](frontend/package.json) and the committed lockfile.

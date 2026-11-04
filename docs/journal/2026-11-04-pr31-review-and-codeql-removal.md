@@ -134,6 +134,17 @@ This shared-base issue is NOT attributed to PR31's application changes. Added
 separate checkpoint to review; no unrequested frontend patch folded into cleanup.
 Further patch/review is needed before claiming public deployment success.
 
+Final documentation source isf42e6b176a986dafb916c7f0c64e37c6d3d0c63f in PR33;
+CI41911433257 (PR) and41911424269 (push) pending at initial amended-head readback,
+metadata41911433141 succeeds. No CodeQL analyze check generated on this cleanup
+head. Jira79 comment10140 records the post-PR32 frontend image block; Jira73
+cleanup evidence is10139. Review docs/README/security/journal57 relative links
+validated. `git diff origin/main -- frontend backend infra/delivery ci.yml
+pr-metadata.yml` (explicit full workflow paths in actual command) is empty:
+cleanup does not change application/required-workflow/controller source. This
+post-submission evidence stays local until the next reviewed docs delivery; no
+endless CI restart just to record latest run IDs.
+
 This new checkpoint is a documentation-only follow-up on the cleanup PR; record
 its final source SHA/checks after publication. Do not call earlier run IDs proof
 of an amended head or claim a currently pending job succeeded.
