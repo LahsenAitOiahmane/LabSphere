@@ -568,6 +568,11 @@ Read [delivery internals and rollback](infra/delivery/README.md) and
 GitHub self-hosted runner and no VM SSH key in Actions. Operators maintain the
 private read-only repository credential; developers do not need it.
 
+If main's CI is green but the site is old, inspect the VM delivery timer,
+controller journal and recorded release SHA; `/health` reports service health,
+not the deployed Git revision. A failed image scan intentionally keeps the old
+release running. See the [November4 diagnosis and team-change checkpoint](docs/reports/2026-11-04-delivery-and-team-changes.md).
+
 ## Pipelines and quality checks
 
 ### Workflow files versus the VM pipeline
