@@ -82,6 +82,41 @@ dependency-major upgrade or Java/Node version change needed for this repair.
 
 ## Submission checkpoint / acceptance boundary
 
+Committed source69df827be786c4c4d9d81554cd3b3969382b9ecf and pushed non-force to
+lahsen; owner-authorized protected personal-ref bypass notice observed, no rule
+edit/main push. Created/attached [PR32](https://github.com/LahsenAitOiahmane/LabSphere/pull/32).
+Jira SCRUM-79 comment10137 records diagnosis, source/PR and pending acceptance;
+existing historical Done state unchanged. Initial exact-source push CI41907470633
+and PR CI41907482036 run; metadata41907482268 passes, CodeQL41907482113 skips.
+Frontend/Secret checks pass at initial readback; backend/platform pending. GitHub
+parsed and launched the updated workflow, superseding the unavailable local
+PyYAML check for actual syntax/execution evidence. No early all-green claim.
+
+Final submission/CI notes appended after this commit remain local until the next
+reviewed documentation delivery; the incident/fix record itself is in PR32.
+
+### Final exact-source validation
+
+Push CI41907470633 and PR CI41907482036 both completed SUCCESS on69df827, each
+with all four required jobs. Jira linkage41907482268 passes; CodeQL41907482113
+skipped, not a passing security scan. PR32 remains OPEN/MERGEABLE on this exact
+head awaiting owner alone; no assistant merge, main push or deployment.
+
+`gh run view ... --job126845913112 --log` readback confirms actual Linux build
+downloaded/installed libbrotli1=1.0.9-2ubuntu0.1 over1.0.9-2build6, dpkg assertions
+passed and new High/Critical runtime-base scan succeeded without ignoring unfixed
+findings. Packaged JARs, backend quality/coverage, frontend test/build/audit,
+platform and source-security gates pass. Full final eight-image VM scans/live
+rollout still await owner-accepted main; common-base scan is not deployment proof.
+
+PowerShell relative-link check validated69 links across root README, delivery
+runbook, team report and this journal. Feature-file diff against accepted main
+still exit0. Final `git diff --check` clean. Final Jira79 follow-up records exact
+CI/base proof and acceptance boundary; no story/assignee/sprint transition.
+
+CI annotation: upstream actions/cache uses a Node20 declaration forced onto
+Node24 by GitHub; jobs passed. No unrelated Action/runtime major upgrade included.
+
 Pending at initial journal creation: commit/push PR on lahsen, exact-head CI,
 owner acceptance, exact-main CI and normal VM rollout. Record actual source PR
 and completed checks after they exist; never call the new main live from a PR
