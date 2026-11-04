@@ -1,5 +1,31 @@
 # Main-only source build and private dev delivery on Azure VM
 
+## Frontend runtime security repair — November4
+
+After the owner accepted the backend repair, all7 backend images passed the real
+VM scans. The frontend scan then blocked8 High/Critical findings in five packages
+from the pinned Nginx/Alpine runtime: brotli-libs, curl/libcurl, libexpat and libx11.
+These are not the Node build-stage packages or a defect in the friend's UI code.
+
+The frontend Dockerfile retains Node24 and the pinned Nginx line, and upgrades
+those runtime packages through the existing signed Alpine repositories with
+minimum fixed-version constraints. Unavailable fixes fail the build. It retains
+UID101, port8080, existing nginx.conf/CSP and read-only deployment policy; no
+untrusted/edge repository, raw internal port or security exception is introduced.
+
+Frontend quality now builds the **complete** final image, parses Nginx as UID101
+with read-only root, and runs a disposable network-isolated HTTP/JS/CSS smoke
+test with no public ports, dependencies or secrets. Pinned Trivy scans that same
+image before merge, preserving High/Critical/exit1/no-ignore gates. A separate
+frontend-image-security artifact retains its report. The full VM eight-image
+scan remains mandatory after owner acceptance and exact-main CI.
+
+No installed controller replacement is required: the fixed controller already
+reads frontend/Dockerfile from the exact accepted source snapshot. This repair
+does not adopt PR31's different equipment controller/identity prerequisites.
+See [the repair journal](../../docs/journal/2026-11-04-fix-frontend-runtime-image.md).
+Source/CI success alone is not live rollout or production acceptance.
+
 This is the requested VM-side build/run pipeline, **not a generic self-hosted
 Actions runner**. It is prepared for Ubuntu24.04 on vm-labsphere-dev-01, the
 existing persistent disk and existing dependency Compose stack. Actual validation
