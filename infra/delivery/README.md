@@ -6,6 +6,30 @@ existing persistent disk and existing dependency Compose stack. Actual validatio
 and activation state are recorded in the task journal; file existence is not
 proof that this service is installed, enabled or deployed.
 
+## November 4 delivery diagnosis and runtime-base patch
+
+The November4 investigation found SSH reachable after the owner's NSG edit,
+the delivery timer polling, and the old release healthy. New main builds were
+blocked before promotion by Trivy's High finding for `libbrotli1`,
+[CVE-2026-111497](https://ubuntu.com/security/CVE-2026-111497). This is a container
+Ubuntu22.04 package, not the VM host's Ubuntu24.04 package. A green hosted CI
+result did not prove the new main was live.
+
+Both backend Dockerfiles now define the same pinned Java21 `runtime-base` stage,
+upgrading `libssl3` and `libbrotli1` through signed Ubuntu repositories and asserting
+minimum fixed versions3.0.2-0ubuntu1.30 and1.0.9-2ubuntu0.1 respectively. Later
+signed versions are allowed. The changed RUN instruction invalidates the former
+cached patch layer; nothing disables High/Critical scanning or changes Java21.
+Backend quality now builds and scans this actual runtime-base stage before merge,
+in addition to Maven/JAR scans. The full eight-image VM scan remains required;
+a passing base scan is not a successful application deployment.
+
+Owner acceptance of the patch PR, successful CI on its resulting main SHA and
+the normal VM rollout are still necessary. Do not manually copy developer files
+into live containers or erase retry markers to hide the failure. See the
+[dated delivery/team checkpoint](../../docs/reports/2026-11-04-delivery-and-team-changes.md)
+and [fix journal](../../docs/journal/2026-11-04-fix-brotli-runtime-delivery.md).
+
 ## Why this design
 
 The private repository allows teammates to push workflows on their own branches.
@@ -144,7 +168,10 @@ minimum version3.0.2-0ubuntu1.30 asserted during build. The original base's1.29
 package was blocked by the actual image scan for CVE-2026-84782; see
 [Ubuntu USN-8847-1](https://ubuntu.com/security/notices/USN-8847-1). Only that
 affected runtime package is updated; newer signed versions may be selected.
-All resulting images still require the complete High/Critical scan.
+The same stage also upgrades `libbrotli1` and asserts1.0.9-2ubuntu0.1 or newer
+for CVE-2026-111497. Both reusable and delivery runtime recipes share this patch;
+offline parity tests guard drift, while CI builds/scans the real base. All
+resulting images still require the complete High/Critical scan.
 
 Before changing running apps, each built image is scanned from a saved image tar
 by pinned Trivy0.76.0 with High/Critical blockers. Scanner has no Docker socket,

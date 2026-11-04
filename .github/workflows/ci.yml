@@ -73,6 +73,21 @@ jobs:
       - name: Require scan coverage of every executable application JAR
         if: ${{ !cancelled() && steps.runtime-scan.outcome == 'success' }}
         run: python3 -B build-config/verify_runtime_scan.py backend-runtime-trivy.json
+      - name: Build the patched backend runtime base without application credentials
+        run: docker build --target runtime-base -f infra/delivery/backend.Dockerfile -t labsphere/runtime-base:ci .
+      - name: Scan backend runtime OS packages before accepting main
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          image-ref: labsphere/runtime-base:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: false
+          version: v0.76.0
+          format: json
+          output: backend-base-trivy.json
+          list-all-pkgs: true
+          timeout: 10m
       - name: Require 80% coverage on changed executable backend Java lines
         if: ${{ !cancelled() && steps.backend-build.outcome == 'success' }}
         run: python3 -B build-config/verify_changed_coverage.py
@@ -87,6 +102,7 @@ jobs:
             backend/**/target/checkstyle-result.xml
             backend-pom-trivy.json
             backend-runtime-trivy.json
+            backend-base-trivy.json
             backend-changed-coverage.json
           retention-days: 7
 
