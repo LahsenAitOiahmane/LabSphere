@@ -575,6 +575,9 @@ If main's CI is green but the site is old, inspect the VM delivery timer,
 controller journal and recorded release SHA; `/health` reports service health,
 not the deployed Git revision. A failed image scan intentionally keeps the old
 release running. See the [November4 diagnosis and team-change checkpoint](docs/reports/2026-11-04-delivery-and-team-changes.md).
+The [frontend runtime repair journal](docs/journal/2026-11-04-fix-frontend-runtime-image.md)
+records the follow-up full-image scan and hardened HTTP/asset checks; passing
+source tests alone does not demonstrate a deployed release.
 
 ## Pipelines and quality checks
 
