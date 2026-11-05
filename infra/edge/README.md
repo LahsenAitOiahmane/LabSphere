@@ -24,6 +24,16 @@ itself; paid DNS is not required. This is not production or completed user login
   sourceAny. Restrict safely under119; never close operator access blindly.
   Management-plane/effective NSG state was not independently retrieved here.
 
+Both HTTPS-template listeners use `labsphere_public` access logging: client IP,
+timestamp, method, `$uri` path, protocol, status and response bytes. Query strings,
+Referer, cookies and Authorization are omitted because browser OIDC callback and
+logout URLs can contain sensitive parameters. Do not restore Ubuntu's combined
+format on these listeners. The active development edge was updated and a
+non-secret query probe verified omission on 2026-11-05; legacy credential parameter
+values were redacted without exporting a raw copy. This is access-log protection,
+not a claim that arbitrary application/error logging is safe. Details:
+[account acceptance journal](../../docs/journal/2026-11-05-provision-development-accounts-rbac.md).
+
 ## Health design
 
 `labsphere-health.timer` runs a root-owned fixed-list collector every30s. It asks

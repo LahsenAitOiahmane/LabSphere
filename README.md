@@ -643,6 +643,7 @@ planned feature is not implemented because the Markdown exists.
 | 2. What decisions supersede old plans? | [ADR-002 Azure/Blob](docs/adr/0002-azure-and-blob-storage.md), [ADR-003 Boot 4/Java 21](docs/adr/0003-spring-boot-4-java-21.md)                                     |
 | 3. Where are the design documents?     | [Strategy index](docs/strategy/README.md) and all eight documents below                                                                                             |
 | 4. How do I run my own PC?             | [Local guide](infra/local/README.md), [safe port examples](infra/local/.env.example)                                                                                |
+| How do we test application roles?      | [Development accounts, role matrix and private first-login handoff](docs/development-accounts.md); these are provisional testing assignments, not final CAC identities |
 | 5. How do I collaborate safely?        | [Branch ownership](docs/github/branch-access-policy.md), [Jira integration](docs/github/jira-github-automation.md), [PR template](.github/pull_request_template.md) |
 | 6. What must pass?                     | [Build/coverage policy](build-config/README.md), [SAST policy](build-config/security/README.md), actual [.github/workflows](.github/workflows/)                     |
 | 7. How does Azure run?                 | [VM dependencies](infra/compose/README.md), [delivery](infra/delivery/README.md), [HTTPS/health](infra/edge/README.md)                                              |

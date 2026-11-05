@@ -221,3 +221,62 @@ Linux build/scan before source acceptance. This patch is not yet in running app
 images; next owner-accepted main build/scan/promotion must deliver it.
 
 Source: https://ubuntu.com/security/CVE-2026-109518.
+
+### Source submission and final runtime evidence
+
+Follow-up source588dc657a732008f71fb5a107e3ad563287dc274 on PR43 patches APT.
+Latest PR CI42052888608, push42052872748 and metadata42052888705 target that
+source; await final aggregate before calling source merge-ready. PR description
+rewritten around final operator setup and security patch, preserving deployment
+and feature acceptance limits. No automatic source merge performed.
+
+Independently built the patched runtime-base stage on the VM (no application
+feature build/deployment), actual apt/libapt2.4.15ubuntu0.1 installed and the
+unchanged pinned full-image High/Critical scan passes. Image
+42dca5c66f2ccc5ed5f6b1a5311be8532b0706c781b24f694971bf8b4af4130f,
+private evidence
+/srv/labsphere/config/identity/runtime-patch-check-1793891714244071724.
+Existing app images were not replaced by this test; deliver patched apps only
+through next owner-accepted main's CI/eight-image scan/health flow.
+
+The final missing bootstrap fix was clearing the inherited original
+KC_BOOTSTRAP_ADMIN_USERNAME/KC_BOOTSTRAP_ADMIN_PASSWORD pair ONLY in the one-off
+service recovery command. Without it, Keycloak rejected a bootstrap username
+without its password before creating an account. Both optimized-path mismatch
+and this option conflict are now resolved. Root --operator-prepare printed all
+three success markers; direct metadata verifies no recovery client and OTP1.
+No password contents or OTP were read to tool/chat. Password0600 root, parent0700.
+
+Post-change backup set20261105T150826Z-5d4da6d0 passed all3 restores/OTP/isolation
+in13.33s. All12 containers healthy; timer active. Main state9892d19 unchanged,
+equipment schema has0 tables and its dedicated password/isolation test passes.
+Public PKCE login page/assets, discovery, spoofed-header and denial probes pass.
+Fresh metadata for unchanged PR31 is successful; no feature source/branch edit.
+SCRUM-80 comment10157 records full preparation/recovery/results and stays In Review.
+Business login/CRUD/RBAC/Flyway acceptance remains after the feature's coordinated
+owner merge, not implied by preparing its identity endpoint.
+
+Final checkpoint notes appended locally after source submission until the next
+reviewed docs change, avoiding recursive CI reruns solely to put a run's result
+inside its own source commit. Source/runbooks and substantive task journal are
+already versioned in PR43. No .tools probe/archive/private VM file is staged.
+
+### Exact final CI and handoff
+
+PR CI42052888608 and push42052872748 both completed SUCCESS on exact source
+588dc657a732008f71fb5a107e3ad563287dc274: Backend quality, Frontend quality,
+Platform safety and Secret scan all pass. Latest edited-body Jira-linkage
+42053305145 passes too. No additional source change after those checks. Final
+diff check clean; only these post-submission journal evidence notes remain dirty.
+SCRUM-79 final comment records successful preparation/source CI and source-vs-live
+APT distinction; SCRUM-80 remains In Review for actual feature acceptance.
+
+Owner can review/merge PR43 first, preserving PR31 open. Then verify exact-main
+normal rollout (including patched whole app images/profile), integrate that main
+into sultan normally and rerun feature integration checks before owner acceptance
+of PR31. This task did not perform either merge. Human admin password recovery
+is complete; owner may read the new password only in their own private SSH terminal
+from /srv/labsphere/config/identity/lahsen-admin-password. Do not paste it into chat.
+No further credential input is needed for this preparation. Business users/roles
+and full public authenticated CRUD/migration acceptance remain release work after
+the feature's coordinated integration; infrastructure health is not that proof.
