@@ -193,6 +193,8 @@ jobs:
         run: python3 -B -m unittest discover -s infra/edge -p 'test_*.py'
       - name: Test public identity configuration boundaries
         run: python3 -B -m unittest discover -s infra/identity -p 'test_*.py'
+      - name: Verify themed native login, password change and MFA in disposable Keycloak
+        run: python3 -B infra/identity/check_login_theme.py
       - name: Parse edge configuration with pinned Nginx
         run: |
           docker run --rm --network none --user 101:101 --cap-drop ALL --security-opt no-new-privileges:true \

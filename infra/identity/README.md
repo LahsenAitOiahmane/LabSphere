@@ -1,5 +1,8 @@
 # Azure equipment environment preparation
 
+For the LabSphere-branded native login, password-change and MFA screens, see
+[login theme design, tests, installation and rollback](LOGIN-THEME.md).
+
 This is operator configuration for the existing development VM, not a deployment
 of PR31 or a replacement for its owner acceptance. Reviewed on 2026-11-05.
 

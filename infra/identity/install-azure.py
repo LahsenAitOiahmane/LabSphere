@@ -66,6 +66,19 @@ def install():
         (HERE.parent / 'edge/labsphere-https.conf', SITE, 0o644),
     ]
     previous = []
+    # Install the reviewed read-only theme before recreating dependencies.
+    from login_theme import SOURCE as theme_source, FILES as theme_files, validate_bundle
+    validate_bundle()
+    theme_root=DEPENDENCIES/'keycloak/themes/labsphere'
+    for relative in theme_files:
+        target=theme_root/relative
+        for directory in (theme_root.parent.parent,theme_root.parent,theme_root):
+            safe_directory(directory,0o755)
+        directory=theme_root
+        for part in Path(relative).parts[:-1]:
+            directory=directory/part
+            safe_directory(directory,0o755)
+        targets.append((theme_source/relative,target,0o644))
     for index, (source, target, mode) in enumerate(targets):
         if not source.is_file() or source.is_symlink() or target.is_symlink() or (target.exists() and not target.is_file()):
             raise RuntimeError('Unexpected install target/source')
