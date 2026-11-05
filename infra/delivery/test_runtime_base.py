@@ -27,12 +27,16 @@ class RuntimeBaseTest(unittest.TestCase):
         patch = runtime_patch((ROOT / "infra/delivery/backend.Dockerfile").read_text())
         self.assertIn("--only-upgrade libssl3 libbrotli1", patch)
         for package, version in (("libssl3", "3.0.2-0ubuntu1.30"),
-                                 ("libbrotli1", "1.0.9-2ubuntu0.1")):
+                                 ("libbrotli1", "1.0.9-2ubuntu0.1"),
+                                 ("apt", "2.4.15ubuntu0.1"),
+                                 ("libapt-pkg6.0", "2.4.15ubuntu0.1")):
             self.assertIn("dpkg --compare-versions \"$(dpkg-query -W -f='${Version}' "
                           + package + ")\" ge '" + version + "'", patch)
         self.assertIn("rm -rf /var/lib/apt/lists/*", patch)
         self.assertNotIn("|| true", patch)
         self.assertNotIn("--allow-unauthenticated", patch)
+        self.assertIn('apt-get update -o Acquire::Retries=0', patch)
+        self.assertIn('apt-get -o Acquire::Retries=0 install', patch)
 
     def test_ci_builds_and_scans_the_same_runtime_stage_without_ignoring_findings(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()

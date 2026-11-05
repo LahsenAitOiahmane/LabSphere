@@ -154,6 +154,7 @@ LabSphere/
 │   │   └── redis/                  Secret-aware Redis entrypoint
 │   ├── delivery/                   Fixed main-only VM controller, image build, units/tests
 │   ├── edge/                       Host Nginx HTTPS, sanitized health, renewal, tests/runbook
+│   ├── identity/                   Azure public PKCE login, private MFA setup, operator profile/runbook
 │   ├── scripts/                    VM bootstrap, dependencies, Blob checks and backup tools
 │   └── systemd/                    PostgreSQL backup service/timer templates
 └── docs/

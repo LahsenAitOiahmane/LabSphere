@@ -21,6 +21,7 @@ WORKFLOW_ID = 385551417
 CHECKS = {"Backend quality", "Frontend quality", "Platform safety", "Secret scan"}
 STATE = Path("/srv/labsphere/delivery")
 TOKEN = Path("/etc/labsphere-delivery/github-token")
+RUNTIME = Path("/etc/labsphere-delivery/runtime.json")
 PROJECT = "labsphere-app"
 MODULES = {
     "api-gateway": 8080, "equipment-service": 8082, "maintenance-service": 8083,
@@ -94,6 +95,22 @@ def extract_source(archive, destination):
         source.extractall(destination, members=members, filter="data")
 
 
+def runtime_profile(path=None):
+    """Only a root-owned explicit operator profile can change the VM environment."""
+    path = RUNTIME if path is None else path
+    if path.is_symlink():
+        raise DeliveryError("unsafe runtime profile")
+    if not path.exists():
+        return None
+    protected(path)
+    if not path.is_file() or path.stat().st_size > 1024:
+        raise DeliveryError("runtime profile too large")
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if value != {"version": 1, "profile": "azure-equipment-v1"} or type(value.get("version")) is not int:
+        raise DeliveryError("unknown runtime profile")
+    return value
+
+
 def manifest(images):
     if set(images) != set(MODULES) | {"frontend"}:
         raise DeliveryError("incomplete image set")
@@ -145,6 +162,27 @@ def manifest(images):
         "web": {"driver": "bridge", "driver_opts": {"com.docker.network.bridge.host_binding_ipv4": "127.0.0.1"}},
         "access": {"driver": "bridge", "driver_opts": {"com.docker.network.bridge.host_binding_ipv4": "127.0.0.1"}}
     }}
+
+
+def operator_manifest(images):
+    """Apply reviewed VM settings after the accepted source's baseline manifest."""
+    result = manifest(images)
+    services = result["services"]
+    if runtime_profile() is not None:
+        # Fixed reviewed endpoints; no arbitrary URL, secret value or command in JSON.
+        for name in MODULES:
+            services[name]["environment"].update({
+                "OIDC_ISSUER_URI": "https://172.208.106.244/auth/realms/cac",
+                "OIDC_JWK_SET_URI": "http://keycloak:8080/auth/realms/cac/protocol/openid-connect/certs",
+            })
+        services["equipment-service"]["environment"].update({
+            "EQUIPMENT_DB_URL": "jdbc:postgresql://postgres:5432/cac?currentSchema=equipment",
+            "EQUIPMENT_DB_USER": "svc_equipment", "EQUIPMENT_SECRETS_DIR": "/run/secrets/",
+        })
+        services["equipment-service"]["secrets"] = ["equipment_db_password"]
+        services["api-gateway"]["environment"]["EQUIPMENT_SERVICE_URL"] = "http://equipment-service:8080"
+        result["secrets"] = {"equipment_db_password": {"file": "/srv/labsphere/config/secrets/equipment_db_password"}}
+    return result
 
 
 def command(arguments, *, environment=None, output=None, timeout=180):
@@ -209,7 +247,7 @@ def compose(path, *args):
 
 def deploy(images, release, state):
     candidate = release / "compose.json"
-    candidate.write_text(json.dumps(manifest(images)), encoding="utf-8")
+    candidate.write_text(json.dumps(operator_manifest(images)), encoding="utf-8")
     current = state / "current.json"
     previous = json.loads(current.read_text()) if current.exists() else None
     if previous:

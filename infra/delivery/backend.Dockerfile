@@ -16,10 +16,12 @@ RUN bash ./mvnw -B -ntp clean verify
 FROM eclipse-temurin:21-jre-jammy@sha256:f04fb34e053148344e83317976114ec3f37e4b830ec8bdab5a2fe3cecd7d010b AS runtime-base
 # The pinned base predates USN-8847-1 and CVE-2026-111497. Patch affected libraries;
 # the per-image High/Critical gate still evaluates the complete resulting image.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade libssl3 libbrotli1 \
+RUN apt-get update -o Acquire::Retries=0 \
+    && apt-get -o Acquire::Retries=0 install -y --no-install-recommends --only-upgrade libssl3 libbrotli1 apt libapt-pkg6.0 \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libssl3)" ge '3.0.2-0ubuntu1.30' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libbrotli1)" ge '1.0.9-2ubuntu0.1' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' apt)" ge '2.4.15ubuntu0.1' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libapt-pkg6.0)" ge '2.4.15ubuntu0.1' \
     && rm -rf /var/lib/apt/lists/*
 
 FROM runtime-base AS runtime

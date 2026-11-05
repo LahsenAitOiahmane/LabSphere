@@ -80,6 +80,50 @@ not apply to this owner-authored runtime repair.
 
 ## Acceptance, recovery and next steps
 
+### Submission checkpoint
+
+Committedff33dd46aec2ab6aa8a56687f1185a7b877f9946, non-force owner lahsen push,
+created/attached [PR34](https://github.com/LahsenAitOiahmane/LabSphere/pull/34).
+Owner-authorized personal-ref bypass notice reflects existing branch rule, not a
+protection edit/main push. Metadata41918951418 passes; PR CI41918951616 and push
+CI41918939067 initially running. Jira79 comment10153 records repair/pending checks.
+No CodeQL workflow restored. Git Bash -n validates new helper; final offline
+delivery26 tests pass. Diff against accepted main confirms no UI source/package/
+backend/controller or parent-POM change. Runtime package installation/image/scan
+still requires actual successful Linux CI, not inferred at this checkpoint.
+
+Post-submission final evidence appended locally until a next reviewed docs change;
+incident/fix/runbook source is versioned in PR34. Do not restart CI endlessly just
+to put the latest run identifiers inside their own source commit.
+
+### Verified Linux frontend image evidence
+
+PR CI41918951616 Frontend quality completed successfully on ff33dd4. Retrieved
+its completed job126886017306 log through `gh api .../actions/jobs/.../logs`
+and downloaded `frontend-image-security` with `gh run download` into ignored
+`.tools/frontend-image-ci-41918951616` to inspect actual scanner JSON. These are
+executed evidence retrieval commands, not a local image build or VM deployment.
+
+- Actual APK solver installed brotli-libs1.2.1-r0, curl/libcurl8.23.0-r0,
+  libexpat2.10.0-r0 and libx111.8.14-r0; signed-repository resolution succeeded.
+- Hardened Nginx configuration test passed. Private HTTP/assets smoke emitted
+  `FRONTEND_PRIVATE_RUNTIME_AND_ASSETS_OK`.
+- Actual complete image report identifies `labsphere/frontend:ci`, Alpine3.24.2,
+  all five repaired package versions above and **zero High/Critical findings**
+  at this scan. This is time-specific evidence, not a permanent vulnerability claim.
+- Platform safety and Secret scan also succeeded; backend runtime scan was still
+  running when frontend evidence was collected. Final aggregate follows below.
+
+### Final exact-source checks
+
+`gh pr checks 34` and `gh run view` confirm all four required jobs (Backend
+quality, Frontend quality, Platform safety, Secret scan) passed on both PR
+run41918951616 and push run41918939067 for ff33dd46aec2ab6aa8a56687f1185a7b877f9946.
+Jira linkage41918951418 also passes. `git diff --check` remains clean. PR34 is
+open/mergeable; owner acceptance remains pending. Updated SCRUM-79 with the exact
+source, successful runs, package inventory, scan and smoke evidence, plus clear
+pending merge/deployment boundaries. No live rollout was performed or asserted.
+
 Owner reviews/accepts only after exact-source checks pass. Successful exact-main
 push CI then qualifies the unchanged normal VM controller to build/scan all8
 images, health-promote and record exact SHA. Verify public assets and user-visible

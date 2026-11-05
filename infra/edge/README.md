@@ -13,6 +13,11 @@ itself; paid DNS is not required. This is not production or completed user login
 - `/health` is a frontend route; `/health/status` serves only a sanitized JSON file.
   No caller input can choose a service, URL or command.
 - Raw Actuator, metrics, admin, realms, Swagger and API-doc prefixes return404.
+  The reviewed `/auth` allowlist exposes only cac browser login/protocol/discovery
+  and static resources; master/admin/management remain blocked. Non-secret
+  `/auth-config.json` is operator-owned and not cached. See the
+  [Azure identity preparation](../identity/README.md) for MFA setup, private
+  administration, dependencies override and rollback.
   No Keycloak/RabbitMQ admin proxy or direct domain-service/data ingress. Keep
   host bindings on127.0.0.1. Database/Redis/AMQP are not host-published.
 - SSH22 is a separate operator interface: the supplied NSG screenshot still has
