@@ -172,3 +172,52 @@ Reorganized environment augmentation as operator_manifest after the accepted
 source baseline manifest, so the platform preparation does not rewrite PR31's
 business manifest block. Current main/CI gates and equipment-only secret remain.
 Final controller copy/CI/public verification will be recorded after recovery.
+
+## Final live preparation success / source CI follow-up
+
+Further sanitized diagnosis found the inherited bootstrap-admin username without
+its password caused the bootstrap CLI to reject configuration. Recovery one-off
+now unsets ONLY those obsolete initial-bootstrap options; regular server config
+unchanged. After user explicitly authorized root takeover, the assistant executed
+--operator-prepare successfully: existing lahsen-admin password reset, OTP retained,
+dedicated public client/profile/mappers configured, temporary recovery client
+deleted and absence verified, sanitized readiness published. New random password
+exists only in root-owned0600 VM file under root0700 identity state. Its contents
+were never read or printed to tools/chat. User need not run more setup commands.
+
+Independent final checks:
+- All clients show no recovery service client; master OTP count remains1;
+  no recovery-private credential state remains. Password file permissions600root.
+- Public check with --client-ready passes actual PKCE login page and assets,
+  exact HTTPS discovery/certs and forged-header/negative admin/master/management
+  routes. Full edge check passes:12up, HTTPS/assets,308 and13 inaccessible raw ports.
+- Final installed controller SHA256
+  1c9cd6965825e04f54a6b06c73227f3beca6d375ea9342daefad63bef30f6718 matches
+  operator_manifest source. Root-rendered current-image manifest validates all
+  issuer/JWKS/DB/secret/upstream values; Docker Compose config --quiet passes.
+  Private master's discovery issuer is http://localhost:18081/auth/realms/master.
+  Timer resumed and observed UNCHANGED9892d19. Application release stays9892d19.
+- Triggered another backup after identity changes; all3 DB restores/OTP/isolation
+  pass13.33s, temporary restore container removed and existing seven-set retention
+  removed one old verified set. No live restore or equipment migration. Schema
+  remains empty with correct role/secret isolation.
+- Created/attached PR43, initial sourced76caac13728a933c59e7d7a6f465b2812ec427e,
+  normal non-force owner lahsen push. Existing protected-ref owner bypass notice,
+  no protection edit/main merge. Preserved/versioned prior journals/review notes.
+- Appended a factual operator preparation section to existing PR31 description,
+  preserving its body/source and open state. This authorized preparation metadata
+  refresh triggers fresh Jira-linkage42052196935 SUCCESS. No code/branch/approval
+  edit or feature merge. PR31 still6f517d2, targeting accepted main9892d19.
+
+Initial PR43 CI42051608912 and push42051595250 pass frontend/platform/secrets but
+fail backend runtime-base scan on newly reported CVE-2026-109518: apt/libapt-pkg6.0
+installed2.4.14, fixed2.4.15ubuntu0.1. Downloaded backend-reports JSON artifact into
+ignored .tools for evidence. Ubuntu's official CVE page confirms Jammy fixed
+version. Patched both matching pinned Java21 runtime recipes via signed repos,
+minimum assertions for both APT packages, and disabled retries during bootstrap
+patching (the documented attack requires retries). No severity ignore, gate
+removal or Java major change. Existing parity tests extended; reverify exact-head
+Linux build/scan before source acceptance. This patch is not yet in running app
+images; next owner-accepted main build/scan/promotion must deliver it.
+
+Source: https://ubuntu.com/security/CVE-2026-109518.
