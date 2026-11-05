@@ -217,3 +217,21 @@ and visual equipment acceptance; SCRUM-124 should remain In Review until accepte
 SCRUM-125 is To Do in S6: CAC-approved real identities/roles/poles and final
 authentication/retention policy before production. Sprints were not started,
 closed or renamed. Other domain implementations remain developers' work.
+
+## Source review submission and additional boundary checks
+
+PR45 versions the work from lahsen to main; owner alone merges. SCRUM-124 actually
+transitioned In Review (comment10160), S1/id15; SCRUM-125 independently confirmed
+To Do and SCRUM-80 received protocol/API evidence (comment10161) while remaining
+In Review for visual acceptance. No passwords sent or approvals impersonated.
+
+External `py -3 -B infra/edge/check_public.py` and identity/check_public.py pass:
+HTTPS/assets200, HTTP308, fresh12up, API401, admin/raw404,13 tested internal ports
+unreachable and public identity boundary probes pass. This is current external
+evidence after account provisioning and edge repair.
+
+During final source review, strengthened the access-log gate from a denylist to
+an exact variable allowlist so query_string, request_body, arbitrary header and
+braced-variable alternatives cannot silently bypass the privacy precondition.
+The same17 identity tests include these additional rejected forms. No account
+rerun or live data mutation required for this source-only guard improvement.

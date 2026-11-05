@@ -63,6 +63,8 @@ class DevelopmentAccountTest(unittest.TestCase):
         config=(Path(__file__).parents[1]/'edge/labsphere-https.conf').read_text()
         p.require_private_access_logging(config)
         for unsafe in (config.replace('$uri','$request_uri'),config.replace('$uri','$request'),
+                       config.replace('$uri','$uri $query_string'),config.replace('$uri','$uri $request_body'),
+                       config.replace('$uri','$uri $http_custom_secret'),config.replace('$uri','$uri ${args}'),
                        config.replace('$uri','$http_referer'),config.replace('labsphere_public;','combined;')):
             with self.assertRaises(SetupError):
                 p.require_private_access_logging(unsafe)

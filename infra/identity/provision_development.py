@@ -29,8 +29,9 @@ ASSIGNMENTS = {
 
 def require_private_access_logging(config):
     match=re.search(r'log_format labsphere_public ([^;]+);',config)
-    if not match or '$uri' not in match[1] or any(value in match[1] for value in
-            ('$request_uri','$args','$http_authorization','$http_cookie','$http_referer')) or re.search(r'\$request(?:\s|[\"\'])',match[1]):
+    allowed={'remote_addr','time_local','request_method','uri','server_protocol','status','body_bytes_sent'}
+    variables=set(re.findall(r'\$([A-Za-z_][A-Za-z0-9_]*)',match[1])) if match else set()
+    if not match or variables!=allowed or '${' in match[1]:
         raise SetupError('Install query-free access logging before public OIDC acceptance')
     if config.count('access_log /var/log/nginx/labsphere-access.log labsphere_public;')!=2:
         raise SetupError('Both public listeners must use the reviewed private access-log format')
