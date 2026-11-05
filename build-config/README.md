@@ -25,8 +25,9 @@ mutation, integration, E2E or security-authorization completeness measure.
 The existing JaCoCo >=80% line gate per non-bootstrap module is retained. A PR
 with excellent historic coverage but an uncovered changed executable line can
 still fail the differential gate. Frontend coverage now measures App.tsx,
-HealthPage.tsx and health.ts (see frontend/vite.config.ts); extend that inventory
-for new production UI code. This backend story does not claim whole-frontend or
+HealthPage.tsx, health.ts, EquipmentSearch.tsx and equipment.ts (see
+frontend/vite.config.ts); extend that inventory for new production UI code.
+This backend story does not claim whole-frontend or
 whole-product coverage.
 
 ### Source and report scope

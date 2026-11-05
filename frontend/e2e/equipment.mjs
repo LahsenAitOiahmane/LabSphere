@@ -72,6 +72,34 @@ try {
   await page.reload();
   await page.getByLabel('Nom ou code').fill(name);
   await page.getByRole('button', { name: 'Rechercher', exact: true }).click();
+  await expect(page).toHaveURL(
+    new RegExp('q=' + encodeURIComponent(name).replaceAll('%20', '\\+')),
+  );
+  const sharedUrl = page.url();
+  await page.reload();
+  await expect(page.getByLabel('Nom ou code')).toHaveValue(name);
+  await expect(
+    page.getByRole('button', { name: `Ouvrir ${item.code}`, exact: true }),
+  ).toBeVisible();
+  await page.getByLabel('Nom ou code').fill('No such E2E equipment');
+  await page.getByRole('button', { name: 'Rechercher', exact: true }).click();
+  await expect(
+    page.getByText('Aucun équipement pour ces filtres.'),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(page.getByLabel('Nom ou code')).toHaveValue(name);
+  await expect(
+    page.getByRole('button', { name: `Ouvrir ${item.code}`, exact: true }),
+  ).toBeVisible();
+  await page.goForward();
+  await expect(page.getByLabel('Nom ou code')).toHaveValue(
+    'No such E2E equipment',
+  );
+  await expect(
+    page.getByText('Aucun équipement pour ces filtres.'),
+  ).toBeVisible();
+  await page.goto(sharedUrl);
+  await expect(page.getByLabel('Nom ou code')).toHaveValue(name);
   await page
     .getByRole('button', { name: `Ouvrir ${item.code}`, exact: true })
     .click();
@@ -124,7 +152,7 @@ try {
     page.getByRole('button', { name: `Ouvrir ${item.code}`, exact: true }),
   ).toBeVisible();
   console.log(
-    'EQUIPMENT_BROWSER_PASSED: PKCE login, catalogs, create, persisted reload, scoped read/price masking, update, archive.',
+    'EQUIPMENT_BROWSER_PASSED: PKCE login, catalogs, create, persisted reload, shared URL, back/forward, scoped read/price masking, update, archive.',
   );
 } finally {
   await context.close();

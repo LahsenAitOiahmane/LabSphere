@@ -13,13 +13,16 @@ USER 10001:10001
 ENV MAVEN_OPTS="-Xmx1024m"
 RUN bash ./mvnw -B -ntp clean verify
 
-FROM eclipse-temurin:21-jre-jammy@sha256:f04fb34e053148344e83317976114ec3f37e4b830ec8bdab5a2fe3cecd7d010b
-# The pinned base predates USN-8847-1. Patch its affected runtime library;
+FROM eclipse-temurin:21-jre-jammy@sha256:f04fb34e053148344e83317976114ec3f37e4b830ec8bdab5a2fe3cecd7d010b AS runtime-base
+# The pinned base predates USN-8847-1 and CVE-2026-111497. Patch affected libraries;
 # the per-image High/Critical gate still evaluates the complete resulting image.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade libssl3 \
+    && apt-get install -y --no-install-recommends --only-upgrade libssl3 libbrotli1 \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libssl3)" ge '3.0.2-0ubuntu1.30' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libbrotli1)" ge '1.0.9-2ubuntu0.1' \
     && rm -rf /var/lib/apt/lists/*
+
+FROM runtime-base AS runtime
 ARG MODULE
 WORKDIR /app
 COPY --from=build --chown=10001:10001 /workspace/backend/${MODULE}/target/*.jar /app/application.jar

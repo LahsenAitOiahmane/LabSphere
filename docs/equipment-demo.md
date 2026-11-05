@@ -1,5 +1,8 @@
 # Comprendre et montrer le registre équipements
 
+Pour préparer l’environnement Azure avec Lahsen :
+[migrations, secrets, OIDC public et gateway](equipment-deployment.md).
+
 ## Ce que l’équipe livre
 
 Le registre est le carnet d’identité des appareils du laboratoire. Il permet de

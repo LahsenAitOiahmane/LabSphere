@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { EquipmentWorkspace, Register } from './EquipmentWorkspace';
 import {
@@ -36,6 +42,7 @@ const item = {
 const request = vi.mocked(api);
 beforeEach(() => {
   vi.clearAllMocks();
+  window.history.replaceState({}, '', '/');
   vi.mocked(login).mockResolvedValue(undefined);
   vi.mocked(logout).mockResolvedValue(undefined);
   vi.mocked(initializeIdentity).mockResolvedValue(false);
@@ -52,6 +59,94 @@ beforeEach(() => {
       return { items: [item], page: 1, total: 1, size: 10 };
     return item;
   });
+});
+
+it('restores shared filters, archives and page size after remount and browser back/forward', async () => {
+  const shared =
+    '/?module=equipment&q=Raman&pole=CHIM&type=RAMAN&status=FONCTIONNEL&archived=true&page=2&size=25';
+  window.history.replaceState({}, '', shared);
+  request.mockImplementation(async (path) => {
+    const query = new URLSearchParams(path.split('?')[1]);
+    return {
+      items: [item],
+      total: 100,
+      page: Number(query.get('page')),
+      size: Number(query.get('size')),
+    };
+  });
+  const view = render(<Register userRoles={['DIRECTEUR']} />);
+  await screen.findByText('100 équipement(s) — page 2');
+  expect(screen.getByLabelText('Nom ou code')).toHaveValue('Raman');
+  expect(screen.getByLabelText('Pôle', { exact: true })).toHaveValue('CHIM');
+  expect(screen.getByLabelText('Type', { exact: true })).toHaveValue('RAMAN');
+  expect(screen.getByLabelText('État', { exact: true })).toHaveValue(
+    'FONCTIONNEL',
+  );
+  expect(screen.getByLabelText('Archives uniquement')).toBeChecked();
+  expect(screen.getByLabelText('Résultats par page')).toHaveValue('25');
+  expect(request).toHaveBeenCalledWith(
+    expect.stringContaining('archived=true'),
+    expect.anything(),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Suivant' }));
+  await screen.findByText('100 équipement(s) — page 3');
+  expect(new URLSearchParams(window.location.search).get('page')).toBe('3');
+  view.unmount();
+  render(<Register userRoles={['DIRECTEUR']} />);
+  await screen.findByText('100 équipement(s) — page 3');
+  act(() => window.history.back());
+  await screen.findByText('100 équipement(s) — page 2');
+  act(() => window.history.forward());
+  await screen.findByText('100 équipement(s) — page 3');
+  fireEvent.change(screen.getByLabelText('Nom ou code'), {
+    target: { value: 'Nouveau' },
+  });
+  fireEvent.change(screen.getByLabelText('Résultats par page'), {
+    target: { value: '10' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Rechercher' }));
+  await screen.findByText('100 équipement(s) — page 1');
+  expect(new URLSearchParams(window.location.search).get('q')).toBe('Nouveau');
+  expect(new URLSearchParams(window.location.search).get('module')).toBe(
+    'equipment',
+  );
+  act(() => window.history.back());
+  await screen.findByText('100 équipement(s) — page 3');
+  expect(screen.getByLabelText('Nom ou code')).toHaveValue('Raman');
+  expect(screen.getByLabelText('Résultats par page')).toHaveValue('25');
+});
+
+it('normalizes invalid pagination and keeps unavailable shared filters visible', async () => {
+  window.history.replaceState(
+    {},
+    '',
+    '/?pole=UNKNOWN&type=UNKNOWN&status=UNKNOWN&page=999999999999&size=-1',
+  );
+  render(<Register userRoles={['DIRECTEUR']} />);
+  await loaded();
+  expect(screen.getByLabelText('Pôle', { exact: true })).toHaveValue('UNKNOWN');
+  expect(screen.getByLabelText('Type', { exact: true })).toHaveValue('UNKNOWN');
+  expect(screen.getByLabelText('État', { exact: true })).toHaveValue('UNKNOWN');
+  expect(request).toHaveBeenCalledWith(
+    expect.stringMatching(/page=1.*size=10/),
+    expect.anything(),
+  );
+  fireEvent.change(screen.getByLabelText('Pôle', { exact: true }), {
+    target: { value: 'CHIM' },
+  });
+  fireEvent.change(screen.getByLabelText('Type', { exact: true }), {
+    target: { value: 'RAMAN' },
+  });
+  fireEvent.change(screen.getByLabelText('État', { exact: true }), {
+    target: { value: 'FONCTIONNEL' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Rechercher' }));
+  await waitFor(() =>
+    expect(request).toHaveBeenCalledWith(
+      expect.stringContaining('pole=CHIM&type=RAMAN&status=FONCTIONNEL'),
+      expect.anything(),
+    ),
+  );
 });
 async function loaded() {
   await screen.findByRole('button', { name: `Ouvrir ${item.code}` });

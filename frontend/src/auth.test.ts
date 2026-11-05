@@ -1,7 +1,8 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const identity = vi.hoisted(() => ({
   init: vi.fn(),
+  configuration: vi.fn(),
   login: vi.fn(),
   logout: vi.fn(),
   updateToken: vi.fn(),
@@ -11,7 +12,8 @@ const identity = vi.hoisted(() => ({
 }));
 vi.mock('keycloak-js', () => ({
   default: class {
-    constructor() {
+    constructor(config: unknown) {
+      identity.configuration(config);
       return identity;
     }
   },
@@ -19,8 +21,13 @@ vi.mock('keycloak-js', () => ({
 beforeEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
+  window.history.replaceState({}, '', '/');
   identity.token = 'access';
   identity.realmAccess = { roles: ['DIRECTEUR'] };
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 it('initializes PKCE once and delegates login/logout without storing tokens', async () => {
@@ -55,4 +62,69 @@ it('fails closed when refresh expires or no token exists', async () => {
   identity.updateToken.mockResolvedValue(false);
   identity.token = '';
   await expect(auth.accessToken()).rejects.toThrow('Connectez-vous');
+});
+
+it('uses deployment runtime configuration and preserves a shared URL through login', async () => {
+  vi.stubEnv('DEV', false);
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          url: 'https://labsphere.example/auth',
+          realm: 'cac',
+          clientId: 'labsphere-web',
+        }),
+      ),
+    ),
+  );
+  window.history.replaceState(
+    {},
+    '',
+    '/?module=equipment&q=Raman&page=3&size=25',
+  );
+  const auth = await import('./auth');
+  expect(auth.roles()).toEqual([]);
+  await auth.initializeIdentity();
+  await auth.login();
+  expect(identity.configuration).toHaveBeenCalledWith({
+    url: 'https://labsphere.example/auth',
+    realm: 'cac',
+    clientId: 'labsphere-web',
+  });
+  expect(identity.login).toHaveBeenCalledWith({
+    redirectUri: window.location.href,
+  });
+  expect(fetch).toHaveBeenCalledWith(
+    '/auth-config.json',
+    expect.objectContaining({ cache: 'no-store' }),
+  );
+});
+
+it.each([
+  {},
+  { url: 'http://localhost:8081', realm: 'cac', clientId: 'web' },
+  { url: 'https://127.0.0.1', realm: 'cac', clientId: 'web' },
+  { url: 'https://user:password@example.org', realm: 'cac', clientId: 'web' },
+])('rejects missing or unsafe deployment config: %j', async (config) => {
+  vi.stubEnv('DEV', false);
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(new Response(JSON.stringify(config))),
+  );
+  const auth = await import('./auth');
+  await expect(auth.initializeIdentity()).rejects.toThrow();
+  expect(identity.configuration).not.toHaveBeenCalled();
+});
+
+it('fails closed when deployment configuration cannot be fetched', async () => {
+  vi.stubEnv('DEV', false);
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(new Response('', { status: 404 })),
+  );
+  const auth = await import('./auth');
+  await expect(auth.initializeIdentity()).rejects.toThrow(
+    'Configuration OIDC indisponible',
+  );
 });

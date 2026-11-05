@@ -20,6 +20,7 @@ export default defineConfig({
         'src/EquipmentWorkspace.tsx',
         'src/equipmentApi.ts',
         'src/auth.ts',
+        'src/registerQuery.ts',
       ],
       reporter: ['text', 'lcov'],
       thresholds: { lines: 80, branches: 80, functions: 80, statements: 80 },

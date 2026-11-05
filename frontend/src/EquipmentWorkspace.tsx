@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { initializeIdentity, login, logout, roles } from './auth';
 import { Icon } from './Icon';
+import { readRegisterQuery, registerUrl } from './registerQuery';
 import {
   api,
   equipmentInput,
@@ -43,7 +44,7 @@ export function EquipmentWorkspace() {
       .catch(() => {
         if (active)
           setError(
-            'Connexion Keycloak indisponible. Vérifiez les dépendances locales puis rechargez la page.',
+            'Connexion Keycloak indisponible. Vérifiez la configuration OIDC et la disponibilité du serveur puis rechargez la page.',
           );
       });
     return () => {
@@ -154,14 +155,10 @@ export function Register({ userRoles }: { userRoles: string[] }) {
     poles: Reference[];
     types: Reference[];
   }>({ poles: [], types: [] });
-  const [filters, setFilters] = useState({
-    q: '',
-    pole: '',
-    type: '',
-    status: '',
-    archived: false,
-    page: 1,
-  });
+  const [filters, setFilters] = useState(() =>
+    readRegisterQuery(window.location.search),
+  );
+  const [draft, setDraft] = useState(filters);
   const [result, setResult] = useState<Page | null>(null);
   const [loading, setLoading] = useState(true);
   const [revision, setRevision] = useState(0);
@@ -179,10 +176,27 @@ export function Register({ userRoles }: { userRoles: string[] }) {
     setRevision((value) => value + 1);
   }
   function search(next: typeof filters) {
+    const url = registerUrl(next);
+    if (url.href !== window.location.href)
+      window.history.pushState({}, '', url);
     setLoading(true);
     setError('');
+    setDraft(next);
     setFilters(next);
   }
+
+  useEffect(() => {
+    function restore() {
+      const next = readRegisterQuery(window.location.search);
+      setFilters(next);
+      setDraft(next);
+      setLoading(true);
+      setError('');
+      setEditor(null);
+    }
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -190,7 +204,7 @@ export function Register({ userRoles }: { userRoles: string[] }) {
       ...filters,
       archived: String(filters.archived),
       page: String(filters.page),
-      size: '10',
+      size: String(filters.size),
     });
     Promise.all([
       api<Page>('equipments?' + query, { signal: abort.signal }),
@@ -296,25 +310,37 @@ export function Register({ userRoles }: { userRoles: string[] }) {
         className="equipment-filters"
         onSubmit={(event) => {
           event.preventDefault();
-          const data = new FormData(event.currentTarget);
           search({
-            q: String(data.get('q')),
-            pole: String(data.get('pole')),
-            type: String(data.get('type')),
-            status: String(data.get('status')),
-            archived: data.has('archived'),
+            ...draft,
             page: 1,
           });
         }}
       >
         <label>
           Nom ou code
-          <input name="q" maxLength={150} />
+          <input
+            name="q"
+            maxLength={150}
+            value={draft.q}
+            onChange={(event) => setDraft({ ...draft, q: event.target.value })}
+          />
         </label>
         <label>
           Pôle
-          <select name="pole">
+          <select
+            name="pole"
+            value={draft.pole}
+            onChange={(event) =>
+              setDraft({ ...draft, pole: event.target.value })
+            }
+          >
             <option value="">Tous les pôles autorisés</option>
+            {draft.pole &&
+              !catalogs.poles.some((entry) => entry.code === draft.pole) && (
+                <option value={draft.pole}>
+                  {draft.pole} (non disponible)
+                </option>
+              )}
             {catalogs.poles.map((entry) => (
               <option key={entry.id} value={entry.code}>
                 {entry.name}
@@ -324,8 +350,20 @@ export function Register({ userRoles }: { userRoles: string[] }) {
         </label>
         <label>
           Type
-          <select name="type">
+          <select
+            name="type"
+            value={draft.type}
+            onChange={(event) =>
+              setDraft({ ...draft, type: event.target.value })
+            }
+          >
             <option value="">Tous les types</option>
+            {draft.type &&
+              !catalogs.types.some((entry) => entry.code === draft.type) && (
+                <option value={draft.type}>
+                  {draft.type} (non disponible)
+                </option>
+              )}
             {catalogs.types.map((entry) => (
               <option key={entry.id} value={entry.code}>
                 {entry.name}
@@ -335,8 +373,18 @@ export function Register({ userRoles }: { userRoles: string[] }) {
         </label>
         <label>
           État
-          <select name="status">
+          <select
+            name="status"
+            value={draft.status}
+            onChange={(event) =>
+              setDraft({ ...draft, status: event.target.value })
+            }
+          >
             <option value="">Tous les états</option>
+            {draft.status &&
+              !states.some((state) => state === draft.status) && (
+                <option value={draft.status}>{draft.status} (inconnu)</option>
+              )}
             {states.map((state) => (
               <option key={state} value={state}>
                 {labels[state]}
@@ -346,9 +394,33 @@ export function Register({ userRoles }: { userRoles: string[] }) {
         </label>
         {director && (
           <label>
-            <input type="checkbox" name="archived" /> Archives uniquement
+            <input
+              type="checkbox"
+              name="archived"
+              checked={draft.archived}
+              onChange={(event) =>
+                setDraft({ ...draft, archived: event.target.checked })
+              }
+            />{' '}
+            Archives uniquement
           </label>
         )}
+        <label>
+          Résultats par page
+          <select
+            name="size"
+            value={draft.size}
+            onChange={(event) =>
+              setDraft({ ...draft, size: Number(event.target.value) })
+            }
+          >
+            {[2, 10, 25, 50].map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </label>
         <button type="submit" disabled={loading}>
           Rechercher
         </button>
