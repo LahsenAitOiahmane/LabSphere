@@ -1,6 +1,44 @@
-# SCRUM-78 — contrat de recherche proposé
+# SCRUM-78 — recherche connectée et historique du contrat
 
-Statut : **proposition frontend à valider avec AA (SCRUM-76 / SCRUM-77)**.
+## Backend ajouté le 4 novembre 2026
+
+Un premier contrat exécutable existe désormais dans
+`backend/equipment-service/src/main/resources/openapi/equipment-api.yaml`.
+Endpoint via gateway : `GET /api/v1/equipments`, avec q/pole/type/status/page/size/archived.
+`pole` et `type` sont des codes stables (`CHIM`, `RAMAN`) ; `status` et le champ
+de réponse `state` utilisent les quatre valeurs uppercase du modèle métier.
+Le registre connecté charge les référentiels réels et affiche les libellés français
+des états. Le mode démonstration conserve ses libellés fictifs séparés.
+La gateway et la connexion SPA sont maintenant implémentées pour ce registre
+(voir `docs/equipment-demo.md`) ; la proposition initiale
+ci-dessous est conservée pour tracer l’évolution.
+
+## État URL du registre connecté (5 novembre 2026)
+
+Exemple : `/?module=equipment&q=Raman&pole=CHIM&type=RAMAN&status=FONCTIONNEL&archived=true&page=2&size=25`.
+
+- Les codes API sont utilisés dans l’URL (pas les libellés de la démonstration).
+- Le premier chargement lit l’URL. Les champs sont contrôlés et restaurés avec
+  `popstate` : rechargement, partage, précédent/suivant navigateur et retour au module.
+- Le bouton Rechercher applique les champs et la taille puis remet la page à 1.
+  La saisie reste un brouillon jusqu’à la soumission ; elle ne remplit pas l’historique.
+- Recherche et pagination créent une entrée History API en conservant les autres
+  paramètres de navigation. Un nouvel envoi de la même URL ne crée pas de doublon.
+- `page` commence à 1 ; valeurs non entières/positives ou dépassant INT32 ramenées
+  à 1. `size` accepte 2/10/25/50, sinon 10. Une page au-delà du résultat reste une
+  page vide fournie par l’API, sans rebouclage automatique de requêtes.
+- Un code inconnu reste visible dans le formulaire ; il n’est pas remplacé par
+  « tous ». Les erreurs métier/permissions sont présentées et les droits restent
+  contrôlés côté serveur (notamment archives DIRECTEUR).
+- `module` et `demo` ne sont pas envoyés à l’API. L’authentification conserve l’URL
+  de retour pour ne pas perdre les filtres d’un lien partagé.
+- Régressions : `EquipmentWorkspace.test.tsx` (API simulée), `auth.test.ts`
+  (retour OIDC), et parcours navigateur local documenté dans le guide de démo.
+
+## Proposition historique du mode démonstration
+
+Le reste de cette section décrit le contrat initial des exemples fictifs.
+Statut historique : **proposition frontend à valider avec AA (SCRUM-76 / SCRUM-77)**.
 Ce document et les tests de l’adaptateur de démonstration ne prouvent pas
 l’existence d’une API backend compatible. Aucun endpoint réseau n’est branché.
 
