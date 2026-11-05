@@ -162,7 +162,7 @@ it('shows login, handles identity failures and offers reconnect/logout', async (
   view.unmount();
   vi.mocked(initializeIdentity).mockRejectedValueOnce(new Error());
   const failed = render(<EquipmentWorkspace />);
-  await screen.findByText(/Connexion Keycloak indisponible/);
+  await screen.findByText(/Connexion indisponible/);
   failed.unmount();
   vi.mocked(initializeIdentity).mockResolvedValue(true);
   render(<EquipmentWorkspace />);

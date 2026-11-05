@@ -1,6 +1,7 @@
 {
   "services": {
     "keycloak": {
+      "volumes": [{"type":"bind","source":"/srv/labsphere/deploy/dependencies/keycloak/themes/labsphere","target":"/opt/keycloak/themes/labsphere","read_only":true}],
       "environment": {
         "LABSPHERE_KEYCLOAK_MODE": "production",
         "KC_HOSTNAME": "https://172.208.106.244/auth",

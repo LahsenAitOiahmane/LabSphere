@@ -44,7 +44,7 @@ export function EquipmentWorkspace() {
       .catch(() => {
         if (active)
           setError(
-            'Connexion Keycloak indisponible. Vérifiez la configuration OIDC et la disponibilité du serveur puis rechargez la page.',
+            'Connexion indisponible. Réessayez dans quelques instants puis rechargez la page.',
           );
       });
     return () => {
@@ -66,8 +66,7 @@ export function EquipmentWorkspace() {
         <div>
           <h2>Registre des équipements</h2>
           <p className="register-subtitle">
-            Données enregistrées dans PostgreSQL. Connexion sécurisée par
-            Keycloak.
+            Consultez et gérez les équipements de votre laboratoire.
           </p>
         </div>
         <span className="security-label">
@@ -98,7 +97,7 @@ export function EquipmentWorkspace() {
               <Icon name="arrow" />
             </button>
             <span className="login-hint">
-              <Icon name="shield" /> Connexion avec votre compte Keycloak
+              <Icon name="shield" /> Connexion à votre espace LabSphere
             </span>
           </div>
           <div className="login-art" aria-hidden="true">

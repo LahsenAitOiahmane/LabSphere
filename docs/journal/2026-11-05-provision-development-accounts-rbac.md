@@ -235,3 +235,28 @@ an exact variable allowlist so query_string, request_body, arbitrary header and
 braced-variable alternatives cannot silently bypass the privacy precondition.
 The same17 identity tests include these additional rejected forms. No account
 rerun or live data mutation required for this source-only guard improvement.
+
+## Final exact-source CI and handoff
+
+Source8b67e4462531002c0146a8adb8df6dda4f658f21 on
+https://github.com/LahsenAitOiahmane/LabSphere/pull/45 passes all four required
+checks in both PR CI42073106743 and push CI42073092819: Backend quality,
+Frontend quality, Platform safety and Secret scan. PR metadata/Jira linkage
+42073106687 passes on that same head. Earlier cc40235 CI was superseded/cancelled
+by the additional privacy-guard fix; it is not used as final source evidence.
+No check was disabled, vulnerability threshold lowered or source auto-merged.
+
+Required GitHub Actions build/test/security execution succeeded with no cloud
+credential requirement. It consumes ordinary CI runner minutes; no new paid
+Azure service was provisioned. Main remains owner-controlled. A merge versions
+the operator source and evidence; it does not replay provisioning in application
+delivery or reset people's passwords. The live authorized account/edge work is
+already complete and independently verified above.
+
+These final run results were added after source submission and are also recorded
+as PR/Jira evidence. This local journal-only checkpoint can be versioned with the
+next reviewed documentation change; no recursive CI rerun solely to embed its own
+result. All substantive source/runbooks/journal evidence is in the passing PR.
+Final statuses: SCRUM-124 In Review in S1, SCRUM-125 To Do in S6, SCRUM-80 remains
+In Review for visual acceptance. Next owner review/first human password change;
+no additional root recovery or manual token input needed for provisioning.
