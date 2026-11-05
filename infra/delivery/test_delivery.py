@@ -67,6 +67,26 @@ class ApprovalTest(unittest.TestCase):
 
 
 class ManifestTest(unittest.TestCase):
+    def test_gateway_routes_to_the_equipment_container(self):
+        result = d.manifest(images())
+        self.assertEqual(result["services"]["api-gateway"]["environment"]["EQUIPMENT_SERVICE_URL"],
+                         "http://equipment-service:8080")
+
+    def test_equipment_gets_only_its_own_database_secret(self):
+        result = d.manifest(images())
+        equipment = result["services"]["equipment-service"]
+        self.assertEqual(equipment["secrets"], ["equipment_db_password"])
+        self.assertEqual(equipment["environment"]["EQUIPMENT_DB_USER"], "svc_equipment")
+        self.assertEqual(equipment["environment"]["EQUIPMENT_SECRETS_DIR"], "/run/secrets/")
+        self.assertIn("postgres:5432/cac?currentSchema=equipment", equipment["environment"]["EQUIPMENT_DB_URL"])
+        self.assertEqual(result["secrets"], {
+            "equipment_db_password": {"file": "/srv/labsphere/config/secrets/equipment_db_password"}
+        })
+        for name, service in result["services"].items():
+            if name != "equipment-service":
+                self.assertNotIn("secrets", service)
+                self.assertNotIn("EQUIPMENT_DB_USER", service.get("environment", {}))
+
     def test_runtime_is_private_bounded_and_has_no_host_credentials_or_socket(self):
         result = d.manifest(images())
         self.assertEqual(len(result["services"]), 8)

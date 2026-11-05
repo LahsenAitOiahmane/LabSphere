@@ -12,7 +12,7 @@ export const fr = {
     'Cette interface est un socle de développement. Elle ne contient pas de données du laboratoire.',
   next: 'Prochaine étape',
   nextDetail:
-    'Relier l’authentification Keycloak, puis développer le premier parcours équipement.',
+    'Le registre équipements est connecté. Les parcours maintenance, étalonnage, stock et documents constituent les prochains incréments.',
   emptyTitle: 'Le module est prêt à être développé',
   emptyDescription:
     'Les formulaires et les données métier seront ajoutés après la connexion sécurisée à l’API.',

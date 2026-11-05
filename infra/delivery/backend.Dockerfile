@@ -7,6 +7,9 @@ COPY pom.xml mvnw ./
 COPY .mvn/ .mvn/
 COPY backend/ backend/
 COPY build-config/ build-config/
+# PostgreSQL integration tests must execute as an ordinary user (initdb rejects root).
+RUN useradd --create-home --uid 10001 build && chown -R 10001:10001 /workspace
+USER 10001:10001
 ENV MAVEN_OPTS="-Xmx1024m"
 RUN bash ./mvnw -B -ntp clean verify
 
