@@ -1,5 +1,22 @@
 # Main-only source build and private dev delivery on Azure VM
 
+## Azure equipment environment profile — November5
+
+The reviewed root-private `/etc/labsphere-delivery/runtime.json` can opt into
+the fixed `azure-equipment-v1` profile: public HTTPS cac issuer, internal `/auth`
+JWKS, equipment-only PostgreSQL secret/URL/user and gateway upstream. Unknown
+profiles/extra fields or unsafe file ownership/permissions fail closed. Absent
+profile retains the baseline behavior for offline tests and unprepared hosts.
+No credentials or arbitrary commands/URLs are accepted in this JSON. Current-main
+identity, CI, image scans and private resource boundaries remain unchanged.
+
+See [identity operator procedure](../identity/README.md). It preserves existing
+administrator MFA and prepares live operator files without deploying PR31. An
+unchanged recorded main is not redeployed merely because a profile was installed.
+The next accepted main uses the installed profile during normal promotion. Keep
+future source/controller updates aligned; never overwrite this operator config
+from an unreviewed PR or assume a repository merge auto-replaces root code.
+
 ## Frontend runtime security repair — November4
 
 After the owner accepted the backend repair, all7 backend images passed the real

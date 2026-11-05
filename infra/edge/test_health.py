@@ -57,7 +57,11 @@ class HealthTest(unittest.TestCase):
         self.assertIn("location ^~ /.well-known/acme-challenge/", config)
         self.assertIn("alias /run/labsphere-health/status.json;", config)
         self.assertIn("expires -1;", config)
-        self.assertNotIn("proxy_pass http://127.0.0.1:8081", config)
+        # Browser OIDC is now explicitly allowed; other realms/admin/management stay private.
+        self.assertEqual(config.count("proxy_pass http://127.0.0.1:8081;"), 1)
+        self.assertIn('realms/cac/(protocol/openid-connect/|login-actions/', config)
+        self.assertIn('location /auth/ { return 404; }', config)
+        self.assertNotIn('proxy_pass http://127.0.0.1:9000', config)
         self.assertNotIn("$proxy_add_x_forwarded_for", config)
         self.assertIn("location ~* ^/(actuator|metrics|admin|realms|q|swagger-ui|v3/api-docs)", config)
         service = (root / "labsphere-health.service").read_text()
