@@ -284,6 +284,7 @@ class Project:
             (self.repo / "infra/compose" / relative).resolve() for relative in (
                 "postgres/init.sh", "rabbitmq/entrypoint.sh", "redis/entrypoint.sh",
                 "keycloak/entrypoint.sh", "keycloak/cac-realm.json",
+                "keycloak/themes/labsphere",
             )
         }
         for service in model["services"].values():

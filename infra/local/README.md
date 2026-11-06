@@ -107,10 +107,10 @@ java -jar backend/equipment-service/target/equipment-service-0.1.0-SNAPSHOT.jar
 ```
 
 With default ports the issuer already matches local Keycloak. Health should be
-available at http://localhost:8082/actuator/health. The executable is a secured
-skeleton, not equipment CRUD. Database adapters/migrations are not yet wired to
-the published local PostgreSQL endpoint; use each service's own DB identity when
-implementing them. Never use the PostgreSQL superuser in application code.
+available at http://localhost:8082/actuator/health. The equipment register now uses
+the local PostgreSQL endpoint with Flyway and its own database identity.
+For browser login, gateway startup and the complete equipment walkthrough, follow
+[the equipment demo guide](../../docs/equipment-demo.md).
 
 In another terminal:
 
@@ -121,9 +121,9 @@ npm.cmd run dev
 ```
 
 Open http://localhost:5173. On Linux/macOS use `bash ./mvnw` and `npm`. The current
-frontend intentionally says API/OIDC integration is pending. Discovery/PKCE setup
-and mock JWT tests do not prove real SPA login, audience mapping, gateway routing,
-Blob access or business authorization; those have separate implementation tasks.
+equipment frontend uses the gateway and Keycloak. Run `python3 infra/local/equipment_demo.py`
+(or `py -3` on Windows) from the repository root to configure the existing local
+realm and create synthetic demo accounts. Other modules remain development shells.
 
 ## Troubleshooting and validation boundaries
 

@@ -103,6 +103,7 @@ services:
     volumes:
       - ../compose/keycloak/entrypoint.sh:/opt/labsphere/entrypoint.sh:ro
       - ../compose/keycloak/cac-realm.json:/opt/keycloak/data/import/cac-realm.json:ro
+      - ../compose/keycloak/themes/labsphere:/opt/keycloak/themes/labsphere:ro
     secrets: [keycloak_db_password, keycloak_admin_password]
     depends_on:
       postgres: {condition: service_healthy}

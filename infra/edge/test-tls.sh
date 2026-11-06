@@ -15,6 +15,7 @@ chmod 0755 "$fixture"
 chmod 0644 "$fixture/fullchain.pem" "$fixture/privkey.pem"
 docker run --rm --network none --user 101:101 --cap-drop ALL --security-opt no-new-privileges:true \
   --read-only --tmpfs /var/cache/nginx:size=16m,mode=1777 --tmpfs /var/run:size=1m,mode=1777 \
+  --tmpfs /var/log/nginx:size=4m,mode=1777 \
   --mount type=bind,src="$source_dir/labsphere-https.conf",dst=/etc/nginx/conf.d/default.conf,readonly \
   --mount type=bind,src="$fixture",dst=/etc/letsencrypt/live/172.208.106.244,readonly \
   --entrypoint nginx \

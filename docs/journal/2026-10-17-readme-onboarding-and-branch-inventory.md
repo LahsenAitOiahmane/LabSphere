@@ -101,6 +101,36 @@ CI follow. No promise all production, final OpenAPI or business work is finished
 
 ## Cost / rollback / next steps
 
+### PR submission checkpoint
+
+Committed Markdown only as426b43b74e86e37b79b4651e10d49ae26e2e0d3c; owner-authorized
+non-force push to lahsen, no main push. Created/attached PR24 (SCRUM-102), read-only
+validation after commit still passes. Initial push CI39055921499 and PR
+CI39055925605; frontend/secrets passed at first check, remaining jobs pending.
+No success inferred for unfinished runs. README open-in-Codex request was queued,
+not a claim the user already saw that panel.
+
+Automatic Jira PR-created rule moved102InReview; full criteria still include final
+OpenAPI/C4/user docs. After reading its description/transitions, restored102 to
+InProgress and explained the narrower README review in comments10099/follow-up.
+No false Done or duplicate story. Safe branch comparison is a no-op here because
+all4 personal remote trees already equal7232386; source README review lives on
+owner lahsen, while three friends' branches stay exactly accepted main.
+
+### Exact-source final CI
+
+Push39055921499 and PR39055925605 both completed success on426b43b, all4 required
+jobs. Jira linkage39055925586 passes; CodeQL39055925582 skipped, not passed.
+`gh pr checks24` read back all exact-head results. PR changes are8Markdown files
+only. Owner asked to review/merge; no agent approval, bypass merge or main push.
+Jira102 final source evidence comment added and story stays InProgress because
+the final OpenAPI/C4/user manuals remain outside this README delivery.
+
+Latest verification additions to this journal are local until the next reviewed
+documentation change. No unaccepted verification edit is silently pushed to main
+or copied to developer branches. Functional/docs source delivery is in PR24;
+branch propagation of the new README awaits owner merge.
+
 No new cloud resources/licences planned. Existing VM/storage/IP charges continue;
 source CI consumes existing GitHub allowance. Documentation rollback is a reviewed
 revert; branch sync must preserve newer work, never reset/force to align SHAs.

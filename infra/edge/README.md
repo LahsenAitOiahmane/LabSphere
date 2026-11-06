@@ -13,11 +13,26 @@ itself; paid DNS is not required. This is not production or completed user login
 - `/health` is a frontend route; `/health/status` serves only a sanitized JSON file.
   No caller input can choose a service, URL or command.
 - Raw Actuator, metrics, admin, realms, Swagger and API-doc prefixes return404.
+  The reviewed `/auth` allowlist exposes only cac browser login/protocol/discovery
+  and static resources; master/admin/management remain blocked. Non-secret
+  `/auth-config.json` is operator-owned and not cached. See the
+  [Azure identity preparation](../identity/README.md) for MFA setup, private
+  administration, dependencies override and rollback.
   No Keycloak/RabbitMQ admin proxy or direct domain-service/data ingress. Keep
   host bindings on127.0.0.1. Database/Redis/AMQP are not host-published.
 - SSH22 is a separate operator interface: the supplied NSG screenshot still has
   sourceAny. Restrict safely under119; never close operator access blindly.
   Management-plane/effective NSG state was not independently retrieved here.
+
+Both HTTPS-template listeners use `labsphere_public` access logging: client IP,
+timestamp, method, `$uri` path, protocol, status and response bytes. Query strings,
+Referer, cookies and Authorization are omitted because browser OIDC callback and
+logout URLs can contain sensitive parameters. Do not restore Ubuntu's combined
+format on these listeners. The active development edge was updated and a
+non-secret query probe verified omission on 2026-11-05; legacy credential parameter
+values were redacted without exporting a raw copy. This is access-log protection,
+not a claim that arbitrary application/error logging is safe. Details:
+[account acceptance journal](../../docs/journal/2026-11-05-provision-development-accounts-rbac.md).
 
 ## Health design
 

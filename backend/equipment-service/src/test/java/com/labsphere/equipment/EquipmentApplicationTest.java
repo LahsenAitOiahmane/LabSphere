@@ -14,7 +14,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
-class EquipmentApplicationTest {
+class EquipmentApplicationTest extends PostgresFixture {
   @Autowired private TestRestTemplate client;
   @MockitoBean private JwtDecoder decoder;
 

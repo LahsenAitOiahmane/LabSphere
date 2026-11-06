@@ -42,7 +42,7 @@ jobs:
         id: backend-build
         run: bash ./mvnw -B -ntp clean verify
       - name: Scan Maven dependencies for High/Critical vulnerabilities
-        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
         with:
           scan-type: fs
           scan-ref: backend
@@ -57,7 +57,7 @@ jobs:
       - name: Scan packaged runtime archives for High/Critical vulnerabilities
         id: runtime-scan
         if: ${{ !cancelled() && steps.backend-build.outcome == 'success' }}
-        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
         with:
           scan-type: rootfs
           scan-ref: backend
@@ -73,6 +73,21 @@ jobs:
       - name: Require scan coverage of every executable application JAR
         if: ${{ !cancelled() && steps.runtime-scan.outcome == 'success' }}
         run: python3 -B build-config/verify_runtime_scan.py backend-runtime-trivy.json
+      - name: Build the patched backend runtime base without application credentials
+        run: docker build --target runtime-base -f infra/delivery/backend.Dockerfile -t labsphere/runtime-base:ci .
+      - name: Scan backend runtime OS packages before accepting main
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
+        with:
+          image-ref: labsphere/runtime-base:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: false
+          version: v0.76.0
+          format: json
+          output: backend-base-trivy.json
+          list-all-pkgs: true
+          timeout: 10m
       - name: Require 80% coverage on changed executable backend Java lines
         if: ${{ !cancelled() && steps.backend-build.outcome == 'success' }}
         run: python3 -B build-config/verify_changed_coverage.py
@@ -87,6 +102,7 @@ jobs:
             backend/**/target/checkstyle-result.xml
             backend-pom-trivy.json
             backend-runtime-trivy.json
+            backend-base-trivy.json
             backend-changed-coverage.json
           retention-days: 7
 
@@ -113,11 +129,42 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm audit --audit-level=high
+      - name: Build complete patched frontend runtime image
+        working-directory: ${{ github.workspace }}
+        run: docker build -f frontend/Dockerfile -t labsphere/frontend:ci .
+      - name: Validate frontend Nginx as non-root with read-only runtime
+        working-directory: ${{ github.workspace }}
+        run: |
+          docker run --rm --network none --user 101:101 --cap-drop ALL --security-opt no-new-privileges:true \
+            --read-only --tmpfs /tmp:size=16m,mode=1777 \
+            --entrypoint nginx labsphere/frontend:ci -t
+      - name: Smoke-test private frontend HTTP and built assets
+        working-directory: ${{ github.workspace }}
+        run: bash build-config/check_frontend_image.sh
+      - name: Scan complete frontend runtime image before accepting main
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
+        with:
+          image-ref: labsphere/frontend:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: false
+          version: v0.76.0
+          format: json
+          output: ${{ github.workspace }}/frontend-image-trivy.json
+          list-all-pkgs: true
+          timeout: 10m
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
         if: always()
         with:
           name: frontend-coverage
           path: frontend/coverage/
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
+        if: always()
+        with:
+          name: frontend-image-security
+          path: frontend-image-trivy.json
           retention-days: 7
 
   platform:
@@ -144,6 +191,10 @@ jobs:
         run: python3 -B -m unittest discover -s infra/delivery -p 'test_*.py'
       - name: Test public development edge policy
         run: python3 -B -m unittest discover -s infra/edge -p 'test_*.py'
+      - name: Test public identity configuration boundaries
+        run: python3 -B -m unittest discover -s infra/identity -p 'test_*.py'
+      - name: Verify themed native login, password change and MFA in disposable Keycloak
+        run: python3 -B infra/identity/check_login_theme.py
       - name: Parse edge configuration with pinned Nginx
         run: |
           docker run --rm --network none --user 101:101 --cap-drop ALL --security-opt no-new-privileges:true \

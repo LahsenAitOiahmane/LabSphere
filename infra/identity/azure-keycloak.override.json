@@ -1,0 +1,18 @@
+{
+  "services": {
+    "keycloak": {
+      "volumes": [{"type":"bind","source":"/srv/labsphere/deploy/dependencies/keycloak/themes/labsphere","target":"/opt/keycloak/themes/labsphere","read_only":true}],
+      "environment": {
+        "LABSPHERE_KEYCLOAK_MODE": "production",
+        "KC_HOSTNAME": "https://172.208.106.244/auth",
+        "KC_HOSTNAME_ADMIN": "http://localhost:18081/auth",
+        "KC_HTTP_RELATIVE_PATH": "/auth",
+        "KC_HTTP_MANAGEMENT_RELATIVE_PATH": "/",
+        "KC_HTTP_ENABLED": "true",
+        "KC_HOSTNAME_STRICT": "true",
+        "KC_PROXY_HEADERS": "xforwarded",
+        "KC_PROXY_TRUSTED_ADDRESSES": "127.0.0.1,172.19.0.1"
+      }
+    }
+  }
+}

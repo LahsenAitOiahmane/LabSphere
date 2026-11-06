@@ -1,10 +1,77 @@
 # Main-only source build and private dev delivery on Azure VM
 
+## Azure equipment environment profile — November5
+
+The reviewed root-private `/etc/labsphere-delivery/runtime.json` can opt into
+the fixed `azure-equipment-v1` profile: public HTTPS cac issuer, internal `/auth`
+JWKS, equipment-only PostgreSQL secret/URL/user and gateway upstream. Unknown
+profiles/extra fields or unsafe file ownership/permissions fail closed. Absent
+profile retains the baseline behavior for offline tests and unprepared hosts.
+No credentials or arbitrary commands/URLs are accepted in this JSON. Current-main
+identity, CI, image scans and private resource boundaries remain unchanged.
+
+See [identity operator procedure](../identity/README.md). It preserves existing
+administrator MFA and prepares live operator files without deploying PR31. An
+unchanged recorded main is not redeployed merely because a profile was installed.
+The next accepted main uses the installed profile during normal promotion. Keep
+future source/controller updates aligned; never overwrite this operator config
+from an unreviewed PR or assume a repository merge auto-replaces root code.
+
+## Frontend runtime security repair — November4
+
+After the owner accepted the backend repair, all7 backend images passed the real
+VM scans. The frontend scan then blocked8 High/Critical findings in five packages
+from the pinned Nginx/Alpine runtime: brotli-libs, curl/libcurl, libexpat and libx11.
+These are not the Node build-stage packages or a defect in the friend's UI code.
+
+The frontend Dockerfile retains Node24 and the pinned Nginx line, and upgrades
+those runtime packages through the existing signed Alpine repositories with
+minimum fixed-version constraints. Unavailable fixes fail the build. It retains
+UID101, port8080, existing nginx.conf/CSP and read-only deployment policy; no
+untrusted/edge repository, raw internal port or security exception is introduced.
+
+Frontend quality now builds the **complete** final image, parses Nginx as UID101
+with read-only root, and runs a disposable network-isolated HTTP/JS/CSS smoke
+test with no public ports, dependencies or secrets. Pinned Trivy scans that same
+image before merge, preserving High/Critical/exit1/no-ignore gates. A separate
+frontend-image-security artifact retains its report. The full VM eight-image
+scan remains mandatory after owner acceptance and exact-main CI.
+
+No installed controller replacement is required: the fixed controller already
+reads frontend/Dockerfile from the exact accepted source snapshot. This repair
+does not adopt PR31's different equipment controller/identity prerequisites.
+See [the repair journal](../../docs/journal/2026-11-04-fix-frontend-runtime-image.md).
+Source/CI success alone is not live rollout or production acceptance.
+
 This is the requested VM-side build/run pipeline, **not a generic self-hosted
 Actions runner**. It is prepared for Ubuntu24.04 on vm-labsphere-dev-01, the
 existing persistent disk and existing dependency Compose stack. Actual validation
 and activation state are recorded in the task journal; file existence is not
 proof that this service is installed, enabled or deployed.
+
+## November 4 delivery diagnosis and runtime-base patch
+
+The November4 investigation found SSH reachable after the owner's NSG edit,
+the delivery timer polling, and the old release healthy. New main builds were
+blocked before promotion by Trivy's High finding for `libbrotli1`,
+[CVE-2026-111497](https://ubuntu.com/security/CVE-2026-111497). This is a container
+Ubuntu22.04 package, not the VM host's Ubuntu24.04 package. A green hosted CI
+result did not prove the new main was live.
+
+Both backend Dockerfiles now define the same pinned Java21 `runtime-base` stage,
+upgrading `libssl3` and `libbrotli1` through signed Ubuntu repositories and asserting
+minimum fixed versions3.0.2-0ubuntu1.30 and1.0.9-2ubuntu0.1 respectively. Later
+signed versions are allowed. The changed RUN instruction invalidates the former
+cached patch layer; nothing disables High/Critical scanning or changes Java21.
+Backend quality now builds and scans this actual runtime-base stage before merge,
+in addition to Maven/JAR scans. The full eight-image VM scan remains required;
+a passing base scan is not a successful application deployment.
+
+Owner acceptance of the patch PR, successful CI on its resulting main SHA and
+the normal VM rollout are still necessary. Do not manually copy developer files
+into live containers or erase retry markers to hide the failure. See the
+[dated delivery/team checkpoint](../../docs/reports/2026-11-04-delivery-and-team-changes.md)
+and [fix journal](../../docs/journal/2026-11-04-fix-brotli-runtime-delivery.md).
 
 ## Why this design
 
@@ -144,7 +211,10 @@ minimum version3.0.2-0ubuntu1.30 asserted during build. The original base's1.29
 package was blocked by the actual image scan for CVE-2026-84782; see
 [Ubuntu USN-8847-1](https://ubuntu.com/security/notices/USN-8847-1). Only that
 affected runtime package is updated; newer signed versions may be selected.
-All resulting images still require the complete High/Critical scan.
+The same stage also upgrades `libbrotli1` and asserts1.0.9-2ubuntu0.1 or newer
+for CVE-2026-111497. Both reusable and delivery runtime recipes share this patch;
+offline parity tests guard drift, while CI builds/scans the real base. All
+resulting images still require the complete High/Critical scan.
 
 Before changing running apps, each built image is scanned from a saved image tar
 by pinned Trivy0.76.0 with High/Critical blockers. Scanner has no Docker socket,

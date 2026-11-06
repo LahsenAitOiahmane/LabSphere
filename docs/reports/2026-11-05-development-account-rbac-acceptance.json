@@ -1,0 +1,61 @@
+{
+  "audit_entries": 12,
+  "checks": [
+    "director create/read persistence",
+    "idempotent retry and changed-body conflict",
+    "role/pole/read/write/price restrictions lahsen",
+    "role/pole/read/write/price restrictions sultan",
+    "role/pole/read/write/price restrictions mohamed",
+    "role/pole/read/write/price restrictions anas",
+    "role/pole/read/write/price restrictions qa-utilisateur",
+    "manager own-pole update/cross-pole write denied",
+    "stale If-Match conflict",
+    "updated persisted read",
+    "director archive and restricted archive listing",
+    "five public refresh/logout flows"
+  ],
+  "coverage": "HTTP authorization-code/PKCE and API integration; not interactive browser UI",
+  "outbox_events": 9,
+  "roles": {
+    "anas": {
+      "poles": [],
+      "role": "QUALITE"
+    },
+    "lahsen": {
+      "poles": [],
+      "role": "DIRECTEUR"
+    },
+    "mohamed": {
+      "poles": [
+        "DEVTESTA"
+      ],
+      "role": "TECHNICIEN"
+    },
+    "qa-utilisateur": {
+      "poles": [
+        "DEVTESTA"
+      ],
+      "role": "UTILISATEUR"
+    },
+    "sultan": {
+      "poles": [
+        "DEVTESTA"
+      ],
+      "role": "RESPONSABLE_POLE"
+    }
+  },
+  "secrets_in_report": false,
+  "status": "passed",
+  "story": "SCRUM-124",
+  "synthetic_equipment": [
+    {
+      "archived": true,
+      "id": 1
+    },
+    {
+      "archived": true,
+      "id": 2
+    }
+  ],
+  "transport": "actual public HTTPS origin, normal certificate trust"
+}

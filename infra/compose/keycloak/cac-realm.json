@@ -1,6 +1,10 @@
 {
   "realm": "cac",
   "displayName": "LabSphere CAC-UCA",
+  "loginTheme": "labsphere",
+  "internationalizationEnabled": true,
+  "defaultLocale": "fr",
+  "supportedLocales": ["fr", "en"],
   "enabled": true,
   "registrationAllowed": false,
   "resetPasswordAllowed": false,
@@ -34,7 +38,19 @@
       "serviceAccountsEnabled": false,
       "redirectUris": ["http://localhost:5173/*"],
       "webOrigins": ["http://localhost:5173"],
-      "attributes": {"pkce.code.challenge.method": "S256"}
+      "attributes": {"pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "http://localhost:5173/*"},
+      "protocolMappers": [
+        {
+          "name": "labsphere-api-audience", "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {"included.custom.audience": "labsphere-api", "access.token.claim": "true", "id.token.claim": "false"}
+        },
+        {
+          "name": "labsphere-pole-codes", "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {"user.attribute": "pole_codes", "claim.name": "pole_codes", "jsonType.label": "String", "multivalued": "true", "access.token.claim": "true", "id.token.claim": "false", "userinfo.token.claim": "false"}
+        }
+      ]
     }
   ]
 }

@@ -1,10 +1,33 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+
+vi.mock('./EquipmentWorkspace', () => ({
+  EquipmentWorkspace: () => <p>Registre connecté</p>,
+}));
 
 afterEach(() => window.history.replaceState({}, '', '/'));
 
 describe('LabSphere development shell', () => {
+  it('keeps navigation in the URL and responds to browser history', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Stocks' }));
+    expect(new URLSearchParams(window.location.search).get('module')).toBe(
+      'stock',
+    );
+    expect(document.getElementById('content')).toHaveFocus();
+    expect(document.title).toBe('Stocks · LabSphere');
+    window.history.replaceState({}, '', '/?module=maintenance');
+    fireEvent(window, new PopStateEvent('popstate'));
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Maintenance' }),
+    ).toBeInTheDocument();
+    window.history.replaceState({}, '', '/?module=unknown');
+    fireEvent(window, new PopStateEvent('popstate'));
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Équipements' }),
+    ).toBeInTheDocument();
+  });
   it('returns from the health register to the requested module safely', () => {
     window.history.replaceState({}, '', '/?module=stock');
     render(<App />);
@@ -12,17 +35,23 @@ describe('LabSphere development shell', () => {
       screen.getByRole('heading', { level: 1, name: 'Stocks' }),
     ).toBeInTheDocument();
   });
-  it('opens the equipment workspace without pretending the API is connected', () => {
+  it('opens the connected equipment workspace', () => {
     render(<App />);
     expect(
       screen.getByRole('heading', { level: 1, name: 'Équipements' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: 'Connexion API non configurée' }),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Registre connecté')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Aller au contenu' }),
     ).toHaveAttribute('href', '#content');
+  });
+
+  it('keeps synthetic examples explicitly selectable', () => {
+    window.history.replaceState({}, '', '/?demo=true');
+    render(<App />);
+    expect(
+      screen.getByRole('heading', { name: 'Recherche des équipements' }),
+    ).toBeInTheDocument();
   });
 
   it('lets the team inspect every planned module', () => {

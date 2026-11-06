@@ -3,12 +3,25 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
+  server: {
+    proxy: { '/api': 'http://127.0.0.1:8080' },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     coverage: {
       provider: 'v8',
-      include: ['src/App.tsx', 'src/HealthPage.tsx', 'src/health.ts'],
+      include: [
+        'src/equipment.ts',
+        'src/App.tsx',
+        'src/HealthPage.tsx',
+        'src/health.ts',
+        'src/EquipmentSearch.tsx',
+        'src/EquipmentWorkspace.tsx',
+        'src/equipmentApi.ts',
+        'src/auth.ts',
+        'src/registerQuery.ts',
+      ],
       reporter: ['text', 'lcov'],
       thresholds: { lines: 80, branches: 80, functions: 80, statements: 80 },
     },

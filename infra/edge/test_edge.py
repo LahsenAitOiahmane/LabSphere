@@ -45,6 +45,15 @@ class EdgePolicyTest(unittest.TestCase):
         self.assertIn("Refusing a symlink target", script)
         self.assertNotIn("docker", script.lower().split("set -eeuo pipefail", 1)[1])
 
+    def test_https_access_log_omits_oidc_queries_and_sensitive_headers(self):
+        config=(ROOT/'labsphere-https.conf').read_text()
+        log=re.search(r'log_format labsphere_public ([^;]+);',config).group(1)
+        self.assertIn('$uri',log)
+        for forbidden in ('$request_uri','$args','$http_referer','$http_authorization','$http_cookie'):
+            self.assertNotIn(forbidden,log)
+        self.assertNotRegex(log,r'\$request(?:\s|[\"\'])')
+        self.assertEqual(config.count('access_log /var/log/nginx/labsphere-access.log labsphere_public;'),2)
+
 
 if __name__ == "__main__":
     unittest.main()

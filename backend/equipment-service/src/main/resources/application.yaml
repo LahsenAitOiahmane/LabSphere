@@ -1,4 +1,18 @@
 spring:
+  config:
+    import: optional:configtree:${EQUIPMENT_SECRETS_DIR:./.labsphere-local/labsphere-local/secrets/}
+  datasource:
+    url: ${EQUIPMENT_DB_URL:jdbc:postgresql://localhost:15432/cac?currentSchema=equipment}
+    username: ${EQUIPMENT_DB_USER:svc_equipment}
+    password: ${EQUIPMENT_DB_PASSWORD:${equipment_db_password:}}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 5000
+  flyway:
+    default-schema: equipment
+    schemas: equipment
+    create-schemas: false
+    clean-disabled: true
   application:
     name: equipment-service
   web:
