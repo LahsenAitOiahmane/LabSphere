@@ -9,6 +9,8 @@ FROM nginx:stable-alpine@sha256:ed84151ed2d47ef93c0939eb9b9754c6990db6092cd2081e
 # Keep the pinned Nginx/Alpine line; fail if signed repositories lack fixed packages.
 # These minimums address the actual full-image scan findings, not the Node builder.
 RUN apk add --no-cache --upgrade \
+    'musl>=1.2.6-r3' \
+    'musl-utils>=1.2.6-r3' \
     'brotli-libs>=1.2.1-r0' \
     'curl>=8.23.0-r0' \
     'libcurl>=8.23.0-r0' \
