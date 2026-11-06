@@ -30,6 +30,7 @@ def get(path, headers=None):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--client-ready', action='store_true')
+    parser.add_argument('--theme-ready', action='store_true')
     args = parser.parse_args()
     code, headers, body = get('/auth-config.json')
     assert code == 200 and any('no-store' in value for value in headers.get_all('Cache-Control', []))
@@ -49,7 +50,7 @@ def main():
                  '/auth/realms/master/protocol/openid-connect/auth', '/auth/health/ready',
                  '/auth/metrics', '/auth/realms/cac/account/', '/realms/cac/', '/admin/'):
         assert get(path)[0] == 404, path
-    if args.client_ready:
+    if args.client_ready or args.theme_ready:
         verifier = secrets.token_urlsafe(48)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
         query = urllib.parse.urlencode({'client_id': config['clientId'], 'response_type': 'code',
@@ -62,7 +63,18 @@ def main():
         assert assets
         for asset in assets:
             assert get(asset)[0] == 200, 'Login static resource inaccessible'
-    print('PUBLIC_IDENTITY_BOUNDARIES_OK' + ('; PKCE login page/assets available' if args.client_ready else '; client setup not asserted'))
+        if args.theme_ready:
+            assert b'LabSphere' in body and b'labsphere-footer' in body
+            styles=[asset for asset in assets if asset.endswith('/css/labsphere-v3.css')]
+            assert len(styles)==1, 'Expected LabSphere login theme'
+            status,_,css=get(styles[0])
+            assert status==200 and b'#087f73' in css
+            prefix=styles[0].rsplit('/css/',1)[0]
+            for relative in ('img/labsphere-mark.svg','fonts/ibm-plex-sans-latin-400-normal.woff2',
+                             'fonts/ibm-plex-sans-latin-500-normal.woff2','fonts/ibm-plex-sans-latin-600-normal.woff2'):
+                assert get(prefix+'/'+relative)[0]==200, 'Theme asset unavailable'
+    print('PUBLIC_IDENTITY_BOUNDARIES_OK' + ('; PKCE login page/assets available' if args.client_ready or args.theme_ready else '; client setup not asserted')
+          + ('; LabSphere theme assets available' if args.theme_ready else ''))
 
 
 if __name__ == '__main__':
