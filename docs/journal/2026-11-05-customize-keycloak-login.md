@@ -242,3 +242,34 @@ mount, cac labsphere/fr, master default theme/OTP1 and zero temporary admin clie
 Requested another normal post-refinement backup/isolated restore; exact completion
 and required source CI are recorded below/PR/Jira after they finish. No app image
 or main ref promoted by this task; matching frontend wording follows owner merge.
+
+## Final exact-source CI, backup and Jira handoff
+
+PR46 https://github.com/LahsenAitOiahmane/LabSphere/pull/46 is OPEN on exact source
+f340bbc85cef5a8047f8c24b09d53f9a8c3b6f8e. All four required checks succeed in
+PR CI42098997575 and push CI42098984315: Backend quality, Frontend quality,
+Platform safety and Secret scan. Jira metadata/linkage42098997569 also succeeds.
+The new real disposable native-login/password-change/MFA check succeeds in hosted
+CI on the final v3 bundle, beyond the earlier VM fixture result. No skipped
+security gate, lowered threshold, automatic merge or extra source change after CI.
+
+Final post-refinement backup20261105T195734Z-1f6c9238 passes isolated restore of
+cac/keycloak/postgres and master OTP at19:57:50UTC in14.15s. Rechecked12healthy,
+timer active, cac labsphere/fr, master default/OTP1, zero temporary clients AND
+zero corresponding service users. A supplemental shell-quoted read-only metadata
+query initially failed SQL parsing; rerunning it through the existing bounded
+Python argv wrapper corrected quoting without a DB change or secret output.
+
+SCRUM-126 comment10164 records actual implementation/validation, screenshots,
+operator-vs-application deployment boundary and remaining owner review. The issue
+is In Review in S1/id15; final CI/restore evidence is added as a follow-up comment.
+No other story falsely marked Done. Source PR is attached to this task. Existing
+production identity replacement remains SCRUM-125, not completed by visual work.
+
+These final run-result notes are a local journal-only checkpoint after the
+passing source submission, also recorded in PR/Jira. Version with the next reviewed
+documentation change rather than recursively rerunning CI solely to include its
+own completion. Substantive source/runbook/journal/screenshots are already in PR46.
+Next: owner reviews the live design and merges PR46 to version the source and
+roll out matching frontend text through normal main CI/CD. Login theme is already
+live; no additional human password/token/MFA input is needed for this installation.
