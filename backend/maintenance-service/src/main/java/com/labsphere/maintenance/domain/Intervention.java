@@ -22,6 +22,7 @@ public record Intervention(
     String declaredBy,
     String technician,
     String validatedBy,
+    String resolvedBy,
     Long providerId,
     String actionTaken,
     BigDecimal cost,
@@ -41,6 +42,7 @@ public record Intervention(
         InterventionStatus.PRISE_EN_CHARGE,
         person,
         validatedBy,
+        resolvedBy,
         chosenProvider,
         actionTaken,
         cost,
@@ -59,6 +61,7 @@ public record Intervention(
         InterventionStatus.EN_COURS,
         technician,
         validatedBy,
+        resolvedBy,
         providerId,
         actionTaken,
         cost,
@@ -68,13 +71,15 @@ public record Intervention(
         returnedToServiceAt);
   }
 
-  public Intervention resolve(Resolution resolution, long expectedVersion, Instant now) {
+  public Intervention resolve(
+      Resolution resolution, String resolver, long expectedVersion, Instant now) {
     requireTransition(expectedVersion, InterventionStatus.RESOLUE);
     if (resolution == null) throw MaintenanceException.invalid("La résolution est obligatoire.");
     return next(
         InterventionStatus.RESOLUE,
         technician,
         validatedBy,
+        Values.required(resolver, 255),
         providerId,
         resolution.actionTaken(),
         resolution.cost(),
@@ -84,12 +89,24 @@ public record Intervention(
         returnedToServiceAt);
   }
 
+  /**
+   * Independent approval: neither the assigned technician nor whoever actually resolved the work
+   * (possibly a manager acting for them) may validate it.
+   */
   public Intervention validate(String validator, long expectedVersion, Instant now) {
     requireTransition(expectedVersion, InterventionStatus.VALIDEE);
+    String approver = Values.required(validator, 255);
+    if (approver.equals(technician) || approver.equals(resolvedBy)) {
+      throw new MaintenanceException(
+          MaintenanceException.Kind.FORBIDDEN,
+          "La validation doit être faite par une autre personne que celle qui a réalisé"
+              + " l’intervention.");
+    }
     return next(
         InterventionStatus.VALIDEE,
         technician,
-        Values.required(validator, 255),
+        approver,
+        resolvedBy,
         providerId,
         actionTaken,
         cost,
@@ -107,6 +124,7 @@ public record Intervention(
         InterventionStatus.EN_COURS,
         technician,
         validatedBy,
+        resolvedBy,
         providerId,
         actionTaken,
         cost,
@@ -122,6 +140,7 @@ public record Intervention(
         InterventionStatus.ANNULEE,
         technician,
         validatedBy,
+        resolvedBy,
         providerId,
         actionTaken,
         cost,
@@ -150,6 +169,7 @@ public record Intervention(
       InterventionStatus nextStatus,
       String nextTechnician,
       String nextValidator,
+      String nextResolver,
       Long nextProvider,
       String nextAction,
       BigDecimal nextCost,
@@ -172,6 +192,7 @@ public record Intervention(
         declaredBy,
         nextTechnician,
         nextValidator,
+        nextResolver,
         nextProvider,
         nextAction,
         nextCost,

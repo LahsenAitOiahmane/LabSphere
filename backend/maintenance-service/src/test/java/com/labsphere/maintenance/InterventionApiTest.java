@@ -79,6 +79,7 @@ class InterventionApiTest extends MaintenanceTestSupport {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.status").value("VALIDEE"))
         .andExpect(jsonPath("$.validatedBy").value("manager-1"))
+        .andExpect(jsonPath("$.resolvedBy").value("tech-1"))
         .andExpect(jsonPath("$.returnedToServiceAt").isNotEmpty());
 
     mvc.perform(get("/api/v1/interventions/{id}/history", id).with(technician))
@@ -115,6 +116,33 @@ class InterventionApiTest extends MaintenanceTestSupport {
     assertThatThrownBy(
             () -> jdbc.queryForObject("SELECT count(*) FROM equipment.private_probe", Long.class))
         .isInstanceOf(DataAccessException.class);
+  }
+
+  @Test
+  void aManagerWhoResolvedTheWorkCannotApproveIt() throws Exception {
+    long id = declare(equipment(pole), as("user-2", "UTILISATEUR", pole)).get("id").asLong();
+    RequestPostProcessor resolver = as("manager-1", "RESPONSABLE_POLE", pole);
+    command(id, "assignment", 0, resolver, Map.of("technician", "tech-2"))
+        .andExpect(status().isOk());
+    command(id, "start", 1, resolver, null).andExpect(status().isOk());
+    command(id, "resolution", 2, resolver, Map.of("actionTaken", "Fait par le responsable"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.resolvedBy").value("manager-1"));
+
+    command(id, "validation", 3, resolver, null).andExpect(status().isForbidden());
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT statut FROM maintenance.interventions WHERE id = ?", String.class, id))
+        .isEqualTo("RESOLUE");
+
+    command(id, "validation", 3, as("manager-2", "RESPONSABLE_POLE", pole), null)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.validatedBy").value("manager-2"))
+        .andExpect(jsonPath("$.resolvedBy").value("manager-1"));
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT resolu_par FROM maintenance.interventions WHERE id = ?", String.class, id))
+        .isEqualTo("manager-1");
   }
 
   @Test

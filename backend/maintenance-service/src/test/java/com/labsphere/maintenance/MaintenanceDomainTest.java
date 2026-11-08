@@ -46,10 +46,11 @@ class MaintenanceDomainTest {
             new BigDecimal("150.50"),
             new BigDecimal("4.25"),
             List.of(new Resolution.PartUsage(7, "LMP-1", new BigDecimal("1.5"))));
-    Intervention resolved = started.resolve(resolution, 0, NOW.plusSeconds(60));
+    Intervention resolved = started.resolve(resolution, "tech-1", 0, NOW.plusSeconds(60));
     assertThat(resolved.status()).isEqualTo(InterventionStatus.RESOLUE);
     assertThat(resolved.endedAt()).isEqualTo(NOW.plusSeconds(60));
     assertThat(resolved.cost()).isEqualByComparingTo("150.50");
+    assertThat(resolved.resolvedBy()).isEqualTo("tech-1");
 
     Intervention refused = resolved.reject(0);
     assertThat(refused.status()).isEqualTo(InterventionStatus.EN_COURS);
@@ -71,7 +72,7 @@ class MaintenanceDomainTest {
     assertTransition(() -> declared.validate("m", 0, NOW));
     assertTransition(() -> declared.reject(0));
     Intervention resolved =
-        declared.assign("t", null, 0).start(0, NOW).resolve(resolution(), 0, NOW);
+        declared.assign("t", null, 0).start(0, NOW).resolve(resolution(), "t", 0, NOW);
     // RESOLUE -> EN_COURS exists only as a refused validation, never as a second start.
     assertTransition(() -> resolved.start(0, NOW));
     assertTransition(() -> resolved.cancel(0));
@@ -82,7 +83,7 @@ class MaintenanceDomainTest {
     assertThatThrownBy(() -> declared.assign(" ", null, 0))
         .isInstanceOf(MaintenanceException.class);
     assertThatThrownBy(() -> declared.assign("t", 0L, 0)).isInstanceOf(MaintenanceException.class);
-    assertThatThrownBy(() -> declared.assign("t", null, 0).start(0, NOW).resolve(null, 0, NOW))
+    assertThatThrownBy(() -> declared.assign("t", null, 0).start(0, NOW).resolve(null, "t", 0, NOW))
         .isInstanceOf(MaintenanceException.class);
     assertThatThrownBy(() -> InterventionStatus.VALIDEE.requireTransitionTo(null))
         .isInstanceOf(MaintenanceException.class);
@@ -180,6 +181,31 @@ class MaintenanceDomainTest {
     assertInvalid(() -> new Provider(1, "A", null, null, "call me", null, null, true));
   }
 
+  @Test
+  void approvalIsIndependentOfWhoeverDidTheWork() {
+    Intervention assigned = declared().assign("tech-1", null, 0);
+    // A manager resolves on the technician's behalf, then tries to approve their own work.
+    Intervention byManager = assigned.start(0, NOW).resolve(resolution(), "manager-1", 0, NOW);
+    assertThat(byManager.resolvedBy()).isEqualTo("manager-1");
+    assertForbidden(() -> byManager.validate("manager-1", 0, NOW));
+    assertForbidden(() -> byManager.validate("tech-1", 0, NOW));
+    assertThat(byManager.validate("manager-2", 0, NOW).validatedBy()).isEqualTo("manager-2");
+    // After a refusal the resolver is kept until someone resolves again.
+    Intervention refused = byManager.reject(0);
+    assertThat(refused.resolvedBy()).isEqualTo("manager-1");
+    Intervention again = refused.resolve(resolution(), "tech-1", 0, NOW);
+    assertThat(again.resolvedBy()).isEqualTo("tech-1");
+    assertThat(again.validate("manager-1", 0, NOW).status()).isEqualTo(InterventionStatus.VALIDEE);
+    assertInvalid(() -> assigned.start(0, NOW).resolve(resolution(), " ", 0, NOW));
+  }
+
+  private static void assertForbidden(Runnable action) {
+    assertThatThrownBy(action::run)
+        .isInstanceOfSatisfying(
+            MaintenanceException.class,
+            error -> assertThat(error.kind()).isEqualTo(MaintenanceException.Kind.FORBIDDEN));
+  }
+
   private static Intervention declared() {
     return new Intervention(
         1,
@@ -194,6 +220,7 @@ class MaintenanceDomainTest {
         NOW,
         "Panne",
         "user",
+        null,
         null,
         null,
         null,
