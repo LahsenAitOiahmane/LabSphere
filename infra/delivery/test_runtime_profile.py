@@ -31,15 +31,18 @@ class RuntimeProfileTest(unittest.TestCase):
         images = {name: 'sha256:' + 'c' * 64 for name in [*d.MODULES, 'frontend']}
         with patch.object(d, 'runtime_profile', return_value={'version': 1, 'profile': 'azure-equipment-v1'}):
             result = d.operator_manifest(images)
-        self.assertEqual(set(result['secrets']), {'equipment_db_password'})
+        owners = {'equipment-service': 'equipment', 'maintenance-service': 'maintenance',
+                  'calibration-service': 'calibration', 'stock-service': 'stock'}
+        self.assertEqual(set(result['secrets']), {f'{s}_db_password' for s in owners.values()})
         for name, service in result['services'].items():
             self.assertTrue(service['ports'][0].startswith('127.0.0.1:'))
             self.assertTrue(service['read_only'])
             self.assertEqual(service['cap_drop'], ['ALL'])
             self.assertNotIn('volumes', service)
-            if name == 'equipment-service':
-                self.assertEqual(service['secrets'], ['equipment_db_password'])
-                self.assertEqual(service['environment']['EQUIPMENT_SECRETS_DIR'], '/run/secrets/')
+            if name in owners:
+                self.assertEqual(service['secrets'], [f'{owners[name]}_db_password'])
+                self.assertEqual(service['environment'][f'{owners[name].upper()}_SECRETS_DIR'],
+                                 '/run/secrets/')
             else:
                 self.assertNotIn('secrets', service)
             if name != 'frontend':

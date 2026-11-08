@@ -67,25 +67,47 @@ class ApprovalTest(unittest.TestCase):
 
 
 class ManifestTest(unittest.TestCase):
-    def test_gateway_routes_to_the_equipment_container(self):
-        result = d.manifest(images())
-        self.assertEqual(result["services"]["api-gateway"]["environment"]["EQUIPMENT_SERVICE_URL"],
-                         "http://equipment-service:8080")
+    def test_gateway_routes_to_each_domain_container_on_fixed_internal_urls(self):
+        environment = d.manifest(images())["services"]["api-gateway"]["environment"]
+        self.assertEqual({k: v for k, v in environment.items() if k.endswith("_SERVICE_URL")}, {
+            "EQUIPMENT_SERVICE_URL": "http://equipment-service:8080",
+            "MAINTENANCE_SERVICE_URL": "http://maintenance-service:8080",
+            "CALIBRATION_SERVICE_URL": "http://calibration-service:8080",
+            "STOCK_SERVICE_URL": "http://stock-service:8080",
+        })
+        self.assertNotIn("secrets", d.manifest(images())["services"]["api-gateway"])
 
-    def test_equipment_gets_only_its_own_database_secret(self):
+    def test_each_domain_gets_only_its_own_database_secret_and_schema(self):
         result = d.manifest(images())
-        equipment = result["services"]["equipment-service"]
-        self.assertEqual(equipment["secrets"], ["equipment_db_password"])
-        self.assertEqual(equipment["environment"]["EQUIPMENT_DB_USER"], "svc_equipment")
-        self.assertEqual(equipment["environment"]["EQUIPMENT_SECRETS_DIR"], "/run/secrets/")
-        self.assertIn("postgres:5432/cac?currentSchema=equipment", equipment["environment"]["EQUIPMENT_DB_URL"])
+        owners = {"equipment-service": "equipment", "maintenance-service": "maintenance",
+                  "calibration-service": "calibration", "stock-service": "stock"}
         self.assertEqual(result["secrets"], {
-            "equipment_db_password": {"file": "/srv/labsphere/config/secrets/equipment_db_password"}
+            f"{schema}_db_password": {"file": f"/srv/labsphere/config/secrets/{schema}_db_password"}
+            for schema in owners.values()
         })
         for name, service in result["services"].items():
-            if name != "equipment-service":
+            environment = service.get("environment", {})
+            database_keys = {k for k in environment if "_DB_" in k or k.endswith("_SECRETS_DIR")}
+            if name in owners:
+                schema, prefix = owners[name], owners[name].upper()
+                self.assertEqual(service["secrets"], [f"{schema}_db_password"])
+                self.assertEqual(database_keys,
+                                 {f"{prefix}_DB_URL", f"{prefix}_DB_USER", f"{prefix}_SECRETS_DIR"})
+                self.assertEqual(environment[f"{prefix}_DB_USER"], f"svc_{schema}")
+                self.assertEqual(environment[f"{prefix}_SECRETS_DIR"], "/run/secrets/")
+                self.assertEqual(environment[f"{prefix}_DB_URL"],
+                                 f"jdbc:postgresql://postgres:5432/cac?currentSchema={schema}")
+            else:
                 self.assertNotIn("secrets", service)
-                self.assertNotIn("EQUIPMENT_DB_USER", service.get("environment", {}))
+                self.assertEqual(database_keys, set())
+
+    def test_only_equipment_clients_get_the_equipment_upstream(self):
+        services = d.manifest(images())["services"]
+        for name in ("maintenance-service", "calibration-service"):
+            self.assertEqual(services[name]["environment"]["EQUIPMENT_SERVICE_URL"],
+                             "http://equipment-service:8080")
+        for name in ("equipment-service", "stock-service", "document-service", "notification-service"):
+            self.assertNotIn("EQUIPMENT_SERVICE_URL", services[name]["environment"])
 
     def test_runtime_is_private_bounded_and_has_no_host_credentials_or_socket(self):
         result = d.manifest(images())

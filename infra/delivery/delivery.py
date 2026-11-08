@@ -28,6 +28,22 @@ MODULES = {
     "calibration-service": 8084, "stock-service": 8085, "document-service": 8086,
     "notification-service": 8087,
 }
+# Fixed, reviewed wiring: each data-owning service gets only its own schema, PostgreSQL
+# role and secret mount. Never caller- or JSON-controlled.
+DATABASES = {
+    "equipment-service": "equipment", "maintenance-service": "maintenance",
+    "calibration-service": "calibration", "stock-service": "stock",
+}
+# Fixed internal upstreams (Compose service names on the private network).
+EQUIPMENT_URL = "http://equipment-service:8080"
+GATEWAY_UPSTREAMS = {
+    "EQUIPMENT_SERVICE_URL": EQUIPMENT_URL,
+    "MAINTENANCE_SERVICE_URL": "http://maintenance-service:8080",
+    "CALIBRATION_SERVICE_URL": "http://calibration-service:8080",
+    "STOCK_SERVICE_URL": "http://stock-service:8080",
+}
+# Services that look up equipment identity/pole through its API with the caller's token.
+EQUIPMENT_CLIENTS = ("maintenance-service", "calibration-service")
 TRIVY = "aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222"
 
 
@@ -137,15 +153,6 @@ def manifest(images):
                 "OIDC_JWK_SET_URI": "http://keycloak:8080/realms/cac/protocol/openid-connect/certs",
                 "OIDC_AUDIENCE": "labsphere-api",
             }
-            if name == "equipment-service":
-                service["environment"].update({
-                    "EQUIPMENT_DB_URL": "jdbc:postgresql://postgres:5432/cac?currentSchema=equipment",
-                    "EQUIPMENT_DB_USER": "svc_equipment",
-                    "EQUIPMENT_SECRETS_DIR": "/run/secrets/",
-                })
-                service["secrets"] = ["equipment_db_password"]
-            if name == "api-gateway":
-                service["environment"]["EQUIPMENT_SERVICE_URL"] = "http://equipment-service:8080"
             probe = ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080; "
                      "printf 'GET /actuator/health/readiness HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3; "
                      "head -n 1 <&3 | grep -q ' 200 '"]
@@ -153,8 +160,9 @@ def manifest(images):
             "test": probe, "interval": "10s", "timeout": "5s", "retries": 18, "start_period": "60s"
         }
         services[name] = service
+    wire_services(services)
     return {"name": PROJECT, "services": services,
-            "secrets": {"equipment_db_password": {"file": "/srv/labsphere/config/secrets/equipment_db_password"}},
+            "secrets": database_secrets(),
             "networks": {
         "data": {"external": True, "name": "labsphere-dev-data"},
         # Internal-only endpoints do not publish host ports on the prepared VM.
@@ -162,6 +170,26 @@ def manifest(images):
         "web": {"driver": "bridge", "driver_opts": {"com.docker.network.bridge.host_binding_ipv4": "127.0.0.1"}},
         "access": {"driver": "bridge", "driver_opts": {"com.docker.network.bridge.host_binding_ipv4": "127.0.0.1"}}
     }}
+
+
+def database_secrets():
+    return {f"{schema}_db_password": {"file": f"/srv/labsphere/config/secrets/{schema}_db_password"}
+            for schema in DATABASES.values()}
+
+
+def wire_services(services):
+    """Database identity, secret mount and fixed internal URLs for each backend."""
+    for name, schema in DATABASES.items():
+        prefix = schema.upper()
+        services[name]["environment"].update({
+            f"{prefix}_DB_URL": f"jdbc:postgresql://postgres:5432/cac?currentSchema={schema}",
+            f"{prefix}_DB_USER": f"svc_{schema}",
+            f"{prefix}_SECRETS_DIR": "/run/secrets/",
+        })
+        services[name]["secrets"] = [f"{schema}_db_password"]
+    for name in EQUIPMENT_CLIENTS:
+        services[name]["environment"]["EQUIPMENT_SERVICE_URL"] = EQUIPMENT_URL
+    services["api-gateway"]["environment"].update(GATEWAY_UPSTREAMS)
 
 
 def operator_manifest(images):
@@ -175,13 +203,8 @@ def operator_manifest(images):
                 "OIDC_ISSUER_URI": "https://172.208.106.244/auth/realms/cac",
                 "OIDC_JWK_SET_URI": "http://keycloak:8080/auth/realms/cac/protocol/openid-connect/certs",
             })
-        services["equipment-service"]["environment"].update({
-            "EQUIPMENT_DB_URL": "jdbc:postgresql://postgres:5432/cac?currentSchema=equipment",
-            "EQUIPMENT_DB_USER": "svc_equipment", "EQUIPMENT_SECRETS_DIR": "/run/secrets/",
-        })
-        services["equipment-service"]["secrets"] = ["equipment_db_password"]
-        services["api-gateway"]["environment"]["EQUIPMENT_SERVICE_URL"] = "http://equipment-service:8080"
-        result["secrets"] = {"equipment_db_password": {"file": "/srv/labsphere/config/secrets/equipment_db_password"}}
+        wire_services(services)
+        result["secrets"] = database_secrets()
     return result
 
 
