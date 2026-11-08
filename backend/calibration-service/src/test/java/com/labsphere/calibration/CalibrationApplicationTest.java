@@ -14,7 +14,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
-class CalibrationApplicationTest {
+class CalibrationApplicationTest extends PostgresFixture {
   @Autowired private TestRestTemplate client;
   @MockitoBean private JwtDecoder decoder;
 
@@ -28,7 +28,10 @@ class CalibrationApplicationTest {
           .contains("\"status\":\"UP\"")
           .doesNotContain("components", "details");
     }
-    assertThat(client.getForEntity("/api/v1/not-implemented", String.class).getStatusCode())
-        .isEqualTo(HttpStatus.UNAUTHORIZED);
+    for (String path :
+        List.of("/api/v1/calibrations", "/api/v1/calibration-plans", "/api/v1/non-conformities")) {
+      assertThat(client.getForEntity(path, String.class).getStatusCode())
+          .isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
   }
 }

@@ -1,0 +1,252 @@
+openapi: 3.1.0
+info:
+  title: LabSphere maintenance API
+  version: 1.0.0
+  description: >
+    Preventive plans (SCRUM-82) and corrective/preventive interventions (SCRUM-83).
+    Every endpoint requires a Keycloak JWT; visibility is limited to the caller's poles
+    unless the caller is DIRECTEUR or QUALITE. Mutations of an existing record require
+    If-Match with the numeric ETag. Errors are application/problem+json (RFC 7807).
+    Workflow: DECLAREE -> PRISE_EN_CHARGE -> EN_COURS -> RESOLUE -> VALIDEE;
+    RESOLUE -> EN_COURS on rejection; DECLAREE -> ANNULEE.
+    Parts sent with a resolution are additional consumption: each one creates exactly
+    one PieceUsed.v1 event for stock-service.
+security:
+  - bearer: []
+paths:
+  /api/v1/interventions:
+    get:
+      summary: Search interventions in the caller's scope
+      parameters:
+        - {name: pole, in: query, schema: {type: string}}
+        - {name: equipmentId, in: query, schema: {type: integer, format: int64}}
+        - {name: status, in: query, schema: {$ref: '#/components/schemas/InterventionStatus'}}
+        - {name: mine, in: query, schema: {type: boolean, default: false}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200': {description: Page of interventions}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+    post:
+      summary: Declare a failure or preventive work
+      parameters:
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InterventionRequest'}
+      responses:
+        '201': {description: Declared}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+        '503': {$ref: '#/components/responses/Problem'}
+  /api/v1/interventions/{id}:
+    get:
+      summary: Intervention detail (ETag = version)
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200': {description: Intervention}
+        '404': {$ref: '#/components/responses/Problem'}
+  /api/v1/interventions/{id}/assignment:
+    post:
+      summary: Assign a technician (pole manager or director)
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AssignmentRequest'}
+      responses: {'200': {description: PRISE_EN_CHARGE}, '409': {$ref: '#/components/responses/Problem'}, '422': {$ref: '#/components/responses/Problem'}}
+  /api/v1/interventions/{id}/start:
+    post:
+      summary: Start work (assigned technician or manager)
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      responses: {'200': {description: EN_COURS}, '422': {$ref: '#/components/responses/Problem'}}
+  /api/v1/interventions/{id}/resolution:
+    post:
+      summary: Record action, cost, downtime and parts (assigned technician or manager)
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ResolutionRequest'}
+      responses: {'200': {description: RESOLUE}, '422': {$ref: '#/components/responses/Problem'}}
+  /api/v1/interventions/{id}/validation:
+    post:
+      summary: Validate (manager; never the assigned technician)
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      responses: {'200': {description: VALIDEE}, '403': {$ref: '#/components/responses/Problem'}}
+  /api/v1/interventions/{id}/rejection:
+    post:
+      summary: Refuse validation with a mandatory comment
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      responses: {'200': {description: EN_COURS}}
+  /api/v1/interventions/{id}/cancellation:
+    post:
+      summary: Cancel an erroneous declaration (declarant or manager)
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      responses: {'200': {description: ANNULEE}}
+  /api/v1/interventions/{id}/history:
+    get:
+      summary: Immutable status history
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses: {'200': {description: Status changes}}
+  /api/v1/interventions/{id}/parts:
+    get:
+      summary: Parts declared on the intervention
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses: {'200': {description: Parts}}
+  /api/v1/maintenance-plans:
+    get:
+      summary: Active preventive plans, optionally due within N days
+      parameters:
+        - {name: pole, in: query, schema: {type: string}}
+        - {name: equipmentId, in: query, schema: {type: integer, format: int64}}
+        - {name: dueWithinDays, in: query, schema: {type: integer, minimum: 0, maximum: 366}}
+        - {name: page, in: query, schema: {type: integer, default: 1}}
+        - {name: size, in: query, schema: {type: integer, default: 20}}
+      responses: {'200': {description: Page of plans}}
+    post:
+      summary: Create a plan (manager of the equipment's pole or director)
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PlanRequest'}
+      responses: {'201': {description: Created}, '403': {$ref: '#/components/responses/Problem'}}
+  /api/v1/maintenance-plans/{id}:
+    get:
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses: {'200': {description: Plan}}
+    put:
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PlanUpdateRequest'}
+      responses: {'200': {description: Updated}, '409': {$ref: '#/components/responses/Problem'}}
+    delete:
+      summary: Deactivate (never deleted)
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      responses: {'204': {description: Deactivated}}
+  /api/v1/maintenance-providers:
+    get:
+      responses: {'200': {description: Providers}}
+    post:
+      responses: {'201': {description: Created}}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    Id: {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+    IfMatch: {name: If-Match, in: header, required: true, schema: {type: string, example: '"0"'}}
+  responses:
+    Problem:
+      description: RFC 7807 problem
+      content:
+        application/problem+json:
+          schema: {type: object}
+  schemas:
+    InterventionStatus:
+      type: string
+      enum: [DECLAREE, PRISE_EN_CHARGE, EN_COURS, RESOLUE, VALIDEE, ANNULEE]
+    InterventionType:
+      type: string
+      enum: [PREVENTIVE, CORRECTIVE]
+    Criticality:
+      type: string
+      enum: [CRITIQUE, ELEVEE, MOYENNE, FAIBLE]
+    InterventionRequest:
+      type: object
+      required: [equipmentId, type, description]
+      properties:
+        equipmentId: {type: integer, format: int64}
+        planId: {type: [integer, 'null'], format: int64, description: Required for PREVENTIVE only}
+        type: {$ref: '#/components/schemas/InterventionType'}
+        criticality: {$ref: '#/components/schemas/Criticality'}
+        failureAt: {type: [string, 'null'], format: date-time}
+        description: {type: string, maxLength: 4000}
+    AssignmentRequest:
+      type: object
+      required: [technician]
+      properties:
+        technician: {type: string, maxLength: 255, description: Keycloak subject}
+        providerId: {type: [integer, 'null'], format: int64}
+    ResolutionRequest:
+      type: object
+      required: [actionTaken]
+      properties:
+        actionTaken: {type: string, maxLength: 4000}
+        cost: {type: [number, 'null'], minimum: 0}
+        downtimeHours: {type: [number, 'null'], minimum: 0}
+        parts:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            required: [productId, quantity]
+            properties:
+              productId: {type: integer, format: int64}
+              reference: {type: string, maxLength: 80}
+              quantity: {type: number, exclusiveMinimum: 0}
+    Intervention:
+      type: object
+      properties:
+        id: {type: integer, format: int64}
+        code: {type: string, example: INT-2026-0001}
+        equipmentId: {type: integer, format: int64}
+        equipmentCode: {type: string}
+        pole: {type: string}
+        planId: {type: [integer, 'null'], format: int64}
+        type: {$ref: '#/components/schemas/InterventionType'}
+        criticality: {$ref: '#/components/schemas/Criticality'}
+        status: {$ref: '#/components/schemas/InterventionStatus'}
+        failureAt: {type: [string, 'null'], format: date-time}
+        description: {type: string}
+        declaredBy: {type: string}
+        technician: {type: [string, 'null']}
+        validatedBy: {type: [string, 'null']}
+        providerId: {type: [integer, 'null'], format: int64}
+        actionTaken: {type: [string, 'null']}
+        cost: {type: [number, 'null'], description: Hidden from UTILISATEUR}
+        downtimeHours: {type: [number, 'null']}
+        startedAt: {type: [string, 'null'], format: date-time}
+        endedAt: {type: [string, 'null'], format: date-time}
+        returnedToServiceAt: {type: [string, 'null'], format: date-time}
+        version: {type: integer, format: int64}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+    PlanRequest:
+      type: object
+      required: [equipmentId, label, frequencyDays]
+      properties:
+        equipmentId: {type: integer, format: int64}
+        label: {type: string, maxLength: 200}
+        frequencyDays: {type: integer, minimum: 1, maximum: 3650}
+        lastDate: {type: [string, 'null'], format: date}
+        nextDate: {type: [string, 'null'], format: date, description: Derived from lastDate when absent}
+    PlanUpdateRequest:
+      type: object
+      required: [label, frequencyDays]
+      properties:
+        label: {type: string, maxLength: 200}
+        frequencyDays: {type: integer, minimum: 1, maximum: 3650}
+        lastDate: {type: [string, 'null'], format: date}
+        nextDate: {type: [string, 'null'], format: date}
+    Plan:
+      type: object
+      properties:
+        id: {type: integer, format: int64}
+        code: {type: string, example: MAINT-2026-UVVIS-003}
+        equipmentId: {type: integer, format: int64}
+        equipmentCode: {type: string}
+        pole: {type: string}
+        label: {type: string}
+        frequencyDays: {type: integer}
+        lastDate: {type: [string, 'null'], format: date}
+        nextDate: {type: string, format: date}
+        active: {type: boolean}
+        version: {type: integer, format: int64}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
