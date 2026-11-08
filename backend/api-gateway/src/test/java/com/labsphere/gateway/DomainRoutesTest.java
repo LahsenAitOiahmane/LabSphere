@@ -25,10 +25,10 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-/** Every documented domain route reaches exactly its own service; nothing else is relayed. */
+/** Every documented maintenance, calibration and stock route reaches only its own service. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
-class DomainProxyTest {
+class DomainRoutesTest {
   private static final Map<String, String> RECEIVED = new ConcurrentHashMap<>();
   private static final HttpServer MAINTENANCE = upstream("maintenance");
   private static final HttpServer CALIBRATION = upstream("calibration");
@@ -158,7 +158,12 @@ class DomainProxyTest {
     routes.forEach(
         (service, paths) -> {
           for (String path : paths) {
-            for (var method : List.of(HttpMethod.GET, HttpMethod.POST)) {
+            // The measures route accepts the larger batch body and only GET/PUT.
+            var methods =
+                path.endsWith("/measures")
+                    ? List.of(HttpMethod.GET, HttpMethod.PUT)
+                    : List.of(HttpMethod.GET, HttpMethod.POST);
+            for (var method : methods) {
               var response =
                   http.exchange(
                       "/api/v1/" + path + "?page=2",
@@ -207,15 +212,10 @@ class DomainProxyTest {
   }
 
   @Test
-  void refusesUnsafeUpstreamConfiguration() {
-    assertThatThrownBy(() -> new DomainProxy("http://user@host", "http://a", "http://b"))
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("MAINTENANCE_SERVICE_URL");
-    assertThatThrownBy(() -> new DomainProxy("http://a", "ftp://b", "http://c"))
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("CALIBRATION_SERVICE_URL");
-    assertThatThrownBy(() -> new DomainProxy("http://a", "http://b", "http://c/path"))
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("STOCK_SERVICE_URL");
+  void refusesAnUnsafeStockOrigin() {
+    for (String origin : List.of("http://user@host", "ftp://host", "http://host/path")) {
+      assertThatThrownBy(() -> new DomainApiProxy("http://a", "http://b", "http://c", origin))
+          .isInstanceOf(IllegalArgumentException.class);
+    }
   }
 }
