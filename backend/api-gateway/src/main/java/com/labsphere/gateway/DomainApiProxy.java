@@ -12,27 +12,41 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Bounded relay for the equipment API. Authentication is validated again downstream. */
+/** Bounded relay to fixed domain service origins. Services validate authentication again. */
 @RestController
-public final class EquipmentProxy {
+public final class DomainApiProxy {
   private static final int MAX_REQUEST = 65536;
+  // A calibration can submit 200 measurements with Unicode labels.
+  private static final int MAX_MEASURES_REQUEST = 262144;
   private static final int MAX_RESPONSE = 2097152;
   private static final List<String> REQUEST_HEADERS =
       List.of("Authorization", "Content-Type", "Accept", "If-Match", "Idempotency-Key");
   private static final List<String> RESPONSE_HEADERS =
       List.of("Content-Type", "ETag", "Location", "WWW-Authenticate");
-  private final URI origin;
+  private final URI equipmentOrigin;
+  private final URI maintenanceOrigin;
+  private final URI calibrationOrigin;
 
-  public EquipmentProxy(@Value("${EQUIPMENT_SERVICE_URL:http://localhost:8082}") String url) {
-    origin = URI.create(url);
+  public DomainApiProxy(
+      @Value("${EQUIPMENT_SERVICE_URL:http://localhost:8082}") String equipmentUrl,
+      @Value("${MAINTENANCE_SERVICE_URL:http://localhost:8083}") String maintenanceUrl,
+      @Value("${CALIBRATION_SERVICE_URL:http://localhost:8084}") String calibrationUrl) {
+    equipmentOrigin = httpOrigin(equipmentUrl);
+    maintenanceOrigin = httpOrigin(maintenanceUrl);
+    calibrationOrigin = httpOrigin(calibrationUrl);
+  }
+
+  private static URI httpOrigin(String url) {
+    URI origin = URI.create(url);
     if (!List.of("http", "https").contains(origin.getScheme())
         || origin.getHost() == null
         || origin.getUserInfo() != null
         || origin.getQuery() != null
         || origin.getFragment() != null
         || !(origin.getPath().isEmpty() || origin.getPath().equals("/"))) {
-      throw new IllegalArgumentException("EQUIPMENT_SERVICE_URL must be an HTTP origin");
+      throw new IllegalArgumentException("Domain service URL must be an HTTP origin");
     }
+    return origin;
   }
 
   @RequestMapping(
@@ -43,10 +57,56 @@ public final class EquipmentProxy {
       },
       method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})
   public ResponseEntity<byte[]> relay(HttpServletRequest incoming) {
+    return relay(incoming, equipmentOrigin, MAX_REQUEST);
+  }
+
+  @RequestMapping(
+      value = {
+        "/api/v1/maintenance-plans",
+        "/api/v1/maintenance-plans/{id:[0-9]+}",
+        "/api/v1/maintenance-providers",
+        "/api/v1/maintenance-providers/{id:[0-9]+}",
+        "/api/v1/interventions",
+        "/api/v1/interventions/{id:[0-9]+}",
+        "/api/v1/interventions/{id:[0-9]+}/{step:assignment|start|resolution|validation|rejection|cancellation|history|parts}"
+      },
+      method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})
+  public ResponseEntity<byte[]> relayMaintenance(HttpServletRequest incoming) {
+    return relay(incoming, maintenanceOrigin, MAX_REQUEST);
+  }
+
+  @RequestMapping(
+      value = {
+        "/api/v1/calibration-plans",
+        "/api/v1/calibration-plans/{id:[0-9]+}",
+        "/api/v1/calibration-standards",
+        "/api/v1/calibration-standards/{id:[0-9]+}",
+        "/api/v1/calibrations",
+        "/api/v1/calibrations/{id:[0-9]+}",
+        "/api/v1/calibrations/{id:[0-9]+}/{step:submission|decision|signature}",
+        "/api/v1/non-conformities",
+        "/api/v1/non-conformities/{id:[0-9]+}",
+        "/api/v1/non-conformities/{id:[0-9]+}/{step:analysis|actions|treatment|verification-request|verification}",
+        "/api/v1/non-conformities/{id:[0-9]+}/actions/{actionId:[0-9]+}/completion",
+        "/api/v1/equipment-status/{equipmentId:[0-9]+}"
+      },
+      method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})
+  public ResponseEntity<byte[]> relayCalibration(HttpServletRequest incoming) {
+    return relay(incoming, calibrationOrigin, MAX_REQUEST);
+  }
+
+  @RequestMapping(
+      value = "/api/v1/calibrations/{id:[0-9]+}/measures",
+      method = {RequestMethod.GET, RequestMethod.PUT})
+  public ResponseEntity<byte[]> relayMeasures(HttpServletRequest incoming) {
+    return relay(incoming, calibrationOrigin, MAX_MEASURES_REQUEST);
+  }
+
+  private ResponseEntity<byte[]> relay(HttpServletRequest incoming, URI origin, int requestLimit) {
     HttpURLConnection connection = null;
     try {
-      byte[] body = incoming.getInputStream().readNBytes(MAX_REQUEST + 1);
-      if (body.length > MAX_REQUEST) return ResponseEntity.status(413).build();
+      byte[] body = incoming.getInputStream().readNBytes(requestLimit + 1);
+      if (body.length > requestLimit) return ResponseEntity.status(413).build();
       String query = incoming.getQueryString();
       URI target = origin.resolve(incoming.getRequestURI() + (query == null ? "" : "?" + query));
       connection = (HttpURLConnection) target.toURL().openConnection();

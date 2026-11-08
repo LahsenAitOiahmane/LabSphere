@@ -29,7 +29,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @AutoConfigureTestRestTemplate
 class EquipmentProxyTest {
   private static final AtomicReference<String> RECEIVED = new AtomicReference<>();
+  private static final AtomicReference<Integer> RECEIVED_PORT = new AtomicReference<>();
   private static final HttpServer UPSTREAM = start();
+  private static final HttpServer MAINTENANCE = start();
+  private static final HttpServer CALIBRATION = start();
   @Autowired private TestRestTemplate http;
   @MockitoBean private JwtDecoder decoder;
 
@@ -39,6 +42,7 @@ class EquipmentProxyTest {
       server.createContext(
           "/api/v1/",
           exchange -> {
+            RECEIVED_PORT.set(exchange.getLocalAddress().getPort());
             RECEIVED.set(
                 exchange.getRequestMethod()
                     + " "
@@ -81,11 +85,17 @@ class EquipmentProxyTest {
   static void properties(DynamicPropertyRegistry properties) {
     properties.add(
         "EQUIPMENT_SERVICE_URL", () -> "http://127.0.0.1:" + UPSTREAM.getAddress().getPort());
+    properties.add(
+        "MAINTENANCE_SERVICE_URL", () -> "http://127.0.0.1:" + MAINTENANCE.getAddress().getPort());
+    properties.add(
+        "CALIBRATION_SERVICE_URL", () -> "http://127.0.0.1:" + CALIBRATION.getAddress().getPort());
   }
 
   @AfterAll
   static void stop() {
     UPSTREAM.stop(0);
+    MAINTENANCE.stop(0);
+    CALIBRATION.stop(0);
   }
 
   private HttpHeaders headers() {
@@ -183,6 +193,69 @@ class EquipmentProxyTest {
   }
 
   @Test
+  void forwardsDomainRequestsOnlyToTheirConfiguredOrigins() {
+    for (var entry :
+        Map.of(
+                "interventions/1/resolution", MAINTENANCE,
+                "maintenance-plans", MAINTENANCE,
+                "calibrations/1/decision", CALIBRATION,
+                "non-conformities/1/actions/2/completion", CALIBRATION)
+            .entrySet()) {
+      var path = "/api/v1/" + entry.getKey();
+      var response =
+          http.exchange(path, HttpMethod.POST, new HttpEntity<>("{}", headers()), String.class);
+      assertThat(response.getStatusCode().value()).isEqualTo(201);
+      assertThat(response.getHeaders().getETag()).isEqualTo("\"7\"");
+      assertThat(RECEIVED_PORT.get()).isEqualTo(entry.getValue().getAddress().getPort());
+      assertThat(RECEIVED.get())
+          .contains("POST " + path + " Bearer test-token \"7\" test-key null {}");
+    }
+    RECEIVED_PORT.set(null);
+    assertThat(http.getForEntity("/api/v1/calibrations", String.class).getStatusCode().value())
+        .isEqualTo(401);
+    assertThat(
+            http.exchange(
+                    "/api/v1/interventions/1/internal",
+                    HttpMethod.GET,
+                    new HttpEntity<>(headers()),
+                    String.class)
+                .getStatusCode()
+                .value())
+        .isEqualTo(404);
+    assertThat(RECEIVED_PORT.get()).isNull();
+  }
+
+  @Test
+  void allowsCalibrationMeasurementBatchesAboveTheOrdinaryLimit() {
+    var path = "/api/v1/calibrations/1/measures";
+    var measurement =
+        "{\"parameter\":\""
+            + "測".repeat(120)
+            + "\",\"referenceValue\":1,\"measuredValue\":1,\"tolerance\":1}";
+    var batch =
+        "{\"measures\":["
+            + String.join(",", java.util.Collections.nCopies(200, measurement))
+            + "]}";
+    assertThat(batch.getBytes(StandardCharsets.UTF_8).length).isGreaterThan(65536);
+    assertThat(
+            http.exchange(path, HttpMethod.PUT, new HttpEntity<>(batch, headers()), String.class)
+                .getStatusCode()
+                .value())
+        .isEqualTo(201);
+    assertThat(RECEIVED_PORT.get()).isEqualTo(CALIBRATION.getAddress().getPort());
+    assertThat(RECEIVED.get()).endsWith(batch);
+    assertThat(
+            http.exchange(
+                    path,
+                    HttpMethod.PUT,
+                    new HttpEntity<>("x".repeat(262145), headers()),
+                    String.class)
+                .getStatusCode()
+                .value())
+        .isEqualTo(413);
+  }
+
+  @Test
   void rejectsUnsafeOriginsAndReturnsBadGatewayForUnavailableService() {
     for (String origin :
         List.of(
@@ -191,10 +264,12 @@ class EquipmentProxyTest {
             "http://localhost/api",
             "http://localhost?q=1",
             "http://localhost#fragment")) {
-      assertThatThrownBy(() -> new EquipmentProxy(origin))
+      assertThatThrownBy(
+              () -> new DomainApiProxy(origin, "http://localhost:8083", "http://localhost:8084"))
           .isInstanceOf(IllegalArgumentException.class);
     }
-    var proxy = new EquipmentProxy("http://127.0.0.1:1/");
+    var proxy =
+        new DomainApiProxy("http://127.0.0.1:1/", "http://localhost:8083", "http://localhost:8084");
     var request =
         new org.springframework.mock.web.MockHttpServletRequest("GET", "/api/v1/equipments");
     assertThat(proxy.relay(request).getStatusCode().value()).isEqualTo(502);

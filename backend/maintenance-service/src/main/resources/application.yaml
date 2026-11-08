@@ -37,6 +37,9 @@ management:
       show-details: never
       probes:
         enabled: true
+      group:
+        readiness:
+          include: readinessState,db
 labsphere:
   security:
     audience: ${OIDC_AUDIENCE:labsphere-api}
