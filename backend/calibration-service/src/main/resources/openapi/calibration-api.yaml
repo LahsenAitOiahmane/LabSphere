@@ -1,0 +1,222 @@
+openapi: 3.1.0
+info:
+  title: LabSphere calibration & quality API
+  version: 1.0.0
+  description: >
+    Calibration plans and records (SCRUM-85), Quality's signed conformity decision and
+    non-conformity/CAPA workflow (SCRUM-86), unified equipment traffic light (SCRUM-87).
+    Every endpoint requires a Keycloak JWT; visibility is limited to the caller's poles
+    unless the caller is DIRECTEUR or QUALITE. Mutations of an existing record require
+    If-Match with the numeric ETag. Errors are application/problem+json (RFC 7807).
+    Calibration: BROUILLON -> SAISI -> EN_VALIDATION -> VALIDE | NON_CONFORME. Deviation is
+    |measured - reference| at scale 6 (HALF_UP); a point conforms when deviation <= tolerance.
+    Only QUALITE decides, never the operator; a CONFORME decision is refused when a point is
+    out of tolerance; NON_CONFORME opens a MAJEURE non-conformity automatically.
+    Non-conformity: OUVERTE -> EN_ANALYSE -> ACTIONS_EN_COURS -> VERIFICATION -> CLOTUREE
+    (VERIFICATION -> ACTIONS_EN_COURS when ineffective).
+security:
+  - bearer: []
+paths:
+  /api/v1/calibration-standards:
+    get: {summary: Reference standards, responses: {'200': {description: Standards}}}
+    post: {summary: Create a standard (QUALITE or DIRECTEUR), responses: {'201': {description: Created}}}
+  /api/v1/calibration-standards/{id}:
+    get: {parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: Standard}}}
+  /api/v1/calibration-plans:
+    get:
+      parameters:
+        - {name: pole, in: query, schema: {type: string}}
+        - {name: equipmentId, in: query, schema: {type: integer, format: int64}}
+        - {name: dueWithinDays, in: query, schema: {type: integer, minimum: 0, maximum: 366}}
+      responses: {'200': {description: Page of active plans}}
+    post:
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/PlanRequest'}}}}
+      responses: {'201': {description: Created}, '403': {$ref: '#/components/responses/Problem'}}
+  /api/v1/calibration-plans/{id}:
+    get: {parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: Plan}}}
+    put:
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/PlanUpdateRequest'}}}}
+      responses: {'200': {description: Updated}, '409': {$ref: '#/components/responses/Problem'}}
+    delete:
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      responses: {'204': {description: Deactivated}}
+  /api/v1/calibrations:
+    get:
+      parameters:
+        - {name: pole, in: query, schema: {type: string}}
+        - {name: equipmentId, in: query, schema: {type: integer, format: int64}}
+        - {name: status, in: query, schema: {$ref: '#/components/schemas/CalibrationStatus'}}
+      responses: {'200': {description: Page of calibrations}}
+    post:
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/CalibrationRequest'}}}}
+      responses: {'201': {description: Draft created}, '400': {$ref: '#/components/responses/Problem'}}
+  /api/v1/calibrations/{id}:
+    get: {parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: Calibration}}}
+  /api/v1/calibrations/{id}/measures:
+    get: {parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: Measures with deviation}}}
+    put:
+      summary: Replace the measure set (BROUILLON/SAISI only)
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/MeasuresRequest'}}}}
+      responses: {'200': {description: SAISI}, '422': {$ref: '#/components/responses/Problem'}}
+  /api/v1/calibrations/{id}/submission:
+    post:
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      responses: {'200': {description: EN_VALIDATION}}
+  /api/v1/calibrations/{id}/decision:
+    post:
+      summary: Quality's signed decision
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      responses: {'200': {description: VALIDE or NON_CONFORME}, '403': {$ref: '#/components/responses/Problem'}, '422': {$ref: '#/components/responses/Problem'}}
+  /api/v1/calibrations/{id}/signature:
+    get:
+      summary: Recompute the SHA-256 decision signature from stored content
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses: {'200': {description: Signature check}}
+  /api/v1/non-conformities:
+    get: {responses: {'200': {description: Page of non-conformities}}}
+    post:
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/NonConformityRequest'}}}}
+      responses: {'201': {description: Opened}}
+  /api/v1/non-conformities/{id}:
+    get: {parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: Non-conformity}}}
+  /api/v1/non-conformities/{id}/analysis:
+    post: {parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}], responses: {'200': {description: EN_ANALYSE}}}
+  /api/v1/non-conformities/{id}/actions:
+    get: {parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: Actions}}}
+    post: {parameters: [{$ref: '#/components/parameters/Id'}], responses: {'201': {description: Action added}}}
+  /api/v1/non-conformities/{id}/actions/{actionId}/completion:
+    post:
+      parameters: [{$ref: '#/components/parameters/Id'}, {name: actionId, in: path, required: true, schema: {type: integer, format: int64}}]
+      responses: {'200': {description: Action done}}
+  /api/v1/non-conformities/{id}/treatment:
+    post: {parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}], responses: {'200': {description: ACTIONS_EN_COURS}}}
+  /api/v1/non-conformities/{id}/verification-request:
+    post: {parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}], responses: {'200': {description: VERIFICATION}}}
+  /api/v1/non-conformities/{id}/verification:
+    post: {parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}], responses: {'200': {description: CLOTUREE or back to ACTIONS_EN_COURS}}}
+  /api/v1/equipment-status/{equipmentId}:
+    get:
+      summary: Computed traffic light with reasons
+      parameters: [{name: equipmentId, in: path, required: true, schema: {type: integer, format: int64}}]
+      responses: {'200': {description: Status}, '404': {$ref: '#/components/responses/Problem'}}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    Id: {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+    IfMatch: {name: If-Match, in: header, required: true, schema: {type: string, example: '"0"'}}
+  responses:
+    Problem:
+      description: RFC 7807 problem
+      content: {application/problem+json: {schema: {type: object}}}
+  schemas:
+    CalibrationStatus: {type: string, enum: [BROUILLON, SAISI, EN_VALIDATION, VALIDE, NON_CONFORME]}
+    Conformity: {type: string, enum: [CONFORME, NON_CONFORME, NON_EVALUE]}
+    NonConformityStatus: {type: string, enum: [OUVERTE, EN_ANALYSE, ACTIONS_EN_COURS, VERIFICATION, CLOTUREE]}
+    Light: {type: string, enum: [VERT, ORANGE, ROUGE]}
+    PlanRequest:
+      type: object
+      required: [equipmentId, calibrationType, parameter, tolerance, periodicityDays, nextDueDate]
+      properties:
+        equipmentId: {type: integer, format: int64}
+        calibrationType: {type: string, pattern: '^[A-Z0-9]{1,20}$'}
+        parameter: {type: string, maxLength: 120}
+        standardId: {type: [integer, 'null'], format: int64}
+        tolerance: {type: number, minimum: 0}
+        unit: {type: [string, 'null'], maxLength: 20}
+        periodicityDays: {type: integer, minimum: 1, maximum: 3650}
+        nextDueDate: {type: string, format: date}
+    PlanUpdateRequest:
+      type: object
+      properties:
+        calibrationType: {type: string}
+        parameter: {type: string}
+        standardId: {type: [integer, 'null']}
+        tolerance: {type: number}
+        unit: {type: [string, 'null']}
+        periodicityDays: {type: integer}
+        nextDueDate: {type: string, format: date}
+    Plan:
+      type: object
+      properties:
+        id: {type: integer}
+        equipmentId: {type: integer}
+        equipmentCode: {type: string}
+        pole: {type: string}
+        calibrationType: {type: string}
+        parameter: {type: string}
+        standardId: {type: [integer, 'null']}
+        tolerance: {type: number}
+        unit: {type: [string, 'null']}
+        periodicityDays: {type: integer}
+        nextDueDate: {type: string, format: date}
+        active: {type: boolean}
+        version: {type: integer}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+    CalibrationRequest:
+      type: object
+      required: [equipmentId, calibrationDate]
+      properties:
+        equipmentId: {type: integer, format: int64}
+        planId: {type: [integer, 'null'], description: Supplies type and default standard}
+        standardId: {type: [integer, 'null']}
+        calibrationType: {type: [string, 'null'], description: Required without a plan}
+        calibrationDate: {type: string, format: date}
+        remarks: {type: [string, 'null'], maxLength: 4000}
+    MeasuresRequest:
+      type: object
+      required: [measures]
+      properties:
+        measures:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            type: object
+            required: [parameter, referenceValue, measuredValue, tolerance]
+            properties:
+              parameter: {type: string}
+              referenceValue: {type: number}
+              measuredValue: {type: number}
+              tolerance: {type: number, minimum: 0}
+              unit: {type: [string, 'null']}
+              uncertainty: {type: [number, 'null'], minimum: 0}
+        globalUncertainty: {type: [number, 'null'], minimum: 0}
+    Calibration:
+      type: object
+      properties:
+        id: {type: integer}
+        code: {type: string, example: CAL-2026-RAMAN-001}
+        equipmentId: {type: integer}
+        equipmentCode: {type: string}
+        pole: {type: string}
+        planId: {type: [integer, 'null']}
+        standardId: {type: [integer, 'null']}
+        calibrationType: {type: string}
+        calibrationDate: {type: string, format: date}
+        operator: {type: string}
+        status: {$ref: '#/components/schemas/CalibrationStatus'}
+        conformity: {$ref: '#/components/schemas/Conformity'}
+        globalUncertainty: {type: [number, 'null']}
+        decidedBy: {type: [string, 'null']}
+        decidedAt: {type: [string, 'null'], format: date-time}
+        signatureHash: {type: [string, 'null'], description: SHA-256 hex of the canonical decision}
+        nextDate: {type: [string, 'null'], format: date}
+        certificateDocumentId: {type: [integer, 'null']}
+        remarks: {type: [string, 'null']}
+        version: {type: integer}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+    NonConformityRequest:
+      type: object
+      required: [equipmentId, origin, gravity, description]
+      properties:
+        equipmentId: {type: integer}
+        calibrationId: {type: [integer, 'null'], description: Required iff origin is ETALONNAGE}
+        interventionId: {type: [integer, 'null']}
+        origin: {type: string, enum: [ETALONNAGE, VERIFICATION, MAINTENANCE, AUDIT, AUTRE]}
+        gravity: {type: string, enum: [MINEURE, MAJEURE, CRITIQUE]}
+        description: {type: string, maxLength: 4000}

@@ -1,4 +1,18 @@
 spring:
+  config:
+    import: optional:configtree:${CALIBRATION_SECRETS_DIR:./.labsphere-local/labsphere-local/secrets/}
+  datasource:
+    url: ${CALIBRATION_DB_URL:jdbc:postgresql://localhost:15432/cac?currentSchema=calibration}
+    username: ${CALIBRATION_DB_USER:svc_calibration}
+    password: ${CALIBRATION_DB_PASSWORD:${calibration_db_password:}}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 5000
+  flyway:
+    default-schema: calibration
+    schemas: calibration
+    create-schemas: false
+    clean-disabled: true
   application:
     name: calibration-service
   web:
@@ -26,6 +40,13 @@ management:
 labsphere:
   security:
     audience: ${OIDC_AUDIENCE:labsphere-api}
+  calibration:
+    # Fixed internal upstream; never caller-controlled.
+    equipment-base-url: ${EQUIPMENT_SERVICE_URL:http://localhost:8082}
+    equipment-timeout: ${EQUIPMENT_SERVICE_TIMEOUT:3s}
+    deadline-window-days: 30
+    deadline-cron: ${CALIBRATION_DEADLINE_CRON:0 30 5 * * *}
+    zone: Africa/Casablanca
 logging:
   structured:
     format:
