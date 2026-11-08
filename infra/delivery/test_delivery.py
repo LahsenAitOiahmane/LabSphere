@@ -67,25 +67,31 @@ class ApprovalTest(unittest.TestCase):
 
 
 class ManifestTest(unittest.TestCase):
-    def test_gateway_routes_to_the_equipment_container(self):
+    def test_gateway_routes_to_the_domain_containers(self):
         result = d.manifest(images())
-        self.assertEqual(result["services"]["api-gateway"]["environment"]["EQUIPMENT_SERVICE_URL"],
-                         "http://equipment-service:8080")
+        gateway = result["services"]["api-gateway"]["environment"]
+        for domain in ("equipment", "maintenance", "calibration"):
+            self.assertEqual(gateway[f"{domain.upper()}_SERVICE_URL"], f"http://{domain}-service:8080")
 
-    def test_equipment_gets_only_its_own_database_secret(self):
+    def test_database_backed_services_get_only_their_own_database_secret(self):
         result = d.manifest(images())
-        equipment = result["services"]["equipment-service"]
-        self.assertEqual(equipment["secrets"], ["equipment_db_password"])
-        self.assertEqual(equipment["environment"]["EQUIPMENT_DB_USER"], "svc_equipment")
-        self.assertEqual(equipment["environment"]["EQUIPMENT_SECRETS_DIR"], "/run/secrets/")
-        self.assertIn("postgres:5432/cac?currentSchema=equipment", equipment["environment"]["EQUIPMENT_DB_URL"])
-        self.assertEqual(result["secrets"], {
-            "equipment_db_password": {"file": "/srv/labsphere/config/secrets/equipment_db_password"}
-        })
+        database_domains = {"equipment", "maintenance", "calibration"}
+        self.assertEqual(set(result["secrets"]), {f"{domain}_db_password" for domain in database_domains})
         for name, service in result["services"].items():
-            if name != "equipment-service":
+            domain = name.removesuffix("-service")
+            if domain not in database_domains:
                 self.assertNotIn("secrets", service)
-                self.assertNotIn("EQUIPMENT_DB_USER", service.get("environment", {}))
+                continue
+            prefix = domain.upper()
+            secret = f"{domain}_db_password"
+            env = service["environment"]
+            self.assertEqual(service["secrets"], [secret])
+            self.assertEqual(result["secrets"][secret]["file"], f"/srv/labsphere/config/secrets/{secret}")
+            self.assertEqual(env[f"{prefix}_DB_USER"], f"svc_{domain}")
+            self.assertEqual(env[f"{prefix}_SECRETS_DIR"], "/run/secrets/")
+            self.assertEqual(env[f"{prefix}_DB_URL"], f"jdbc:postgresql://postgres:5432/cac?currentSchema={domain}")
+            if domain != "equipment":
+                self.assertEqual(env["EQUIPMENT_SERVICE_URL"], "http://equipment-service:8080")
 
     def test_runtime_is_private_bounded_and_has_no_host_credentials_or_socket(self):
         result = d.manifest(images())

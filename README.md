@@ -647,6 +647,7 @@ planned feature is not implemented because the Markdown exists.
 | How is the login screen customized?   | [Native LabSphere login theme](infra/identity/LOGIN-THEME.md), including local setup, Azure operator installation, tests and rollback |
 | 5. How do I collaborate safely?        | [Branch ownership](docs/github/branch-access-policy.md), [Jira integration](docs/github/jira-github-automation.md), [PR template](.github/pull_request_template.md) |
 | 6. What must pass?                     | [Build/coverage policy](build-config/README.md), [SAST policy](build-config/security/README.md), actual [.github/workflows](.github/workflows/)                     |
+| How do maintenance and calibration work? | [PR #48 backend review](docs/reviews/2026-11-08-pr48-backend-review.md), including service contracts, local verification and Azure integration gaps |
 | 7. How does Azure run?                 | [VM dependencies](infra/compose/README.md), [delivery](infra/delivery/README.md), [HTTPS/health](infra/edge/README.md)                                              |
 | 8. How are data/operations handled?    | [Blob](docs/azure/blob-storage-setup.md), [backups](docs/azure/postgres-backup-runbook.md), [budget alerts](docs/azure/budget-alerts-setup.md)                      |
 | 9. What was actually done?             | [Task journals](docs/journal/), [reports](docs/reports/), [Jira evidence index](docs/reports/2026-10-16-jira-evidence-index.md), latest Jira/Confluence checkpoint  |

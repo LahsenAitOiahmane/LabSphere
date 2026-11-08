@@ -1,10 +1,25 @@
 # Main-only source build and private dev delivery on Azure VM
 
+## Maintenance and calibration integration
+
+The delivery manifest connects equipment, maintenance and calibration to their own PostgreSQL
+schemas and mounts one database secret per service. Maintenance and calibration resolve the
+equipment API on the private Docker network. Both readiness probes include database health.
+The gateway sends requests for the declared API paths to fixed internal origins, and each service
+checks the JWT and permissions again. The web UI uses same-origin `/api/` through Nginx.
+
+The operator must install the accepted controller revision using the procedure below before
+retrying delivery. During the installation window, stop the delivery timer and wait for any
+running attempt to finish. Retain a verified backup and the previous release. After restarting
+the timer, confirm the new release SHA, both successful Flyway migrations, database readiness,
+and authenticated reads through HTTPS for `/api/v1/maintenance-plans` and
+`/api/v1/calibration-plans`. Confirm anonymous requests return 401 and service ports stay private.
+
 ## Azure equipment environment profile — November5
 
 The reviewed root-private `/etc/labsphere-delivery/runtime.json` can opt into
 the fixed `azure-equipment-v1` profile: public HTTPS cac issuer, internal `/auth`
-JWKS, equipment-only PostgreSQL secret/URL/user and gateway upstream. Unknown
+JWKS. The manifest provides the per-service database settings and gateway upstreams. Unknown
 profiles/extra fields or unsafe file ownership/permissions fail closed. Absent
 profile retains the baseline behavior for offline tests and unprepared hosts.
 No credentials or arbitrary commands/URLs are accepted in this JSON. Current-main
