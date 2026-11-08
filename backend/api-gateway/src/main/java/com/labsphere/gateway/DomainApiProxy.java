@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public final class DomainApiProxy {
   private static final int MAX_REQUEST = 65536;
+  // A calibration can submit 200 measurements with Unicode labels.
+  private static final int MAX_MEASURES_REQUEST = 262144;
   private static final int MAX_RESPONSE = 2097152;
   private static final List<String> REQUEST_HEADERS =
       List.of("Authorization", "Content-Type", "Accept", "If-Match", "Idempotency-Key");
@@ -55,7 +57,7 @@ public final class DomainApiProxy {
       },
       method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})
   public ResponseEntity<byte[]> relay(HttpServletRequest incoming) {
-    return relay(incoming, equipmentOrigin);
+    return relay(incoming, equipmentOrigin, MAX_REQUEST);
   }
 
   @RequestMapping(
@@ -70,7 +72,7 @@ public final class DomainApiProxy {
       },
       method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})
   public ResponseEntity<byte[]> relayMaintenance(HttpServletRequest incoming) {
-    return relay(incoming, maintenanceOrigin);
+    return relay(incoming, maintenanceOrigin, MAX_REQUEST);
   }
 
   @RequestMapping(
@@ -81,7 +83,7 @@ public final class DomainApiProxy {
         "/api/v1/calibration-standards/{id:[0-9]+}",
         "/api/v1/calibrations",
         "/api/v1/calibrations/{id:[0-9]+}",
-        "/api/v1/calibrations/{id:[0-9]+}/{step:measures|submission|decision|signature}",
+        "/api/v1/calibrations/{id:[0-9]+}/{step:submission|decision|signature}",
         "/api/v1/non-conformities",
         "/api/v1/non-conformities/{id:[0-9]+}",
         "/api/v1/non-conformities/{id:[0-9]+}/{step:analysis|actions|treatment|verification-request|verification}",
@@ -90,14 +92,21 @@ public final class DomainApiProxy {
       },
       method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})
   public ResponseEntity<byte[]> relayCalibration(HttpServletRequest incoming) {
-    return relay(incoming, calibrationOrigin);
+    return relay(incoming, calibrationOrigin, MAX_REQUEST);
   }
 
-  private ResponseEntity<byte[]> relay(HttpServletRequest incoming, URI origin) {
+  @RequestMapping(
+      value = "/api/v1/calibrations/{id:[0-9]+}/measures",
+      method = {RequestMethod.GET, RequestMethod.PUT})
+  public ResponseEntity<byte[]> relayMeasures(HttpServletRequest incoming) {
+    return relay(incoming, calibrationOrigin, MAX_MEASURES_REQUEST);
+  }
+
+  private ResponseEntity<byte[]> relay(HttpServletRequest incoming, URI origin, int requestLimit) {
     HttpURLConnection connection = null;
     try {
-      byte[] body = incoming.getInputStream().readNBytes(MAX_REQUEST + 1);
-      if (body.length > MAX_REQUEST) return ResponseEntity.status(413).build();
+      byte[] body = incoming.getInputStream().readNBytes(requestLimit + 1);
+      if (body.length > requestLimit) return ResponseEntity.status(413).build();
       String query = incoming.getQueryString();
       URI target = origin.resolve(incoming.getRequestURI() + (query == null ? "" : "?" + query));
       connection = (HttpURLConnection) target.toURL().openConnection();

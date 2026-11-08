@@ -24,6 +24,9 @@ assigned to Sultan, was In Progress.
   Added coverage that checks the selected upstream and that anonymous and unlisted
   requests never reach it.
 - Ran 31 delivery unit tests and checked the patch for whitespace errors.
+- Ran Maven verification on Java 21 for the gateway, maintenance, calibration and
+  platform security. Both domain modules passed against disposable PostgreSQL,
+  including the updated readiness configuration.
 - Through known-host-checked SSH, ran a read-only login and privilege check on the VM
   using each role's existing secret from within PostgreSQL. Both roles authenticate at
   `postgres:5432`, have usage and create permissions on their own schemas and lack
@@ -34,6 +37,12 @@ assigned to Sultan, was In Progress.
   This validates the manifest shape without starting containers.
 - Copied the prior PR review, journal and README reference into this follow-up and
   added the developer handoff note and deployment procedure.
+- Pushed the dedicated `codex/scrum-76-service-integration` branch and opened
+  [PR #49](https://github.com/LahsenAitOiahmane/LabSphere/pull/49). GitHub applied
+  the authenticated owner's existing branch creation bypass to this topic branch.
+  No repository rule was edited.
+- Added a gateway regression test for large Unicode calibration batches after the
+  initial PR push. Only the measurement route has the larger bounded request limit.
 
 ## Deployment and recovery plan
 

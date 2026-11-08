@@ -226,6 +226,36 @@ class EquipmentProxyTest {
   }
 
   @Test
+  void allowsCalibrationMeasurementBatchesAboveTheOrdinaryLimit() {
+    var path = "/api/v1/calibrations/1/measures";
+    var measurement =
+        "{\"parameter\":\""
+            + "測".repeat(120)
+            + "\",\"referenceValue\":1,\"measuredValue\":1,\"tolerance\":1}";
+    var batch =
+        "{\"measures\":["
+            + String.join(",", java.util.Collections.nCopies(200, measurement))
+            + "]}";
+    assertThat(batch.getBytes(StandardCharsets.UTF_8).length).isGreaterThan(65536);
+    assertThat(
+            http.exchange(path, HttpMethod.PUT, new HttpEntity<>(batch, headers()), String.class)
+                .getStatusCode()
+                .value())
+        .isEqualTo(201);
+    assertThat(RECEIVED_PORT.get()).isEqualTo(CALIBRATION.getAddress().getPort());
+    assertThat(RECEIVED.get()).endsWith(batch);
+    assertThat(
+            http.exchange(
+                    path,
+                    HttpMethod.PUT,
+                    new HttpEntity<>("x".repeat(262145), headers()),
+                    String.class)
+                .getStatusCode()
+                .value())
+        .isEqualTo(413);
+  }
+
+  @Test
   void rejectsUnsafeOriginsAndReturnsBadGatewayForUnavailableService() {
     for (String origin :
         List.of(
