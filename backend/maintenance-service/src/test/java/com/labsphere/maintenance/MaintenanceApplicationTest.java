@@ -14,7 +14,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
-class MaintenanceApplicationTest {
+class MaintenanceApplicationTest extends PostgresFixture {
   @Autowired private TestRestTemplate client;
   @MockitoBean private JwtDecoder decoder;
 
@@ -28,7 +28,13 @@ class MaintenanceApplicationTest {
           .contains("\"status\":\"UP\"")
           .doesNotContain("components", "details");
     }
-    assertThat(client.getForEntity("/api/v1/not-implemented", String.class).getStatusCode())
-        .isEqualTo(HttpStatus.UNAUTHORIZED);
+    for (String path :
+        List.of(
+            "/api/v1/interventions",
+            "/api/v1/maintenance-plans",
+            "/api/v1/maintenance-providers")) {
+      assertThat(client.getForEntity(path, String.class).getStatusCode())
+          .isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
   }
 }
