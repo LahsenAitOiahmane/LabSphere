@@ -19,7 +19,7 @@ def check_ci_scope(project):
 
 def fingerprints(project):
     return {name: hashlib.sha256((project.secret_dir / name).read_bytes()).digest()
-            for name in dev.SECRET_NAMES}
+            for name in dev.SECRET_NAMES + dev.APP_AMQP_SECRETS}
 
 
 def main(argv=None):

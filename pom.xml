@@ -32,6 +32,7 @@
     <!-- Same-line security patches; remove overrides when Boot manages these or newer. -->
     <tomcat.version>11.0.27</tomcat.version>
     <jackson-bom.version>3.1.7</jackson-bom.version>
+    <rabbit-amqp-client.version>5.34.0</rabbit-amqp-client.version>
   </properties>
   <build>
     <plugins>
