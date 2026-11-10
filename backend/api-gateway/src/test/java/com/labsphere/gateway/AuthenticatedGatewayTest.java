@@ -18,6 +18,7 @@ import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
@@ -184,7 +185,7 @@ class AuthenticatedGatewayTest {
     var headers = new HttpHeaders();
     headers.setBearerAuth(token);
     headers.setContentType(MediaType.APPLICATION_JSON);
-    headers.set("Idempotency-Key", "6f1c2f4e-8a3b-4c55-9d1e-2b7a1c0d9e12");
+    headers.set("Idempotency-Key", UUID.randomUUID().toString());
     return http.exchange(path, HttpMethod.POST, new HttpEntity<>(body, headers), String.class);
   }
 
