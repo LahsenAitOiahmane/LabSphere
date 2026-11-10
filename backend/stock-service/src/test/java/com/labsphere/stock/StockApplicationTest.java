@@ -28,11 +28,7 @@ class StockApplicationTest extends PostgresFixture {
           .contains("\"status\":\"UP\"")
           .doesNotContain("components", "details");
     }
-    for (String path :
-        List.of(
-            "/api/v1/stock-products",
-            "/api/v1/stock-lots/expiring",
-            "/api/v1/stock-events/piece-used")) {
+    for (String path : List.of("/api/v1/stock-products", "/api/v1/stock-lots/expiring")) {
       assertThat(client.getForEntity(path, String.class).getStatusCode())
           .isEqualTo(HttpStatus.UNAUTHORIZED);
     }

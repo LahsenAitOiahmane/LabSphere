@@ -5,7 +5,6 @@ import static com.labsphere.stock.adapter.in.web.StockPrincipal.version;
 
 import com.labsphere.stock.adapter.in.web.StockDtos.AdjustmentRequest;
 import com.labsphere.stock.adapter.in.web.StockDtos.ConsumptionRequest;
-import com.labsphere.stock.adapter.in.web.StockDtos.PieceUsedRequest;
 import com.labsphere.stock.adapter.in.web.StockDtos.ProductRequest;
 import com.labsphere.stock.adapter.in.web.StockDtos.ProductResponse;
 import com.labsphere.stock.adapter.in.web.StockDtos.ReceiptRequest;
@@ -162,24 +161,6 @@ public class StockController {
     return MovementResponse.from(
         movements.adjust(
             id, request.lotId(), request.delta(), request.reason(), key, actor(authentication)));
-  }
-
-  /**
-   * Applies a maintenance {@code PieceUsed.v1} event. The RabbitMQ consumer will call the same
-   * idempotent use case; until it exists this endpoint lets the event be applied or replayed.
-   */
-  @PostMapping("/api/v1/stock-events/piece-used")
-  public MovementResponse pieceUsed(
-      @Valid @RequestBody PieceUsedRequest request, JwtAuthenticationToken authentication) {
-    return MovementResponse.from(
-        movements.applyPieceUsed(
-            new MovementService.PieceUsed(
-                request.eventId(),
-                request.interventionId(),
-                request.productId(),
-                request.reference(),
-                request.quantity()),
-            actor(authentication)));
   }
 
   @GetMapping("/api/v1/stock-lots/expiring")

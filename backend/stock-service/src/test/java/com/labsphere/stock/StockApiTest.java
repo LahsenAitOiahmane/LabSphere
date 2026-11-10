@@ -140,42 +140,24 @@ class StockApiTest extends PostgresFixture {
         .andExpect(jsonPath("$.product.currentStock").value(8.0));
     consume(id, "3", key, TECHNICIAN).andExpect(status().isConflict());
 
-    UUID event = UUID.randomUUID();
-    Map<String, Object> pieceUsed =
-        Map.of(
-            "eventId",
-            event,
-            "interventionId",
-            42,
-            "productId",
-            id,
-            "reference",
-            "JNT-9",
-            "quantity",
-            "1.25");
-    postJson("/api/v1/stock-events/piece-used", pieceUsed, TECHNICIAN)
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.applied").value(true))
-        .andExpect(jsonPath("$.movements[0].interventionId").value(42))
-        .andExpect(jsonPath("$.product.currentStock").value(6.75));
-    postJson("/api/v1/stock-events/piece-used", pieceUsed, MANAGER)
-        .andExpect(jsonPath("$.applied").value(false))
-        .andExpect(jsonPath("$.product.currentStock").value(6.75));
-    postJson(
-            "/api/v1/stock-events/piece-used",
-            Map.of(
-                "eventId",
-                UUID.randomUUID(),
-                "interventionId",
-                42,
-                "productId",
-                id,
-                "quantity",
-                "99"),
-            TECHNICIAN)
-        .andExpect(status().isUnprocessableEntity());
-    postJson("/api/v1/stock-events/piece-used", pieceUsed, as("u", "UTILISATEUR"))
-        .andExpect(status().isForbidden());
+    // Maintenance events go through the internal use case only (future RabbitMQ consumer).
+    var pieceUsed =
+        new MovementService.PieceUsed(
+            UUID.randomUUID(), 42, id, "JNT-9", new BigDecimal("1.25"), "tech-maintenance");
+    MovementService.Result applied = movements.applyPieceUsed(pieceUsed);
+    assertThat(applied.applied()).isTrue();
+    assertThat(applied.movements().get(0).interventionId()).isEqualTo(42L);
+    assertThat(applied.movements().get(0).actor()).isEqualTo("tech-maintenance");
+    assertThat(applied.product().currentStock()).isEqualByComparingTo("6.75");
+    MovementService.Result redelivered = movements.applyPieceUsed(pieceUsed);
+    assertThat(redelivered.applied()).isFalse();
+    assertThat(redelivered.product().currentStock()).isEqualByComparingTo("6.75");
+    assertThatThrownBy(
+            () ->
+                movements.applyPieceUsed(
+                    new MovementService.PieceUsed(
+                        UUID.randomUUID(), 42, id, null, new BigDecimal("99"), "tech")))
+        .isInstanceOf(StockException.class);
     assertThat(
             jdbc.queryForObject(
                 "SELECT count(*) FROM stock.mouvements_stock WHERE produit_id=? AND intervention_id=42",
@@ -184,6 +166,32 @@ class StockApiTest extends PostgresFixture {
         .isEqualTo(1);
     assertBalanceMatchesLots(id);
     assertThat(today).isNotNull();
+  }
+
+  @Test
+  void aUserCannotSubmitAForgedMaintenanceEvent() throws Exception {
+    long id = product("PIECE_DETACHEE", "0", null);
+    receive(id, "L1", "10", null, MANAGER).andExpect(status().isOk());
+    Map<String, Object> forged =
+        Map.of(
+            "eventId", UUID.randomUUID(), "interventionId", 77, "productId", id, "quantity", "5");
+    for (RequestPostProcessor who : List.of(TECHNICIAN, MANAGER, as("dir", "DIRECTEUR"))) {
+      postJson("/api/v1/stock-events/piece-used", forged, who).andExpect(status().isNotFound());
+    }
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM stock.mouvements_stock WHERE produit_id=? AND intervention_id=77",
+                Long.class,
+                id))
+        .isZero();
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT stock_actuel FROM stock.produits_stock WHERE id=?", BigDecimal.class, id))
+        .isEqualByComparingTo("10");
+    // Manual usage stays available to technicians.
+    consume(id, "1", UUID.randomUUID(), TECHNICIAN)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.product.currentStock").value(9.0));
   }
 
   @Test

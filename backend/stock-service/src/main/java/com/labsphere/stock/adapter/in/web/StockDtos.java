@@ -12,7 +12,6 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.UUID;
 
 /** HTTP contract (see openapi/stock-api.yaml). */
 public final class StockDtos {
@@ -110,11 +109,4 @@ public final class StockDtos {
       @NotNull @Positive Long lotId,
       @NotNull BigDecimal delta,
       @NotBlank @Size(max = 255) String reason) {}
-
-  public record PieceUsedRequest(
-      @NotNull UUID eventId,
-      @NotNull @Positive Long interventionId,
-      @NotNull @Positive Long productId,
-      @Size(max = 80) String reference,
-      @NotNull BigDecimal quantity) {}
 }

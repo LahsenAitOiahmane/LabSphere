@@ -9,7 +9,8 @@ info:
     adjustments. Movements lock the product row, allocate FEFO over non-expired lots, never
     drive a balance negative (422) and keep currentStock = sum of lots = sum of the ledger.
     Commands require an Idempotency-Key; a replay returns the original outcome with
-    applied=false. PieceUsed.v1 events are applied once per eventId.
+    applied=false. Maintenance PieceUsed.v1 events are not part of this public API: they are
+    applied once per eventId by an internal consumer, never through the gateway.
     Errors are application/problem+json (RFC 7807).
 security:
   - bearer: []
@@ -54,11 +55,6 @@ paths:
     post:
       parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}]
       requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/AdjustmentRequest'}}}}
-      responses: {'200': {description: Movement result}, '422': {$ref: '#/components/responses/Problem'}}
-  /api/v1/stock-events/piece-used:
-    post:
-      summary: Apply a maintenance PieceUsed.v1 event (idempotent per eventId)
-      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/PieceUsedRequest'}}}}
       responses: {'200': {description: Movement result}, '422': {$ref: '#/components/responses/Problem'}}
   /api/v1/stock-lots/expiring:
     get:
@@ -142,12 +138,3 @@ components:
         lotId: {type: integer}
         delta: {type: number, description: 'Signed, non-zero; the lot stays between 0 and the quantity received'}
         reason: {type: string, maxLength: 255}
-    PieceUsedRequest:
-      type: object
-      required: [eventId, interventionId, productId, quantity]
-      properties:
-        eventId: {type: string, format: uuid}
-        interventionId: {type: integer}
-        productId: {type: integer}
-        reference: {type: [string, 'null']}
-        quantity: {type: number, exclusiveMinimum: 0}

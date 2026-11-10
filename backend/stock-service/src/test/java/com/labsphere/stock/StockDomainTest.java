@@ -128,11 +128,13 @@ class StockDomainTest {
 
     assertInvalid(() -> new StockStore.ProductSearch("x".repeat(101), null, false, 1, 10));
     assertInvalid(() -> new StockStore.ProductSearch(null, null, false, 0, 10));
-    assertInvalid(() -> new MovementService.PieceUsed(null, 1, 1, null, BigDecimal.ONE));
+    assertInvalid(() -> new MovementService.PieceUsed(null, 1, 1, null, BigDecimal.ONE, "t"));
     assertInvalid(
-        () -> new MovementService.PieceUsed(UUID.randomUUID(), 0, 1, null, BigDecimal.ONE));
+        () -> new MovementService.PieceUsed(UUID.randomUUID(), 0, 1, null, BigDecimal.ONE, "t"));
     assertInvalid(
-        () -> new MovementService.PieceUsed(UUID.randomUUID(), 1, 1, null, BigDecimal.ZERO));
+        () -> new MovementService.PieceUsed(UUID.randomUUID(), 1, 1, null, BigDecimal.ZERO, "t"));
+    assertInvalid(
+        () -> new MovementService.PieceUsed(UUID.randomUUID(), 1, 1, null, BigDecimal.ONE, " "));
   }
 
   private static Lot lot(long id, String available, LocalDate expires) {

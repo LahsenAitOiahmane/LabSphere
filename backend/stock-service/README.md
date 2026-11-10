@@ -19,9 +19,11 @@ same conventions as `equipment-service`.
 - **Idempotency**: receipts/consumptions/adjustments need `Idempotency-Key`; a replay returns
   the original result with `applied=false`, a reused key with another body is 409.
 - **`PieceUsed.v1`** (from maintenance-service) is applied once per `eventId` (inbox table
-  `evenements_traites`). Until the RabbitMQ consumer exists, `POST /api/v1/stock-events/piece-used`
-  applies or replays it; the consumer will call the same use case. Insufficient stock → 422
-  (a consumer should dead-letter it rather than drive stock negative).
+  `evenements_traites`) by the internal use case `MovementService.applyPieceUsed`. It is **not**
+  an HTTP endpoint and is not routed by the gateway, so no user token can submit a forged
+  maintenance event; its only caller will be the RabbitMQ consumer on the internal network
+  (tracked separately). Users record manual usage with `POST …/consumptions`. Insufficient stock
+  is refused (a consumer should dead-letter the event rather than drive stock negative).
 - **Alerts** (outbox): `StockSousSeuil.v1` only when the level gets worse
   (NORMAL → FAIBLE at/below minimum → CRITIQUE at zero); daily
   `LotPeremption.SOON|EXPIRED.v1` once per lot, date and kind (`STOCK_EXPIRY_CRON`).
@@ -33,7 +35,8 @@ same conventions as `equipment-service`.
 | Action | Roles |
 |---|---|
 | Read products, lots, ledger | every platform role (stock is laboratory-wide) |
-| Receive, consume, apply PieceUsed | TECHNICIEN, RESPONSABLE_POLE, DIRECTEUR |
+| Receive, consume (manual usage) | TECHNICIEN, RESPONSABLE_POLE, DIRECTEUR |
+| Apply `PieceUsed.v1` | nobody over HTTP — internal event consumer only |
 | Catalogue, adjustments, deactivation | RESPONSABLE_POLE, DIRECTEUR |
 
 ## Not yet included

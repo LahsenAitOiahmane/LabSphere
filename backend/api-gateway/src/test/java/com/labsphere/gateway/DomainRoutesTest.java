@@ -153,7 +153,6 @@ class DomainRoutesTest {
                 "stock-products/7/receipts",
                 "stock-products/7/consumptions",
                 "stock-products/7/adjustments",
-                "stock-events/piece-used",
                 "stock-lots/expiring"));
     routes.forEach(
         (service, paths) -> {
@@ -191,6 +190,7 @@ class DomainRoutesTest {
             "calibrations/7/sign",
             "non-conformities/7/actions/x/completion",
             "stock-events/other",
+            "stock-events/piece-used",
             "equipment-status/abc")) {
       var response =
           http.exchange(

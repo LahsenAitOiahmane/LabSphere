@@ -28,6 +28,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -104,6 +105,9 @@ class AuthenticatedGatewayTest {
                 + "/realms/cac/protocol/openid-connect/certs");
     properties.add(
         "MAINTENANCE_SERVICE_URL", () -> "http://127.0.0.1:" + MAINTENANCE.getAddress().getPort());
+    // The same recording stub stands in for stock-service.
+    properties.add(
+        "STOCK_SERVICE_URL", () -> "http://127.0.0.1:" + MAINTENANCE.getAddress().getPort());
   }
 
   @AfterAll
@@ -148,6 +152,40 @@ class AuthenticatedGatewayTest {
         .as("authenticated but without a platform role")
         .isEqualTo(403);
     assertThat(FORWARDED.get()).isNull();
+  }
+
+  @Test
+  void aTechnicianCannotSubmitAForgedMaintenanceEventThroughTheGateway() throws Exception {
+    String technician = token(KEY, ISSUER, "labsphere-api", 300, List.of("TECHNICIEN"));
+    String forged =
+        "{\"eventId\":\"6f1c2f4e-8a3b-4c55-9d1e-2b7a1c0d9e11\",\"interventionId\":77,"
+            + "\"productId\":7,\"quantity\":5}";
+    FORWARDED.set(null);
+    for (String path :
+        List.of(
+            "/api/v1/stock-events/piece-used",
+            "/api/v1/stock-events/piece-used/",
+            "/api/v1/stock-events/PIECE-USED",
+            "/api/v1/stock-events/piece-used;x=1")) {
+      assertThat(post(technician, path, forged).getStatusCode().is4xxClientError())
+          .as(path)
+          .isTrue();
+    }
+    assertThat(FORWARDED.get()).as("forged event must never reach stock-service").isNull();
+
+    // Manual stock consumption stays available to the same technician.
+    var manual = post(technician, "/api/v1/stock-products/7/consumptions", "{\"quantity\":1}");
+    assertThat(manual.getStatusCode().value()).isEqualTo(200);
+    assertThat(FORWARDED.get())
+        .isEqualTo("/api/v1/stock-products/7/consumptions Bearer " + technician);
+  }
+
+  private ResponseEntity<String> post(String token, String path, String body) {
+    var headers = new HttpHeaders();
+    headers.setBearerAuth(token);
+    headers.setContentType(MediaType.APPLICATION_JSON);
+    headers.set("Idempotency-Key", "6f1c2f4e-8a3b-4c55-9d1e-2b7a1c0d9e12");
+    return http.exchange(path, HttpMethod.POST, new HttpEntity<>(body, headers), String.class);
   }
 
   private ResponseEntity<String> get(String token) {

@@ -105,12 +105,12 @@ public final class DomainApiProxy {
     return relay(incoming, calibrationOrigin, MAX_MEASURES_REQUEST);
   }
 
+  // Maintenance PieceUsed events are internal only (event consumer); never relayed from users.
   @RequestMapping(
       value = {
         "/api/v1/stock-products",
         "/api/v1/stock-products/{id:[0-9]+}",
         "/api/v1/stock-products/{id:[0-9]+}/{step:lots|movements|receipts|consumptions|adjustments}",
-        "/api/v1/stock-events/piece-used",
         "/api/v1/stock-lots/expiring"
       },
       method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})

@@ -40,15 +40,24 @@ public class MovementService {
     }
   }
 
-  /** Part consumption declared by maintenance-service (event {@code PieceUsed.v1}). */
+  /**
+   * Part consumption declared by maintenance-service (event {@code PieceUsed.v1}); {@code
+   * declaredBy} is the event envelope's {@code actor}, recorded on the movement.
+   */
   public record PieceUsed(
-      UUID eventId, long interventionId, long productId, String reference, BigDecimal quantity) {
+      UUID eventId,
+      long interventionId,
+      long productId,
+      String reference,
+      BigDecimal quantity,
+      String declaredBy) {
     public PieceUsed {
       if (eventId == null) throw StockException.invalid("Identifiant d’événement obligatoire.");
       if (interventionId <= 0 || productId <= 0)
         throw StockException.invalid("Intervention et produit obligatoires.");
       reference = Values.optional(reference, 80);
       quantity = Quantities.positive(quantity);
+      declaredBy = Values.required(declaredBy, 255);
     }
   }
 
@@ -168,10 +177,13 @@ public class MovementService {
    * Applies a maintenance part usage exactly once per event id (inbox). A redelivered event returns
    * the original outcome with {@code applied=false}; insufficient stock is refused so a consumer
    * can dead-letter the event instead of driving the balance negative.
+   *
+   * <p>Internal use case only: it trusts the event, so it is never exposed through the public API
+   * or the gateway. Its sole caller is the maintenance event consumer on the internal broker
+   * (RabbitMQ delivery is tracked separately). Users record manual usage through {@link #consume}.
    */
   @Transactional
-  public Result applyPieceUsed(PieceUsed event, StockActor actor) {
-    actor.requireHandle();
+  public Result applyPieceUsed(PieceUsed event) {
     store.lockKey("stock-event:" + event.eventId());
     var processed = store.processedEvent(event.eventId());
     if (processed.isPresent()) return replayed(processed.get());
@@ -181,7 +193,11 @@ public class MovementService {
             + (event.reference() == null ? "" : " — " + event.reference());
     Result result =
         takeOut(
-            event.productId(), event.quantity(), reason, event.interventionId(), actor.subject());
+            event.productId(),
+            event.quantity(),
+            reason,
+            event.interventionId(),
+            event.declaredBy());
     store.markEventProcessed(event.eventId(), PIECE_USED, json.writeValueAsString(result));
     return result;
   }

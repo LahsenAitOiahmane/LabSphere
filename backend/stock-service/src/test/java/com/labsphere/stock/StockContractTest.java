@@ -32,7 +32,6 @@ class StockContractTest {
       assertProperties(schemas, "ReceiptRequest", StockDtos.ReceiptRequest.class);
       assertProperties(schemas, "ConsumptionRequest", StockDtos.ConsumptionRequest.class);
       assertProperties(schemas, "AdjustmentRequest", StockDtos.AdjustmentRequest.class);
-      assertProperties(schemas, "PieceUsedRequest", StockDtos.PieceUsedRequest.class);
       assertEnum(schemas, "ProductType", ProductDetails.Type.values());
       assertEnum(schemas, "StockLevel", StockLevel.values());
       assertEnum(schemas, "MovementType", Movement.Type.values());
@@ -42,10 +41,17 @@ class StockContractTest {
               "/api/v1/stock-products/{id}/receipts",
               "/api/v1/stock-products/{id}/consumptions",
               "/api/v1/stock-products/{id}/adjustments",
-              "/api/v1/stock-events/piece-used",
               "/api/v1/stock-lots/expiring")) {
         assertThat(paths.containsKey(path)).as(path).isTrue();
       }
+      // Maintenance events are internal only; they must never appear in the public contract.
+      assertThat(
+              paths.keySet().stream()
+                  .map(Object::toString)
+                  .filter(path -> path.startsWith("/api/v1/stock-events"))
+                  .toList())
+          .isEmpty();
+      assertThat(schemas.containsKey("PieceUsedRequest")).isFalse();
     }
   }
 
