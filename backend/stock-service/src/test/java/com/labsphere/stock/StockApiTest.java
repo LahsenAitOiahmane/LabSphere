@@ -11,12 +11,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.labsphere.stock.adapter.in.messaging.PieceUsedListener;
 import com.labsphere.stock.adapter.in.schedule.ExpiryJob;
 import com.labsphere.stock.application.ExpiryService;
 import com.labsphere.stock.application.MovementService;
 import com.labsphere.stock.application.StockActor;
 import com.labsphere.stock.domain.StockException;
+import com.rabbitmq.client.Channel;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -28,6 +31,8 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.Test;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessageProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -166,6 +171,70 @@ class StockApiTest extends PostgresFixture {
         .isEqualTo(1);
     assertBalanceMatchesLots(id);
     assertThat(today).isNotNull();
+  }
+
+  @Test
+  void brokerDeliveryIsIdempotentAndRejectsMalformedEvents() throws Exception {
+    long id = product("PIECE_DETACHEE", "2", null);
+    receive(id, "BROKER-LOT", "5", null, MANAGER).andExpect(status().isOk());
+    var listener = new PieceUsedListener(movements, json);
+    UUID eventId = UUID.randomUUID();
+    var properties = new MessageProperties();
+    properties.setMessageId(eventId.toString());
+    properties.setReceivedRoutingKey("PieceUsed.v1");
+    var envelope =
+        Map.of(
+            "id",
+            eventId,
+            "schemaVersion",
+            1,
+            "producer",
+            "maintenance-service",
+            "actor",
+            "tech-maintenance",
+            "interventionId",
+            84L,
+            "productId",
+            id,
+            "quantity",
+            new BigDecimal("4"));
+    var message = new Message(json.writeValueAsBytes(envelope), properties);
+    Channel channel = org.mockito.Mockito.mock(Channel.class);
+    listener.receive(message, channel);
+    listener.receive(message, channel);
+    org.mockito.Mockito.verify(channel, org.mockito.Mockito.times(2)).basicAck(0, false);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT stock_actuel FROM stock.produits_stock WHERE id=?", BigDecimal.class, id))
+        .isEqualByComparingTo("1");
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM stock.mouvements_stock WHERE produit_id=? AND intervention_id=84",
+                Long.class,
+                id))
+        .isEqualTo(1);
+    listener.receive(new Message("{".getBytes(StandardCharsets.UTF_8), properties), channel);
+    properties.setMessageId(UUID.randomUUID().toString());
+    listener.receive(new Message(message.getBody(), properties), channel);
+    properties.setReceivedRoutingKey("Unexpected.v1");
+    listener.receive(new Message(message.getBody(), properties), channel);
+    properties.setReceivedRoutingKey("PieceUsed.v1");
+    var excessive = new HashMap<String, Object>(envelope);
+    excessive.put("id", properties.getMessageId());
+    excessive.put("quantity", new BigDecimal("2"));
+    listener.receive(new Message(json.writeValueAsBytes(excessive), properties), channel);
+    org.mockito.Mockito.verify(channel, org.mockito.Mockito.times(4)).basicReject(0, false);
+    org.mockito.Mockito.verifyNoMoreInteractions(channel);
+
+    var unavailable = org.mockito.Mockito.mock(MovementService.class);
+    org.mockito.Mockito.when(unavailable.applyPieceUsed(org.mockito.ArgumentMatchers.any()))
+        .thenThrow(new org.springframework.dao.DataAccessResourceFailureException("fixture"));
+    var retryChannel = org.mockito.Mockito.mock(Channel.class);
+    properties.setMessageId(eventId.toString());
+    new PieceUsedListener(unavailable, json).receive(message, retryChannel);
+    org.mockito.Mockito.verify(retryChannel).basicReject(0, true);
+    org.mockito.Mockito.verifyNoMoreInteractions(retryChannel);
+    assertBalanceMatchesLots(id);
   }
 
   @Test
