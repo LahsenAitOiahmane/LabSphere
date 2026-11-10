@@ -28,7 +28,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           fetch-tags: false
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
         with:
           distribution: temurin
           java-version: '21'
@@ -209,7 +209,7 @@ jobs:
         run: python3 -B infra/local/dev.py --project labsphere-local-ci-${{ github.run_id }}-${{ github.run_attempt }} up
       - name: Verify idempotent restart with retained local data
         run: python3 -B infra/local/ci_persistence.py --project labsphere-local-ci-${{ github.run_id }}-${{ github.run_attempt }}
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
         with:
           distribution: temurin
           java-version: '21'
