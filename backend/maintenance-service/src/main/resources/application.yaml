@@ -15,6 +15,18 @@ spring:
     clean-disabled: true
   application:
     name: maintenance-service
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:15673}
+    virtual-host: labsphere
+    username: svc_maintenance
+    password: ${maintenance_rabbitmq_password:}
+    connection-timeout: 3s
+    dynamic: false
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
   web:
     error:
       include-message: never
@@ -28,6 +40,9 @@ server:
   port: ${PORT:8083}
   shutdown: graceful
 management:
+  health:
+    rabbit:
+      enabled: ${PIECE_USED_DELIVERY_ENABLED:false}
   endpoints:
     web:
       exposure:
@@ -41,6 +56,8 @@ management:
         readiness:
           include: readinessState,db
 labsphere:
+  messaging:
+    piece-used-enabled: ${PIECE_USED_DELIVERY_ENABLED:false}
   security:
     audience: ${OIDC_AUDIENCE:labsphere-api}
   maintenance:

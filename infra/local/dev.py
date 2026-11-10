@@ -26,6 +26,7 @@ SECRET_NAMES = (
     "document_db_password", "notification_db_password", "rabbitmq_admin_password",
     "redis_password", "keycloak_admin_password",
 )
+APP_AMQP_SECRETS = ("maintenance_rabbitmq_password", "stock_rabbitmq_password")
 PORT_DEFAULTS = {
     "LABSPHERE_LOCAL_POSTGRES_PORT": "15432",
     "LABSPHERE_LOCAL_REDIS_PORT": "16379",
@@ -200,9 +201,10 @@ class Project:
     def initialize(self):
         for directory in (self.repo / ".labsphere-local", self.runtime, self.secret_dir):
             private_directory(directory)
-        unknown = set(path.name for path in self.secret_dir.iterdir()) - set(SECRET_NAMES)
+        local_secrets = SECRET_NAMES + APP_AMQP_SECRETS
+        unknown = set(path.name for path in self.secret_dir.iterdir()) - set(local_secrets)
         require(not unknown, "Unexpected files in local secrets directory; inspect privately.")
-        for name in SECRET_NAMES:
+        for name in local_secrets:
             create_or_check_secret(self.secret_dir / name)
         marker = self.runtime / "project.json"
         reject_link(marker)
