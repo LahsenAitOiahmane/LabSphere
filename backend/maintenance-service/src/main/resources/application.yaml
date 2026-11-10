@@ -1,4 +1,18 @@
 spring:
+  config:
+    import: optional:configtree:${MAINTENANCE_SECRETS_DIR:./.labsphere-local/labsphere-local/secrets/}
+  datasource:
+    url: ${MAINTENANCE_DB_URL:jdbc:postgresql://localhost:15432/cac?currentSchema=maintenance}
+    username: ${MAINTENANCE_DB_USER:svc_maintenance}
+    password: ${MAINTENANCE_DB_PASSWORD:${maintenance_db_password:}}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 5000
+  flyway:
+    default-schema: maintenance
+    schemas: maintenance
+    create-schemas: false
+    clean-disabled: true
   application:
     name: maintenance-service
   web:
@@ -23,9 +37,19 @@ management:
       show-details: never
       probes:
         enabled: true
+      group:
+        readiness:
+          include: readinessState,db
 labsphere:
   security:
     audience: ${OIDC_AUDIENCE:labsphere-api}
+  maintenance:
+    # Fixed internal upstream; never caller-controlled.
+    equipment-base-url: ${EQUIPMENT_SERVICE_URL:http://localhost:8082}
+    equipment-timeout: ${EQUIPMENT_SERVICE_TIMEOUT:3s}
+    deadline-window-days: 30
+    deadline-cron: ${MAINTENANCE_DEADLINE_CRON:0 15 6 * * *}
+    zone: Africa/Casablanca
 logging:
   structured:
     format:

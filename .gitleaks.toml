@@ -6,3 +6,8 @@ useDefault = true
 [[allowlists]]
 description = "Generated build artifacts and third-party dependency caches only"
 paths = ['''(^|/)(node_modules|target|coverage|dist|\.tools)(/|$)''']
+
+[[allowlists]]
+description = "Test-only example UUID once used as an Idempotency-Key header (not a secret)"
+regexTarget = "line"
+regexes = ['''headers\.set\("Idempotency-Key", "6f1c2f4e-8a3b-4c55-9d1e-2b7a1c0d9e12"\);''']
