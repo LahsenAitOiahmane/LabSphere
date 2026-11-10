@@ -63,10 +63,9 @@ class MigrationRollbackTest {
             .setServerConfig("listen_addresses", "127.0.0.1")
             .setLocaleConfig("locale", "C")
             .start()) {
-      new JdbcTemplate(postgres.getPostgresDatabase())
-          .execute(
-              "CREATE ROLE svc_maintenance LOGIN;"
-                  + " CREATE SCHEMA maintenance AUTHORIZATION svc_maintenance");
+      var admin = new JdbcTemplate(postgres.getPostgresDatabase());
+      admin.execute("CREATE ROLE svc_maintenance LOGIN");
+      admin.execute("CREATE SCHEMA maintenance AUTHORIZATION svc_maintenance");
       DataSource service = postgres.getDatabase("svc_maintenance", "postgres");
       var sql = new NamedParameterJdbcTemplate(service);
 
