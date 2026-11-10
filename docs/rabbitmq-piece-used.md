@@ -25,6 +25,11 @@ only their own credential, separate from the database secret. The existing broke
 admin secret stays on the operator side. Neither the gateway nor any public HTTP
 route accepts broker events.
 
+The parent POM selects RabbitMQ Java client 5.34.0. The dependency and packaged
+runtime scans flagged four High findings in Spring Boot's default 5.30.0. Remove
+the override when Spring Boot manages a version that passes both checks.
+[RabbitMQ Java client release](https://github.com/rabbitmq/rabbitmq-java-client/releases/tag/v5.34.0).
+
 For local development, bring up the reviewed local dependencies from the repository
 root, then run:
 
