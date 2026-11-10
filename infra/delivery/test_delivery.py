@@ -70,12 +70,12 @@ class ManifestTest(unittest.TestCase):
     def test_gateway_routes_to_the_domain_containers(self):
         result = d.manifest(images())
         gateway = result["services"]["api-gateway"]["environment"]
-        for domain in ("equipment", "maintenance", "calibration"):
+        for domain in ("equipment", "maintenance", "calibration", "stock"):
             self.assertEqual(gateway[f"{domain.upper()}_SERVICE_URL"], f"http://{domain}-service:8080")
 
     def test_database_backed_services_get_only_their_own_database_secret(self):
         result = d.manifest(images())
-        database_domains = {"equipment", "maintenance", "calibration"}
+        database_domains = {"equipment", "maintenance", "calibration", "stock"}
         self.assertEqual(set(result["secrets"]), {f"{domain}_db_password" for domain in database_domains})
         for name, service in result["services"].items():
             domain = name.removesuffix("-service")
@@ -90,8 +90,10 @@ class ManifestTest(unittest.TestCase):
             self.assertEqual(env[f"{prefix}_DB_USER"], f"svc_{domain}")
             self.assertEqual(env[f"{prefix}_SECRETS_DIR"], "/run/secrets/")
             self.assertEqual(env[f"{prefix}_DB_URL"], f"jdbc:postgresql://postgres:5432/cac?currentSchema={domain}")
-            if domain != "equipment":
+            if domain in {"maintenance", "calibration"}:
                 self.assertEqual(env["EQUIPMENT_SERVICE_URL"], "http://equipment-service:8080")
+            else:
+                self.assertNotIn("EQUIPMENT_SERVICE_URL", env)
 
     def test_runtime_is_private_bounded_and_has_no_host_credentials_or_socket(self):
         result = d.manifest(images())

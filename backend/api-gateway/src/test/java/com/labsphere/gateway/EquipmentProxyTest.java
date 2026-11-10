@@ -265,11 +265,20 @@ class EquipmentProxyTest {
             "http://localhost?q=1",
             "http://localhost#fragment")) {
       assertThatThrownBy(
-              () -> new DomainApiProxy(origin, "http://localhost:8083", "http://localhost:8084"))
+              () ->
+                  new DomainApiProxy(
+                      origin,
+                      "http://localhost:8083",
+                      "http://localhost:8084",
+                      "http://localhost:8085"))
           .isInstanceOf(IllegalArgumentException.class);
     }
     var proxy =
-        new DomainApiProxy("http://127.0.0.1:1/", "http://localhost:8083", "http://localhost:8084");
+        new DomainApiProxy(
+            "http://127.0.0.1:1/",
+            "http://localhost:8083",
+            "http://localhost:8084",
+            "http://localhost:8085");
     var request =
         new org.springframework.mock.web.MockHttpServletRequest("GET", "/api/v1/equipments");
     assertThat(proxy.relay(request).getStatusCode().value()).isEqualTo(502);

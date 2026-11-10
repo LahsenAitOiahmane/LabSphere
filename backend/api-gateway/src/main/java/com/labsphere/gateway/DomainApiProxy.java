@@ -26,14 +26,17 @@ public final class DomainApiProxy {
   private final URI equipmentOrigin;
   private final URI maintenanceOrigin;
   private final URI calibrationOrigin;
+  private final URI stockOrigin;
 
   public DomainApiProxy(
       @Value("${EQUIPMENT_SERVICE_URL:http://localhost:8082}") String equipmentUrl,
       @Value("${MAINTENANCE_SERVICE_URL:http://localhost:8083}") String maintenanceUrl,
-      @Value("${CALIBRATION_SERVICE_URL:http://localhost:8084}") String calibrationUrl) {
+      @Value("${CALIBRATION_SERVICE_URL:http://localhost:8084}") String calibrationUrl,
+      @Value("${STOCK_SERVICE_URL:http://localhost:8085}") String stockUrl) {
     equipmentOrigin = httpOrigin(equipmentUrl);
     maintenanceOrigin = httpOrigin(maintenanceUrl);
     calibrationOrigin = httpOrigin(calibrationUrl);
+    stockOrigin = httpOrigin(stockUrl);
   }
 
   private static URI httpOrigin(String url) {
@@ -100,6 +103,19 @@ public final class DomainApiProxy {
       method = {RequestMethod.GET, RequestMethod.PUT})
   public ResponseEntity<byte[]> relayMeasures(HttpServletRequest incoming) {
     return relay(incoming, calibrationOrigin, MAX_MEASURES_REQUEST);
+  }
+
+  // Maintenance PieceUsed events are internal only (event consumer); never relayed from users.
+  @RequestMapping(
+      value = {
+        "/api/v1/stock-products",
+        "/api/v1/stock-products/{id:[0-9]+}",
+        "/api/v1/stock-products/{id:[0-9]+}/{step:lots|movements|receipts|consumptions|adjustments}",
+        "/api/v1/stock-lots/expiring"
+      },
+      method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})
+  public ResponseEntity<byte[]> relayStock(HttpServletRequest incoming) {
+    return relay(incoming, stockOrigin, MAX_REQUEST);
   }
 
   private ResponseEntity<byte[]> relay(HttpServletRequest incoming, URI origin, int requestLimit) {

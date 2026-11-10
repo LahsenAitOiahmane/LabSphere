@@ -37,7 +37,8 @@ class RuntimeProfileTest(unittest.TestCase):
             self.assertTrue(service['read_only'])
             self.assertEqual(service['cap_drop'], ['ALL'])
             self.assertNotIn('volumes', service)
-            if name in {'equipment-service', 'maintenance-service', 'calibration-service'}:
+            if name in {'equipment-service', 'maintenance-service', 'calibration-service',
+                        'stock-service'}:
                 domain = name.removesuffix('-service')
                 self.assertEqual(service['secrets'], [f'{domain}_db_password'])
                 self.assertEqual(service['environment'][f'{domain.upper()}_SECRETS_DIR'], '/run/secrets/')

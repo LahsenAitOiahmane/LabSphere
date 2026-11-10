@@ -9,6 +9,8 @@ info:
     If-Match with the numeric ETag. Errors are application/problem+json (RFC 7807).
     Workflow: DECLAREE -> PRISE_EN_CHARGE -> EN_COURS -> RESOLUE -> VALIDEE;
     RESOLUE -> EN_COURS on rejection; DECLAREE -> ANNULEE.
+    Validation is independent: neither the assigned technician nor whoever resolved the work
+    (resolvedBy) may validate it.
     Parts sent with a resolution are additional consumption: each one creates exactly
     one PieceUsed.v1 event for stock-service.
 security:
@@ -207,6 +209,7 @@ components:
         declaredBy: {type: string}
         technician: {type: [string, 'null']}
         validatedBy: {type: [string, 'null']}
+        resolvedBy: {type: [string, 'null'], description: 'Who resolved; may never validate'}
         providerId: {type: [integer, 'null'], format: int64}
         actionTaken: {type: [string, 'null']}
         cost: {type: [number, 'null'], description: Hidden from UTILISATEUR}

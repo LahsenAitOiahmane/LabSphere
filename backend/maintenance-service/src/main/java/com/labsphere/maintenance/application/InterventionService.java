@@ -110,7 +110,7 @@ public class InterventionService {
       long id, Resolution resolution, long version, MaintenanceActor actor) {
     Intervention current = get(id, actor);
     requireWorker(current, actor);
-    Intervention resolved = current.resolve(resolution, version, clock.instant());
+    Intervention resolved = current.resolve(resolution, actor.subject(), version, clock.instant());
     return store.transition(current, resolved, actor.subject(), null, resolution.parts());
   }
 
@@ -118,11 +118,7 @@ public class InterventionService {
   public Intervention validate(long id, long version, String comment, MaintenanceActor actor) {
     Intervention current = get(id, actor);
     actor.requireManage(current.pole());
-    if (current.assignedTo(actor.subject())) {
-      throw new MaintenanceException(
-          MaintenanceException.Kind.FORBIDDEN,
-          "La validation doit être faite par une autre personne que le technicien.");
-    }
+    // Independent approval (technician and resolver excluded) is enforced by the aggregate.
     Intervention validated = current.validate(actor.subject(), version, clock.instant());
     Intervention stored =
         store.transition(

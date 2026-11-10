@@ -15,7 +15,7 @@ DECLAREE -> ANNULEE            RESOLUE -> EN_COURS (validation refused, comment 
 | Declare (`POST /api/v1/interventions`, `Idempotency-Key`) | any role with access to the equipment's pole |
 | Assign / validate / refuse | `RESPONSABLE_POLE` of the pole or `DIRECTEUR` |
 | Start / resolve | the assigned technician, or a manager of the pole |
-| Validate | never the assigned technician (segregation of duties) |
+| Validate | never the assigned technician nor whoever resolved it (`resolvedBy`); enforced in the domain and by a database constraint (V2) |
 | Cancel (DECLAREE only) | the declarant or a manager |
 | Plans: create / update / deactivate | `RESPONSABLE_POLE` of the pole or `DIRECTEUR` |
 

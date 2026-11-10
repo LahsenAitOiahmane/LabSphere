@@ -138,7 +138,8 @@ def manifest(images):
                 "OIDC_JWK_SET_URI": "http://keycloak:8080/realms/cac/protocol/openid-connect/certs",
                 "OIDC_AUDIENCE": "labsphere-api",
             }
-            if name in {"equipment-service", "maintenance-service", "calibration-service"}:
+            if name in {"equipment-service", "maintenance-service", "calibration-service",
+                        "stock-service"}:
                 schema = name.removesuffix("-service")
                 prefix = schema.upper()
                 secret = f"{schema}_db_password"
@@ -156,6 +157,7 @@ def manifest(images):
                     "EQUIPMENT_SERVICE_URL": "http://equipment-service:8080",
                     "MAINTENANCE_SERVICE_URL": "http://maintenance-service:8080",
                     "CALIBRATION_SERVICE_URL": "http://calibration-service:8080",
+                    "STOCK_SERVICE_URL": "http://stock-service:8080",
                 })
             probe = ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080; "
                      "printf 'GET /actuator/health/readiness HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3; "

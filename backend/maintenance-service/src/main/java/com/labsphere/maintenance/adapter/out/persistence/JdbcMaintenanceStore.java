@@ -184,14 +184,15 @@ public class JdbcMaintenanceStore implements MaintenanceStore {
         jdbc.update(
             """
             UPDATE maintenance.interventions SET statut=:status, technicien=:technician,
-              valideur=:validator, prestataire_id=:provider, action_realisee=:action, cout_dh=:cost,
-              duree_arret_heures=:downtime, date_debut=:startedAt, date_fin=:endedAt,
+              valideur=:validator, resolu_par=:resolver, prestataire_id=:provider,
+              action_realisee=:action, cout_dh=:cost, duree_arret_heures=:downtime, date_debut=:startedAt, date_fin=:endedAt,
               date_remise_service=:returnedAt, version=version+1, updated_at=now()
             WHERE id=:id AND version=:version
             """,
             new MapSqlParameterSource("status", after.status().name())
                 .addValue("technician", after.technician(), Types.VARCHAR)
                 .addValue("validator", after.validatedBy(), Types.VARCHAR)
+                .addValue("resolver", after.resolvedBy(), Types.VARCHAR)
                 .addValue("provider", after.providerId(), Types.BIGINT)
                 .addValue("action", after.actionTaken(), Types.VARCHAR)
                 .addValue("cost", after.cost(), Types.NUMERIC)
@@ -599,6 +600,7 @@ public class JdbcMaintenanceStore implements MaintenanceStore {
         rs.getString("declarant"),
         rs.getString("technicien"),
         rs.getString("valideur"),
+        rs.getString("resolu_par"),
         nullableLong(rs, "prestataire_id"),
         rs.getString("action_realisee"),
         rs.getBigDecimal("cout_dh"),
