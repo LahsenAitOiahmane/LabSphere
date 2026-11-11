@@ -33,33 +33,42 @@ export function AuthGate({
   }
   if (session.status === 'anonymous') {
     return (
-      <section className="auth-gate" aria-labelledby="auth-title">
-        <span className="auth-icon" aria-hidden="true">
-          <Lock size={20} />
-        </span>
-        <h2 id="auth-title">Connexion requise</h2>
-        <p>
-          Connectez-vous avec votre compte LabSphere pour accéder au module{' '}
-          {moduleName}. Vous ne verrez que les données de votre pôle et de votre
-          rôle.
-        </p>
-        <button
-          className="button button-primary"
-          type="button"
-          onClick={session.signIn}
-        >
-          <LogIn size={16} /> Se connecter à LabSphere
-        </button>
-        <ul className="auth-facts">
-          <li>
-            <ShieldCheck size={15} aria-hidden="true" /> Droits vérifiés par le
-            serveur
-          </li>
-          <li>
-            <KeyRound size={15} aria-hidden="true" /> Session conservée en
-            mémoire uniquement
-          </li>
-        </ul>
+      <section
+        className="auth-gate auth-gate-media"
+        aria-labelledby="auth-title"
+      >
+        <div className="auth-media" aria-hidden="true">
+          <img src="/media/lab-people.jpg" alt="" />
+          <span>Accès sécurisé · CAC-UCA</span>
+        </div>
+        <div className="auth-body">
+          <span className="auth-icon" aria-hidden="true">
+            <Lock size={20} />
+          </span>
+          <h2 id="auth-title">Connexion requise</h2>
+          <p>
+            Connectez-vous avec votre compte LabSphere pour accéder au module{' '}
+            {moduleName}. Vous ne verrez que les données de votre pôle et de
+            votre rôle.
+          </p>
+          <button
+            className="button button-primary"
+            type="button"
+            onClick={session.signIn}
+          >
+            <LogIn size={16} /> Se connecter à LabSphere
+          </button>
+          <ul className="auth-facts">
+            <li>
+              <ShieldCheck size={15} aria-hidden="true" /> Droits vérifiés par
+              le serveur
+            </li>
+            <li>
+              <KeyRound size={15} aria-hidden="true" /> Session conservée en
+              mémoire uniquement
+            </li>
+          </ul>
+        </div>
       </section>
     );
   }

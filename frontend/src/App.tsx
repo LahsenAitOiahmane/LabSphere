@@ -368,16 +368,17 @@ export function App() {
           </div>
         </header>
         {healthPage ? (
-          <div className="workspace">
+          <div className="workspace" data-module="health">
             <HealthPage />
           </div>
         ) : selected === 'overview' ? (
-          <div className="workspace">
+          <div className="workspace workspace-home" data-module="overview">
             <OverviewPage onNavigate={navigate} />
           </div>
         ) : (
           <motion.div
             className="workspace"
+            data-module={selected}
             key={selected}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}

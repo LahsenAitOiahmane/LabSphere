@@ -68,3 +68,21 @@ déplier ; pas de séparateurs dans ce menu.
 Retirer l'import de `theme.css` dans `main.tsx` et revenir aux versions
 précédentes de `App.tsx`, `ui.tsx`, `OverviewPage.tsx`, `AuthGate.tsx`,
 `EquipmentWorkspace.tsx`.
+
+## Itération 2 : couleurs et photos
+
+Retour de Sultan : la version sobre était trop blanche et trop neutre. Ajouts
+dans `frontend/src/theme-color.css` (chargé après `theme.css`) :
+
+- menu latéral vert laboratoire foncé, accent turquoise, toujours sans
+  séparateur et repliable ;
+- une couleur et une photographie par module (`data-module` sur la zone de
+  travail) : bannière photo en tête de chaque page avec icône colorée ;
+- accueil : grande bannière photo, chiffres clés factuels (7 modules,
+  5 rôles, règle vert/orange/rouge, ISO/IEC 17025), cartes de modules
+  illustrées, bande « Fonctionnement » colorée, encart QR sur photo ;
+- écran « Connexion requise » avec photo.
+
+Toujours sans texte en dégradé, halo, rotation ni animation décorative.
+Validation identique : 207 tests OK, build OK, `EQUIPMENT_BROWSER_PASSED`,
+`LIFE_RECORD_E2E_PASSED`.

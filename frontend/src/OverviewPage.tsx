@@ -1,4 +1,13 @@
-import { ArrowRight, ChartNoAxesCombined, QrCode } from 'lucide-react';
+import {
+  ArrowRight,
+  BadgeCheck,
+  ChartNoAxesCombined,
+  ClipboardList,
+  QrCode,
+  ShieldCheck,
+  TrafficCone,
+  Users,
+} from 'lucide-react';
 import { fr } from './i18n/fr';
 import { ModuleIcon } from './ModuleIcon';
 import { StatusBadge, type Tone } from './ui';
@@ -13,6 +22,40 @@ const moduleStatus: Record<string, { label: string; tone: Tone }> = {
   document: { label: 'Maquette', tone: 'warning' },
   notification: { label: 'Maquette', tone: 'warning' },
 };
+
+/** Photograph shown on each module card (local, licence-free assets). */
+const moduleImage: Record<string, string> = {
+  dashboard: '/media/lab-cells.jpg',
+  equipment: '/media/lab-hero.jpg',
+  maintenance: '/media/lab-industry.jpg',
+  calibration: '/media/lab-detail.jpg',
+  stock: '/media/lab-pipette.jpg',
+  document: '/media/lab-people.jpg',
+  notification: '/media/lab-people.jpg',
+};
+
+const facts = [
+  {
+    icon: ClipboardList,
+    value: '7 modules',
+    label: 'du registre au tableau de bord',
+  },
+  {
+    icon: Users,
+    value: '5 rôles',
+    label: 'Direction, Qualité, Pôle, Technicien, Utilisateur',
+  },
+  {
+    icon: TrafficCone,
+    value: 'Vert · Orange · Rouge',
+    label: 'une seule règle d’alerte',
+  },
+  {
+    icon: BadgeCheck,
+    value: 'ISO/IEC 17025',
+    label: 'traçabilité préparée pour l’accréditation',
+  },
+];
 
 const steps = [
   {
@@ -38,9 +81,16 @@ export function OverviewPage({
   return (
     <div className="home">
       <section className="home-hero" aria-labelledby="home-title">
+        <img
+          className="home-hero-image"
+          src="/media/lab-hero.jpg"
+          alt=""
+          aria-hidden="true"
+        />
         <div className="home-hero-copy">
           <p className="home-org">
-            Centre d’Analyses et de Caractérisation · Université Cadi Ayyad
+            <ShieldCheck size={15} aria-hidden="true" /> Centre d’Analyses et de
+            Caractérisation · Université Cadi Ayyad
           </p>
           <h1 id="home-title">Le suivi des équipements du laboratoire</h1>
           <p className="home-lead">
@@ -50,14 +100,14 @@ export function OverviewPage({
           </p>
           <div className="home-actions">
             <button
-              className="button button-primary"
+              className="button button-light"
               type="button"
               onClick={() => onNavigate('equipment')}
             >
               Ouvrir le registre <ArrowRight size={16} />
             </button>
             <button
-              className="button button-secondary"
+              className="button button-outline-light"
               type="button"
               onClick={() => onNavigate('dashboard')}
             >
@@ -65,12 +115,15 @@ export function OverviewPage({
             </button>
           </div>
         </div>
-        <figure className="home-hero-media">
-          <img
-            src="/media/lab-hero.jpg"
-            alt="Paillasse de laboratoire avec instruments d’analyse"
-          />
-        </figure>
+        <ul className="home-facts" aria-label="LabSphere en bref">
+          {facts.map(({ icon: Icon, value, label }) => (
+            <li key={value}>
+              <Icon size={18} aria-hidden="true" />
+              <strong>{value}</strong>
+              <span>{label}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="home-section" aria-labelledby="home-modules">
@@ -85,9 +138,13 @@ export function OverviewPage({
               <button
                 key={entry.id}
                 className="home-module"
+                data-module={entry.id}
                 type="button"
                 onClick={() => onNavigate(entry.id)}
               >
+                <span className="home-module-media" aria-hidden="true">
+                  <img src={moduleImage[entry.id]} alt="" loading="lazy" />
+                </span>
                 <span className="home-module-icon" aria-hidden="true">
                   <ModuleIcon name={entry.id} size={18} />
                 </span>
@@ -101,19 +158,17 @@ export function OverviewPage({
                     )}
                   </span>
                   <span className="home-module-text">{entry.detail}</span>
+                  <span className="home-module-link">
+                    Ouvrir <ArrowRight size={14} aria-hidden="true" />
+                  </span>
                 </span>
-                <ArrowRight
-                  className="home-module-arrow"
-                  size={16}
-                  aria-hidden="true"
-                />
               </button>
             );
           })}
         </div>
       </section>
 
-      <section className="home-section" aria-labelledby="home-steps">
+      <section className="home-steps-band" aria-labelledby="home-steps">
         <header className="home-section-head">
           <h2 id="home-steps">Fonctionnement</h2>
           <p>
@@ -135,7 +190,7 @@ export function OverviewPage({
 
       <section className="home-callout" aria-labelledby="home-qr">
         <span className="home-callout-icon" aria-hidden="true">
-          <QrCode size={20} />
+          <QrCode size={22} />
         </span>
         <div>
           <h2 id="home-qr">Une étiquette QR sur chaque appareil</h2>
@@ -145,7 +200,7 @@ export function OverviewPage({
           </p>
         </div>
         <button
-          className="button button-secondary"
+          className="button button-light"
           type="button"
           onClick={() => onNavigate('equipment')}
         >

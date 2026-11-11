@@ -56,14 +56,14 @@ export function formatDateTime(value: string | null | undefined) {
 }
 
 /**
- * Page title block. The top bar already shows where the user is, so the
- * header keeps only the title, one sentence of context, status badges and
- * the page actions. `eyebrow` and `icon` are accepted for compatibility with
- * existing callers but intentionally not rendered.
+ * Page title banner. The module photo and colour come from the surrounding
+ * `.workspace[data-module]` in CSS, so every page gets its identity without
+ * passing images around. `eyebrow` is accepted for compatibility only.
  */
 export function PageHeader({
   title,
   description,
+  icon: Icon,
   actions,
   meta,
 }: {
@@ -77,7 +77,14 @@ export function PageHeader({
   return (
     <header className="page-header">
       <div className="page-header-copy">
-        <h1>{title}</h1>
+        <div className="page-title-row">
+          {Icon && (
+            <span className="page-header-icon" aria-hidden="true">
+              <Icon size={22} strokeWidth={1.8} />
+            </span>
+          )}
+          <h1>{title}</h1>
+        </div>
         <p className="page-description">{description}</p>
         {meta && <div className="page-meta">{meta}</div>}
       </div>
