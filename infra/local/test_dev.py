@@ -45,7 +45,7 @@ class LocalDevTests(unittest.TestCase):
         with contextlib.redirect_stdout(capture):
             project.initialize()
         values = [path.read_bytes() for path in project.secret_dir.iterdir()]
-        self.assertEqual(len(values), len(dev.SECRET_NAMES))
+        self.assertEqual(len(values), len(dev.SECRET_NAMES + dev.APP_AMQP_SECRETS))
         self.assertEqual(len(set(values)), len(values))
         for value in values:
             self.assertRegex(value, rb"^[0-9a-f]{64}\n$")
