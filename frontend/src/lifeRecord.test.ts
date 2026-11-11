@@ -122,6 +122,31 @@ describe('buildTimeline', () => {
   });
 });
 
+describe('buildTimeline with real service payloads', () => {
+  it('never shows a raw account identifier and keeps a resolved failure calm', () => {
+    const subject = '8d704ab4-ccbf-41c6-bdae-48f64ba954d9';
+    const events = buildTimeline({
+      ...demo,
+      interventions: [
+        {
+          ...demo.interventions[5],
+          status: 'RESOLUE',
+          technician: subject,
+          returnedToServiceAt: null,
+        },
+      ],
+      calibrations: [{ ...demo.calibrations[0], operator: subject }],
+      nonConformities: [
+        { ...demo.nonConformities[0], openedBy: subject, closedBy: subject },
+      ],
+    });
+    expect(JSON.stringify(events)).not.toContain(subject);
+    expect(events.find((event) => event.id === 'intervention-6')).toMatchObject(
+      { badge: 'Résolue', tone: 'info' },
+    );
+  });
+});
+
 describe('lifeStats', () => {
   it('computes cost, downtime, MTTR, MTBF and the calibration light', () => {
     const stats = lifeStats(demo, now);

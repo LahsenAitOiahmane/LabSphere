@@ -135,6 +135,15 @@ function day(value: string) {
   return Number.isNaN(time) ? value : dateFormat.format(time);
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Some services record the account identifier, not a name: never show it raw. */
+function person(label: string, value: string | null) {
+  return value && !UUID.test(value) ? `${label} : ${value}` : null;
+}
+
+const OPEN_STATUSES = ['DECLAREE', 'PRISE_EN_CHARGE', 'EN_COURS'];
+
 function compact(values: Array<string | false | null | undefined>) {
   return values.filter((value): value is string => Boolean(value));
 }
@@ -182,11 +191,14 @@ export function buildTimeline(record: LifeRecord): LifeEvent[] {
       title: corrective ? 'Panne déclarée' : 'Maintenance préventive',
       detail: entry.description,
       badge: status.label,
-      tone: corrective && status.tone !== 'success' ? 'danger' : status.tone,
+      tone:
+        corrective && OPEN_STATUSES.includes(entry.status)
+          ? 'danger'
+          : status.tone,
       reference: entry.code,
       facts: compact([
         entry.actionTaken && `Action : ${entry.actionTaken}`,
-        entry.technician && `Réalisée par : ${entry.technician}`,
+        person('Réalisée par', entry.technician),
         entry.cost !== null && `Coût : ${numberFormat.format(entry.cost)} MAD`,
         entry.downtimeHours !== null &&
           `Indisponibilité : ${numberFormat.format(entry.downtimeHours)} h`,
@@ -202,9 +214,7 @@ export function buildTimeline(record: LifeRecord): LifeEvent[] {
         badge: 'Remis en service',
         tone: 'success',
         reference: entry.code,
-        facts: compact([
-          entry.validatedBy && `Validée par : ${entry.validatedBy}`,
-        ]),
+        facts: compact([person('Validée par', entry.validatedBy)]),
       });
     }
   }
@@ -221,8 +231,8 @@ export function buildTimeline(record: LifeRecord): LifeEvent[] {
       tone: result.tone,
       reference: entry.code,
       facts: compact([
-        `Opérateur : ${entry.operator}`,
-        entry.decidedBy && `Décision : ${entry.decidedBy}`,
+        person('Opérateur', entry.operator),
+        person('Décision', entry.decidedBy),
         entry.nextDate && `Prochaine échéance : ${day(entry.nextDate)}`,
         entry.certificateDocumentId !== null &&
           `Certificat n° ${entry.certificateDocumentId}`,
@@ -242,7 +252,7 @@ export function buildTimeline(record: LifeRecord): LifeEvent[] {
       tone: level.tone,
       reference: entry.code,
       facts: compact([
-        `Ouverte par : ${entry.openedBy}`,
+        person('Ouverte par', entry.openedBy),
         entry.cause && `Cause : ${entry.cause}`,
       ]),
     });
@@ -255,7 +265,7 @@ export function buildTimeline(record: LifeRecord): LifeEvent[] {
         badge: 'Clôturée',
         tone: 'success',
         reference: entry.code,
-        facts: compact([entry.closedBy && `Clôturée par : ${entry.closedBy}`]),
+        facts: compact([person('Clôturée par', entry.closedBy)]),
       });
     }
   }

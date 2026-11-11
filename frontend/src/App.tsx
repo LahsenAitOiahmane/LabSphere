@@ -324,7 +324,10 @@ export function App() {
             transition={{ duration: 0.24, ease: 'easeOut' }}
           >
             {selected === 'dashboard' && (
-              <DashboardPage onNavigate={navigate} />
+              <DashboardPage
+                demo={demo}
+                onNavigate={(id) => navigate(id, demo)}
+              />
             )}
             {selected === 'equipment' && record !== null && (
               <LifeRecordPage

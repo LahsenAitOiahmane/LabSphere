@@ -260,7 +260,7 @@ export function LifeRecordView({
           <small>Cause</small>
           <strong>
             {stats.openIntervention
-              ? `Intervention ${stats.openIntervention.code} en cours`
+              ? `Intervention ${stats.openIntervention.code} ouverte`
               : stats.openNonConformities > 0
                 ? `${formatNumber(stats.openNonConformities)} non-conformité(s) ouverte(s)`
                 : 'Aucune intervention ni non-conformité ouverte'}

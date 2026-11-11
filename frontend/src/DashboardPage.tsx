@@ -3,15 +3,18 @@ import {
   ArrowRight,
   Boxes,
   CalendarClock,
+  ChartLine,
   ChartNoAxesCombined,
   CircleCheck,
+  CircleDashed,
   CircleX,
+  Lock,
   Microscope,
   OctagonAlert,
+  RefreshCw,
   Ruler,
   ShieldCheck,
   Table2,
-  ChartLine,
   TrendingDown,
   TrendingUp,
   TriangleAlert,
@@ -19,6 +22,7 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
+import { AuthGate } from './AuthGate';
 import {
   BarList,
   ChartLegend,
@@ -27,16 +31,18 @@ import {
   TrendChart,
   type TrendSeries,
 } from './charts';
+import { loadDashboard } from './dashboardApi';
 import {
   DASHBOARD_PERIODS,
-  DASHBOARD_POLES,
   calibrationByPole,
   dashboardKpis,
+  demoDashboard,
   fleetStatus,
   lights,
   monthlyActivity,
   monthlyBudget,
   priorities,
+  type DashboardData,
   type DashboardPeriod,
   type Light,
   type PoleFilter,
@@ -45,17 +51,22 @@ import {
   DataTable,
   EmptyState,
   Field,
+  InlineNotice,
   MockBanner,
   PageHeader,
+  ProblemPanel,
+  SkeletonTable,
   StatusBadge,
   cx,
   formatDate,
   formatNumber,
+  type Tone,
 } from './ui';
+import { useApiQuery } from './useApiQuery';
 
 const lightMeta: Record<
   Light,
-  { label: string; tone: 'success' | 'warning' | 'danger'; icon: LucideIcon }
+  { label: string; tone: Tone; icon: LucideIcon }
 > = {
   green: { label: 'Vert · conforme', tone: 'success', icon: CircleCheck },
   orange: {
@@ -64,6 +75,7 @@ const lightMeta: Record<
     icon: TriangleAlert,
   },
   red: { label: 'Rouge · action requise', tone: 'danger', icon: OctagonAlert },
+  none: { label: 'Non évaluable', tone: 'neutral', icon: CircleDashed },
 };
 
 const moduleLabel = {
@@ -80,6 +92,9 @@ const interventionSeries: TrendSeries[] = [
 const costSeries: TrendSeries[] = [
   { id: 'cost', name: 'Coût de maintenance', color: SERIES_COLORS[0] },
 ];
+
+/** Roles allowed to read laboratory-wide indicators (SCRUM-95). */
+const DASHBOARD_ROLES = ['DIRECTEUR', 'QUALITE'];
 
 function KpiCard({
   label,
@@ -191,25 +206,11 @@ function ChartCard({
 
 export function DashboardPage({
   onNavigate,
+  demo = false,
 }: {
   onNavigate: (id: string) => void;
+  demo?: boolean;
 }) {
-  const [period, setPeriod] = useState<DashboardPeriod>(6);
-  const [pole, setPole] = useState<PoleFilter>('');
-
-  const kpis = dashboardKpis(pole, period);
-  const activity = monthlyActivity(pole, period);
-  const fleet = fleetStatus(pole);
-  const budget = monthlyBudget(pole);
-  const calibration = calibrationByPole();
-  const todo = priorities(pole);
-  const scope = pole ? `pôle ${pole}` : 'tous les pôles';
-  const delta = kpis.interventions.correctiveDelta;
-  const peak = activity.reduce((best, entry) =>
-    entry.corrective > best.corrective ? entry : best,
-  );
-  const overBudget = activity.filter((entry) => entry.cost > budget).length;
-
   return (
     <div className="page dashboard">
       <PageHeader
@@ -218,20 +219,122 @@ export function DashboardPage({
         description="Disponibilité du parc, échéances d’étalonnage, stocks et coûts de maintenance : les écarts d’abord, le détail ensuite."
         icon={ChartNoAxesCombined}
         meta={
-          <>
-            <StatusBadge tone="warning">
-              Jeu de démonstration · en attente du contrat de reporting
-            </StatusBadge>
-            <span className="page-meta-item">
-              <ShieldCheck size={14} /> Aucune donnée réelle affichée
-            </span>
-          </>
+          demo ? (
+            <>
+              <StatusBadge tone="warning">
+                Jeu de démonstration · aucune API appelée
+              </StatusBadge>
+              <span className="page-meta-item">
+                <ShieldCheck size={14} /> Aucune donnée réelle affichée
+              </span>
+            </>
+          ) : (
+            <>
+              <StatusBadge tone="success">
+                Données en direct · API LabSphere
+              </StatusBadge>
+              <span className="page-meta-item">
+                <ShieldCheck size={14} /> Réservé aux rôles Directeur et Qualité
+              </span>
+            </>
+          )
         }
       />
-      <MockBanner
-        module="Tableau de bord"
-        detail="Aucune API d’agrégation n’existe encore sur la gateway. Les indicateurs ci-dessous proviennent d’un jeu fictif figé au 11 novembre 2026 et ne constituent pas des KPI du laboratoire."
+      {demo ? (
+        <>
+          <MockBanner
+            module="Tableau de bord"
+            detail="Ces indicateurs proviennent d’un jeu fictif figé au 11 novembre 2026 et ne constituent pas des KPI du laboratoire. Connectez-vous sans le mode démonstration pour lire les données réelles."
+          />
+          <DashboardView data={demoDashboard()} onNavigate={onNavigate} />
+        </>
+      ) : (
+        <AuthGate moduleName="Tableau de bord">
+          {(roles) =>
+            roles.some((role) => DASHBOARD_ROLES.includes(role)) ? (
+              <LiveDashboard onNavigate={onNavigate} />
+            ) : (
+              <EmptyState
+                icon={Lock}
+                title="Tableau de bord réservé à la Direction et à la Qualité"
+                description="Votre compte ne possède pas le rôle Directeur ou Qualité. Les modules de votre pôle restent accessibles depuis le menu."
+              />
+            )
+          }
+        </AuthGate>
+      )}
+    </div>
+  );
+}
+
+function LiveDashboard({ onNavigate }: { onNavigate: (id: string) => void }) {
+  const query = useApiQuery('dashboard', (signal) =>
+    loadDashboard(new Date(), signal),
+  );
+  if (query.status === 'loading')
+    return <SkeletonTable columns={4} label="Calcul des indicateurs…" />;
+  if (query.status === 'error')
+    return (
+      <ProblemPanel
+        error={query.error}
+        title="Indicateurs indisponibles"
+        onRetry={query.retry}
       />
+    );
+  return (
+    <DashboardView
+      data={query.data}
+      onNavigate={onNavigate}
+      onRefresh={query.retry}
+    />
+  );
+}
+
+export function DashboardView({
+  data,
+  onNavigate,
+  onRefresh,
+}: {
+  data: DashboardData;
+  onNavigate: (id: string) => void;
+  onRefresh?: () => void;
+}) {
+  const [period, setPeriod] = useState<DashboardPeriod>(6);
+  const [pole, setPole] = useState<PoleFilter>('');
+
+  const kpis = dashboardKpis(data, pole, period);
+  const activity = monthlyActivity(data, pole, period);
+  const fleet = fleetStatus(data, pole);
+  const budget = monthlyBudget(data, pole);
+  const calibration = calibrationByPole(data);
+  const todo = priorities(data, pole);
+  const poleName = data.poles.find((entry) => entry.code === pole)?.name;
+  const scope = poleName ? `pôle ${poleName}` : 'tous les pôles';
+  const delta = kpis.interventions.correctiveDelta;
+  const total = kpis.interventions.preventive + kpis.interventions.corrective;
+  const peak = activity.reduce((best, entry) =>
+    entry.corrective > best.corrective ? entry : best,
+  );
+  const overBudget =
+    budget === null
+      ? 0
+      : activity.filter((entry) => entry.cost > budget).length;
+
+  return (
+    <>
+      {data.unavailable.length > 0 && (
+        <InlineNotice tone="warning">
+          Indicateurs partiels : les données {data.unavailable.join(', ')} ne
+          sont pas accessibles (service arrêté ou droit manquant). Les valeurs
+          correspondantes restent à zéro.
+        </InlineNotice>
+      )}
+      {data.truncated && (
+        <InlineNotice tone="info">
+          Calcul limité aux 100 enregistrements les plus récents de chaque
+          module, en attendant une API d’agrégation.
+        </InlineNotice>
+      )}
 
       <div className="dashboard-filters">
         <div className="segmented" role="group" aria-label="Période analysée">
@@ -249,16 +352,25 @@ export function DashboardPage({
         <Field label="Pôle">
           <select
             value={pole}
-            onChange={(event) => setPole(event.target.value as PoleFilter)}
+            onChange={(event) => setPole(event.target.value)}
           >
             <option value="">Tous les pôles</option>
-            {DASHBOARD_POLES.map((name) => (
-              <option key={name} value={name}>
-                {name}
+            {data.poles.map((entry) => (
+              <option key={entry.code} value={entry.code}>
+                {entry.name}
               </option>
             ))}
           </select>
         </Field>
+        {onRefresh && (
+          <button
+            className="button button-secondary"
+            type="button"
+            onClick={onRefresh}
+          >
+            <RefreshCw size={15} aria-hidden="true" /> Actualiser
+          </button>
+        )}
         <p className="dashboard-scope" aria-live="polite">
           <CalendarClock size={14} aria-hidden="true" />
           {period} derniers mois · {scope}
@@ -268,9 +380,17 @@ export function DashboardPage({
       <section className="kpi-grid" aria-label="Indicateurs clés">
         <KpiCard
           label="Disponibilité du parc"
-          value={formatNumber(kpis.availability.rate, 1)}
-          unit="%"
-          detail={`${formatNumber(kpis.availability.functional)} appareils fonctionnels sur ${formatNumber(kpis.availability.total)}`}
+          value={
+            kpis.availability.rate === null
+              ? '—'
+              : formatNumber(kpis.availability.rate, 1)
+          }
+          unit={kpis.availability.rate === null ? undefined : '%'}
+          detail={
+            kpis.availability.total === 0
+              ? 'Aucun appareil actif dans ce périmètre'
+              : `${formatNumber(kpis.availability.functional)} appareils fonctionnels sur ${formatNumber(kpis.availability.total)}`
+          }
           light={lights.availability(kpis.availability.rate)}
           icon={Microscope}
           action="Équipements"
@@ -281,7 +401,11 @@ export function DashboardPage({
           value={formatNumber(
             kpis.calibration.dueSoon + kpis.calibration.overdue,
           )}
-          detail={`${formatNumber(kpis.calibration.overdue)} dépassé(s) · ${formatNumber(kpis.calibration.dueSoon)} sous 30 jours · ${formatNumber(kpis.calibration.rate, 1)} % conformes`}
+          detail={`${formatNumber(kpis.calibration.overdue)} dépassé(s) · ${formatNumber(kpis.calibration.dueSoon)} sous 30 jours · ${
+            kpis.calibration.rate === null
+              ? 'aucune décision de conformité'
+              : `${formatNumber(kpis.calibration.rate, 1)} % conformes`
+          }`}
           light={lights.calibration(
             kpis.calibration.overdue,
             kpis.calibration.dueSoon,
@@ -293,7 +417,7 @@ export function DashboardPage({
         <KpiCard
           label="Stocks sous le seuil"
           value={formatNumber(kpis.stock.belowMinimum)}
-          detail={`${formatNumber(kpis.stock.expiringSoon)} lot(s) proche(s) de la péremption`}
+          detail={`${formatNumber(kpis.stock.expiringSoon)} lot(s) proche(s) de la péremption${kpis.stock.global ? ' · tous pôles' : ''}`}
           light={lights.stock(kpis.stock.belowMinimum, kpis.stock.expiringSoon)}
           icon={Boxes}
           action="Stocks"
@@ -302,8 +426,12 @@ export function DashboardPage({
         <KpiCard
           label="Coût de maintenance"
           value={formatNumber(kpis.cost.spent)}
-          unit="k MAD"
-          detail={`${formatNumber(kpis.cost.ratio)} % du budget de ${formatNumber(kpis.cost.budget)} k MAD sur la période`}
+          unit="MAD"
+          detail={
+            kpis.cost.budget === null || kpis.cost.ratio === null
+              ? 'Aucun budget défini dans LabSphere'
+              : `${formatNumber(kpis.cost.ratio)} % du budget de ${formatNumber(kpis.cost.budget)} MAD sur la période`
+          }
           light={lights.cost(kpis.cost.ratio)}
           icon={Wallet}
           action="Maintenance"
@@ -317,7 +445,15 @@ export function DashboardPage({
           title="Interventions par mois"
           subtitle={`Préventives et correctives · ${scope}`}
           legend={<ChartLegend series={interventionSeries} />}
-          summary={`Sur ${period} mois : ${formatNumber(kpis.interventions.preventive)} préventives et ${formatNumber(kpis.interventions.corrective)} correctives. Pic correctif en ${peak.longLabel} (${formatNumber(peak.corrective)}).`}
+          summary={
+            total === 0
+              ? `Aucune intervention enregistrée sur ${period} mois.`
+              : `Sur ${period} mois : ${formatNumber(kpis.interventions.preventive)} préventives et ${formatNumber(kpis.interventions.corrective)} correctives.${
+                  peak.corrective > 0
+                    ? ` Pic correctif en ${peak.longLabel} (${formatNumber(peak.corrective)}).`
+                    : ''
+                }`
+          }
           table={
             <DataTable
               caption="Interventions par mois"
@@ -348,7 +484,7 @@ export function DashboardPage({
               values: [entry.preventive, entry.corrective],
             }))}
           />
-          {delta !== null && (
+          {delta !== null && total > 0 && (
             <p className={cx('trend-delta', delta > 0 && 'trend-delta-up')}>
               {delta > 0 ? (
                 <TrendingUp size={14} aria-hidden="true" />
@@ -396,11 +532,13 @@ export function DashboardPage({
 
         <ChartCard
           title="Coût de maintenance mensuel"
-          subtitle={`En milliers de dirhams · ${scope}`}
+          subtitle={`En dirhams · ${scope}`}
           summary={
-            overBudget === 0
-              ? `Aucun mois au-dessus du budget mensuel de ${formatNumber(budget)} k MAD.`
-              : `${formatNumber(overBudget)} mois sur ${period} au-dessus du budget mensuel de ${formatNumber(budget)} k MAD.`
+            budget === null
+              ? 'Aucun budget n’est encore défini dans LabSphere : le coût est affiché sans seuil.'
+              : overBudget === 0
+                ? `Aucun mois au-dessus du budget mensuel de ${formatNumber(budget)} MAD.`
+                : `${formatNumber(overBudget)} mois sur ${period} au-dessus du budget mensuel de ${formatNumber(budget)} MAD.`
           }
           table={
             <DataTable
@@ -408,8 +546,8 @@ export function DashboardPage({
               head={
                 <tr>
                   <th scope="col">Mois</th>
-                  <th scope="col">Coût (k MAD)</th>
-                  <th scope="col">Budget (k MAD)</th>
+                  <th scope="col">Coût (MAD)</th>
+                  <th scope="col">Budget (MAD)</th>
                 </tr>
               }
             >
@@ -417,7 +555,7 @@ export function DashboardPage({
                 <tr key={entry.month}>
                   <td>{entry.longLabel}</td>
                   <td>{formatNumber(entry.cost)}</td>
-                  <td>{formatNumber(budget)}</td>
+                  <td>{budget === null ? '—' : formatNumber(budget)}</td>
                 </tr>
               ))}
             </DataTable>
@@ -426,11 +564,15 @@ export function DashboardPage({
           <TrendChart
             label={`Coût de maintenance mensuel, ${scope}`}
             series={costSeries}
-            unit="k MAD"
-            reference={{
-              value: budget,
-              label: `Budget ${formatNumber(budget)} k MAD`,
-            }}
+            unit="MAD"
+            reference={
+              budget === null
+                ? undefined
+                : {
+                    value: budget,
+                    label: `Budget ${formatNumber(budget)} MAD`,
+                  }
+            }
             points={activity.map((entry) => ({
               label: entry.label,
               longLabel: entry.longLabel,
@@ -444,18 +586,30 @@ export function DashboardPage({
           subtitle="Part des étalonnages conformes par pôle"
           summary="Objectif qualité : 100 % des appareils sous étalonnage valide."
         >
-          <BarList
-            label="Conformité des étalonnages par pôle"
-            max={100}
-            rows={calibration.map((row) => ({
-              id: row.pole,
-              label: row.pole,
-              value: row.rate,
-              display: `${formatNumber(row.rate, 1)} %`,
-              detail: `${formatNumber(row.conform)} / ${formatNumber(row.total)}`,
-              dimmed: pole !== '' && pole !== row.pole,
-            }))}
-          />
+          {calibration.length === 0 ? (
+            <EmptyState
+              icon={Ruler}
+              title="Aucun pôle accessible"
+              description="Aucun pôle n’est défini ou visible avec votre compte."
+            />
+          ) : (
+            <BarList
+              label="Conformité des étalonnages par pôle"
+              max={100}
+              rows={calibration.map((row) => ({
+                id: row.code,
+                label: row.name,
+                value: row.rate ?? 0,
+                display:
+                  row.rate === null ? '—' : `${formatNumber(row.rate, 1)} %`,
+                detail:
+                  row.rate === null
+                    ? 'Aucun étalonnage décidé'
+                    : `${formatNumber(row.conform)} / ${formatNumber(row.total)}`,
+                dimmed: pole !== '' && pole !== row.code,
+              }))}
+            />
+          )}
         </ChartCard>
       </div>
 
@@ -471,14 +625,17 @@ export function DashboardPage({
         {todo.length === 0 ? (
           <EmptyState
             icon={CircleCheck}
-            title="Aucun écart ouvert pour ce pôle"
-            description="Le jeu de démonstration ne contient aucune alerte pour ce périmètre."
+            title="Aucun écart ouvert"
+            description="Aucune panne ouverte, échéance d’étalonnage proche ni alerte de stock pour ce périmètre."
           />
         ) : (
           <ul className="priority-list">
             {todo.map((entry) => {
               const meta = lightMeta[entry.light];
               const LightIcon = meta.icon;
+              const entryPole = data.poles.find(
+                (candidate) => candidate.code === entry.pole,
+              )?.name;
               return (
                 <li key={entry.id}>
                   <span
@@ -492,7 +649,12 @@ export function DashboardPage({
                     <p>{entry.detail}</p>
                     <small>
                       <code className="code">{entry.reference}</code>
-                      Pôle {entry.pole} · échéance {formatDate(entry.dueAt)}
+                      {[
+                        entryPole ? `Pôle ${entryPole}` : 'Tous pôles',
+                        entry.dueAt && `échéance ${formatDate(entry.dueAt)}`,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </small>
                   </div>
                   <StatusBadge tone={meta.tone}>
@@ -512,6 +674,6 @@ export function DashboardPage({
           </ul>
         )}
       </section>
-    </div>
+    </>
   );
 }

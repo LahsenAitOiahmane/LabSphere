@@ -1,49 +1,30 @@
 /**
- * Director dashboard (SCRUM-95): labelled demonstration dataset and selectors.
+ * Director dashboard (SCRUM-95): data model, pure selectors and the labelled
+ * demonstration dataset.
  *
- * No reporting/aggregation contract exists on the gateway yet, so the figures
- * below are deterministic fixtures. The interface labels them as fictitious;
- * never present them as laboratory KPIs. The selectors are pure, so replacing
- * `records` with an API adapter later does not change the page or its tests.
+ * The same `DashboardData` shape is produced by the live loader
+ * (`dashboardApi.ts`, real gateway calls) and by `demoDashboard()` (fixtures
+ * shown only with the explicit `demo=true` flag and a « maquette » banner).
+ * Selectors never invent a value: an indicator that cannot be computed is
+ * `null` and the interface says so.
  */
 
-export const DASHBOARD_POLES = [
-  'Chimie',
-  'Microscopie',
-  'Spectroscopie',
-  'Matériaux',
-] as const;
-
-export type DashboardPole = (typeof DASHBOARD_POLES)[number];
-export type PoleFilter = DashboardPole | '';
 export type DashboardPeriod = 3 | 6 | 12;
-export type Light = 'green' | 'orange' | 'red';
+export type Light = 'green' | 'orange' | 'red' | 'none';
+/** Pole code, or an empty string for every pole. */
+export type PoleFilter = string;
 
 export const DASHBOARD_PERIODS: DashboardPeriod[] = [3, 6, 12];
 
-/** Twelve months ending with the fixture month, oldest first. */
-export const DASHBOARD_MONTHS = [
-  '2025-12',
-  '2026-01',
-  '2026-02',
-  '2026-03',
-  '2026-04',
-  '2026-05',
-  '2026-06',
-  '2026-07',
-  '2026-08',
-  '2026-09',
-  '2026-10',
-  '2026-11',
-] as const;
-
-type PoleRecord = {
+export type PoleRecord = {
   equipment: { functional: number; maintenance: number; outOfService: number };
+  /** One value per month of `DashboardData.months`. */
   preventive: number[];
   corrective: number[];
-  /** Maintenance spend per month, in thousands of dirhams. */
+  /** Maintenance spend per month, in dirhams. */
   cost: number[];
-  monthlyBudget: number;
+  /** Null when no budget is defined (there is no budget contract yet). */
+  monthlyBudget: number | null;
   calibration: {
     conform: number;
     total: number;
@@ -53,57 +34,342 @@ type PoleRecord = {
   stock: { belowMinimum: number; expiringSoon: number };
 };
 
-const records: Record<DashboardPole, PoleRecord> = {
-  Chimie: {
-    equipment: { functional: 38, maintenance: 4, outOfService: 2 },
-    preventive: [3, 4, 3, 5, 4, 4, 3, 2, 5, 4, 4, 5],
-    corrective: [2, 1, 3, 2, 1, 2, 1, 1, 4, 2, 1, 2],
-    cost: [18, 14, 26, 21, 12, 19, 11, 9, 34, 20, 13, 17],
-    monthlyBudget: 20,
-    calibration: { conform: 34, total: 36, dueSoon: 3, overdue: 1 },
-    stock: { belowMinimum: 3, expiringSoon: 4 },
-  },
-  Microscopie: {
-    equipment: { functional: 21, maintenance: 2, outOfService: 1 },
-    preventive: [2, 2, 2, 3, 2, 2, 2, 1, 3, 2, 3, 2],
-    corrective: [1, 0, 1, 1, 0, 1, 2, 0, 1, 1, 0, 1],
-    cost: [9, 4, 11, 8, 3, 10, 22, 2, 9, 8, 4, 7],
-    monthlyBudget: 10,
-    calibration: { conform: 19, total: 19, dueSoon: 1, overdue: 0 },
-    stock: { belowMinimum: 0, expiringSoon: 1 },
-  },
-  Spectroscopie: {
-    equipment: { functional: 27, maintenance: 3, outOfService: 2 },
-    preventive: [2, 3, 3, 3, 3, 2, 3, 1, 4, 3, 3, 3],
-    corrective: [1, 2, 1, 0, 2, 1, 1, 0, 2, 3, 1, 1],
-    cost: [12, 19, 10, 5, 17, 9, 11, 3, 16, 27, 9, 10],
-    monthlyBudget: 14,
-    calibration: { conform: 22, total: 25, dueSoon: 2, overdue: 1 },
-    stock: { belowMinimum: 1, expiringSoon: 2 },
-  },
-  Matériaux: {
-    equipment: { functional: 18, maintenance: 1, outOfService: 1 },
-    preventive: [1, 2, 1, 2, 2, 1, 2, 1, 2, 2, 2, 2],
-    corrective: [0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0],
-    cost: [3, 7, 2, 8, 3, 6, 2, 1, 7, 3, 6, 2],
-    monthlyBudget: 6,
-    calibration: { conform: 15, total: 16, dueSoon: 1, overdue: 0 },
-    stock: { belowMinimum: 1, expiringSoon: 0 },
-  },
-};
-
 export type DashboardPriority = {
   id: string;
-  pole: DashboardPole;
+  /** Pole code, or null for a laboratory-wide item such as stock. */
+  pole: string | null;
   module: 'maintenance' | 'calibration' | 'stock';
-  light: Exclude<Light, 'green'>;
+  light: 'orange' | 'red';
   title: string;
   detail: string;
   reference: string;
-  dueAt: string;
+  dueAt: string | null;
 };
 
-const priorityList: DashboardPriority[] = [
+export type DashboardSource =
+  'équipements' | 'maintenance' | 'étalonnages' | 'stocks';
+
+export type DashboardData = {
+  source: 'demo' | 'live';
+  /** Twelve `YYYY-MM` months ending with the current one, oldest first. */
+  months: string[];
+  poles: Array<{ code: string; name: string }>;
+  records: Record<string, PoleRecord>;
+  /** Stock is not attached to a pole in the live contract. */
+  globalStock: { belowMinimum: number; expiringSoon: number } | null;
+  priorities: DashboardPriority[];
+  unavailable: DashboardSource[];
+  truncated: boolean;
+};
+
+export function emptyRecord(months: number): PoleRecord {
+  return {
+    equipment: { functional: 0, maintenance: 0, outOfService: 0 },
+    preventive: Array.from({ length: months }, () => 0),
+    corrective: Array.from({ length: months }, () => 0),
+    cost: Array.from({ length: months }, () => 0),
+    monthlyBudget: null,
+    calibration: { conform: 0, total: 0, dueSoon: 0, overdue: 0 },
+    stock: { belowMinimum: 0, expiringSoon: 0 },
+  };
+}
+
+/** The twelve months ending with `now`, as `YYYY-MM`, oldest first. */
+export function lastTwelveMonths(now: Date): string[] {
+  return Array.from({ length: 12 }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - 11 + index, 1);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  });
+}
+
+const monthFormatter = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
+const longMonthFormatter = new Intl.DateTimeFormat('fr-FR', {
+  month: 'long',
+  year: 'numeric',
+});
+
+function monthDate(month: string) {
+  return new Date(`${month}-15T12:00:00`);
+}
+
+function selected(data: DashboardData, pole: PoleFilter): PoleRecord[] {
+  if (pole) return data.records[pole] ? [data.records[pole]] : [];
+  return data.poles.map(
+    ({ code }) => data.records[code] ?? emptyRecord(data.months.length),
+  );
+}
+
+const sum = (values: number[]) =>
+  values.reduce((total, value) => total + value, 0);
+
+function sumSeries(
+  data: DashboardData,
+  poles: PoleRecord[],
+  key: 'preventive' | 'corrective' | 'cost',
+) {
+  return data.months.map((_, index) =>
+    sum(poles.map((record) => record[key][index] ?? 0)),
+  );
+}
+
+export type MonthlyActivity = {
+  month: string;
+  label: string;
+  longLabel: string;
+  preventive: number;
+  corrective: number;
+  cost: number;
+};
+
+export function monthlyActivity(
+  data: DashboardData,
+  pole: PoleFilter,
+  period: DashboardPeriod,
+): MonthlyActivity[] {
+  const poles = selected(data, pole);
+  const preventive = sumSeries(data, poles, 'preventive');
+  const corrective = sumSeries(data, poles, 'corrective');
+  const cost = sumSeries(data, poles, 'cost');
+  return data.months
+    .map((month, index) => ({
+      month,
+      label: monthFormatter.format(monthDate(month)).replace('.', ''),
+      longLabel: longMonthFormatter.format(monthDate(month)),
+      preventive: preventive[index],
+      corrective: corrective[index],
+      cost: cost[index],
+    }))
+    .slice(-period);
+}
+
+/** Monthly budget of the selection; null as soon as one pole has none. */
+export function monthlyBudget(data: DashboardData, pole: PoleFilter) {
+  const poles = selected(data, pole);
+  if (
+    poles.length === 0 ||
+    poles.some((record) => record.monthlyBudget === null)
+  )
+    return null;
+  return sum(poles.map((record) => record.monthlyBudget ?? 0));
+}
+
+export type FleetStatus = {
+  functional: number;
+  maintenance: number;
+  outOfService: number;
+  total: number;
+};
+
+export function fleetStatus(
+  data: DashboardData,
+  pole: PoleFilter,
+): FleetStatus {
+  const poles = selected(data, pole);
+  const functional = sum(poles.map((record) => record.equipment.functional));
+  const maintenance = sum(poles.map((record) => record.equipment.maintenance));
+  const outOfService = sum(
+    poles.map((record) => record.equipment.outOfService),
+  );
+  return {
+    functional,
+    maintenance,
+    outOfService,
+    total: functional + maintenance + outOfService,
+  };
+}
+
+export type CalibrationRow = {
+  code: string;
+  name: string;
+  conform: number;
+  total: number;
+  /** Null when no calibration has been decided for the pole. */
+  rate: number | null;
+};
+
+export function calibrationByPole(data: DashboardData): CalibrationRow[] {
+  return data.poles.map(({ code, name }) => {
+    const { conform, total } =
+      data.records[code]?.calibration ?? emptyRecord(0).calibration;
+    return {
+      code,
+      name,
+      conform,
+      total,
+      rate: total > 0 ? (conform / total) * 100 : null,
+    };
+  });
+}
+
+export function priorities(
+  data: DashboardData,
+  pole: PoleFilter,
+): DashboardPriority[] {
+  return data.priorities.filter(
+    (entry) => !pole || entry.pole === pole || entry.pole === null,
+  );
+}
+
+export type DashboardKpis = {
+  availability: { rate: number | null; functional: number; total: number };
+  calibration: { rate: number | null; dueSoon: number; overdue: number };
+  stock: { belowMinimum: number; expiringSoon: number; global: boolean };
+  cost: { spent: number; budget: number | null; ratio: number | null };
+  interventions: {
+    preventive: number;
+    corrective: number;
+    /** Corrective count minus the previous equal period; null when unknown. */
+    correctiveDelta: number | null;
+  };
+};
+
+export function dashboardKpis(
+  data: DashboardData,
+  pole: PoleFilter,
+  period: DashboardPeriod,
+): DashboardKpis {
+  const poles = selected(data, pole);
+  const fleet = fleetStatus(data, pole);
+  const activity = monthlyActivity(data, pole, period);
+  const corrective = sum(activity.map((entry) => entry.corrective));
+  const allCorrective = sumSeries(data, poles, 'corrective');
+  const previous =
+    period * 2 <= data.months.length
+      ? sum(allCorrective.slice(-period * 2, -period))
+      : null;
+  const conform = sum(poles.map((record) => record.calibration.conform));
+  const calibrated = sum(poles.map((record) => record.calibration.total));
+  const spent = sum(activity.map((entry) => entry.cost));
+  const monthly = monthlyBudget(data, pole);
+  const budget = monthly === null ? null : monthly * period;
+  return {
+    availability: {
+      rate: fleet.total > 0 ? (fleet.functional / fleet.total) * 100 : null,
+      functional: fleet.functional,
+      total: fleet.total,
+    },
+    calibration: {
+      rate: calibrated > 0 ? (conform / calibrated) * 100 : null,
+      dueSoon: sum(poles.map((record) => record.calibration.dueSoon)),
+      overdue: sum(poles.map((record) => record.calibration.overdue)),
+    },
+    stock: data.globalStock
+      ? { ...data.globalStock, global: true }
+      : {
+          belowMinimum: sum(poles.map((record) => record.stock.belowMinimum)),
+          expiringSoon: sum(poles.map((record) => record.stock.expiringSoon)),
+          global: false,
+        },
+    cost: {
+      spent,
+      budget,
+      ratio: budget !== null && budget > 0 ? (spent / budget) * 100 : null,
+    },
+    interventions: {
+      preventive: sum(activity.map((entry) => entry.preventive)),
+      corrective,
+      correctiveDelta: previous === null ? null : corrective - previous,
+    },
+  };
+}
+
+/** Unified traffic-light rules of the specification (vert / orange / rouge). */
+export const lights = {
+  availability: (rate: number | null): Light =>
+    rate === null
+      ? 'none'
+      : rate >= 90
+        ? 'green'
+        : rate >= 80
+          ? 'orange'
+          : 'red',
+  calibration: (overdue: number, dueSoon: number): Light =>
+    overdue > 0 ? 'red' : dueSoon > 0 ? 'orange' : 'green',
+  stock: (belowMinimum: number, expiringSoon: number): Light =>
+    belowMinimum > 0 ? 'red' : expiringSoon > 0 ? 'orange' : 'green',
+  cost: (ratio: number | null): Light =>
+    ratio === null
+      ? 'none'
+      : ratio > 100
+        ? 'red'
+        : ratio > 90
+          ? 'orange'
+          : 'green',
+};
+
+/* ------------------------------------------------------------- demo data */
+
+const DEMO_MONTHS = lastTwelveMonths(new Date(2026, 10, 11));
+
+function demoRecord(
+  equipment: [number, number, number],
+  preventive: number[],
+  corrective: number[],
+  costInThousands: number[],
+  budgetInThousands: number,
+  calibration: [number, number, number, number],
+  stock: [number, number],
+): PoleRecord {
+  return {
+    equipment: {
+      functional: equipment[0],
+      maintenance: equipment[1],
+      outOfService: equipment[2],
+    },
+    preventive,
+    corrective,
+    cost: costInThousands.map((value) => value * 1000),
+    monthlyBudget: budgetInThousands * 1000,
+    calibration: {
+      conform: calibration[0],
+      total: calibration[1],
+      dueSoon: calibration[2],
+      overdue: calibration[3],
+    },
+    stock: { belowMinimum: stock[0], expiringSoon: stock[1] },
+  };
+}
+
+const demoRecords: Record<string, PoleRecord> = {
+  Chimie: demoRecord(
+    [38, 4, 2],
+    [3, 4, 3, 5, 4, 4, 3, 2, 5, 4, 4, 5],
+    [2, 1, 3, 2, 1, 2, 1, 1, 4, 2, 1, 2],
+    [18, 14, 26, 21, 12, 19, 11, 9, 34, 20, 13, 17],
+    20,
+    [34, 36, 3, 1],
+    [3, 4],
+  ),
+  Microscopie: demoRecord(
+    [21, 2, 1],
+    [2, 2, 2, 3, 2, 2, 2, 1, 3, 2, 3, 2],
+    [1, 0, 1, 1, 0, 1, 2, 0, 1, 1, 0, 1],
+    [9, 4, 11, 8, 3, 10, 22, 2, 9, 8, 4, 7],
+    10,
+    [19, 19, 1, 0],
+    [0, 1],
+  ),
+  Spectroscopie: demoRecord(
+    [27, 3, 2],
+    [2, 3, 3, 3, 3, 2, 3, 1, 4, 3, 3, 3],
+    [1, 2, 1, 0, 2, 1, 1, 0, 2, 3, 1, 1],
+    [12, 19, 10, 5, 17, 9, 11, 3, 16, 27, 9, 10],
+    14,
+    [22, 25, 2, 1],
+    [1, 2],
+  ),
+  Matériaux: demoRecord(
+    [18, 1, 1],
+    [1, 2, 1, 2, 2, 1, 2, 1, 2, 2, 2, 2],
+    [0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0],
+    [3, 7, 2, 8, 3, 6, 2, 1, 7, 3, 6, 2],
+    6,
+    [15, 16, 1, 0],
+    [1, 0],
+  ),
+};
+
+const demoPriorities: DashboardPriority[] = [
   {
     id: 'PRIO-DEMO-001',
     pole: 'Spectroscopie',
@@ -169,165 +435,16 @@ const priorityList: DashboardPriority[] = [
   },
 ];
 
-const monthFormatter = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
-const longMonthFormatter = new Intl.DateTimeFormat('fr-FR', {
-  month: 'long',
-  year: 'numeric',
-});
-
-function monthDate(month: string) {
-  return new Date(`${month}-15T12:00:00`);
-}
-
-function selected(pole: PoleFilter): PoleRecord[] {
-  return pole ? [records[pole]] : DASHBOARD_POLES.map((name) => records[name]);
-}
-
-const sum = (values: number[]) =>
-  values.reduce((total, value) => total + value, 0);
-
-function sumSeries(
-  poles: PoleRecord[],
-  key: 'preventive' | 'corrective' | 'cost',
-) {
-  return DASHBOARD_MONTHS.map((_, index) =>
-    sum(poles.map((record) => record[key][index])),
-  );
-}
-
-export type MonthlyActivity = {
-  month: string;
-  label: string;
-  longLabel: string;
-  preventive: number;
-  corrective: number;
-  cost: number;
-};
-
-export function monthlyActivity(
-  pole: PoleFilter,
-  period: DashboardPeriod,
-): MonthlyActivity[] {
-  const poles = selected(pole);
-  const preventive = sumSeries(poles, 'preventive');
-  const corrective = sumSeries(poles, 'corrective');
-  const cost = sumSeries(poles, 'cost');
-  return DASHBOARD_MONTHS.map((month, index) => ({
-    month,
-    label: monthFormatter.format(monthDate(month)).replace('.', ''),
-    longLabel: longMonthFormatter.format(monthDate(month)),
-    preventive: preventive[index],
-    corrective: corrective[index],
-    cost: cost[index],
-  })).slice(-period);
-}
-
-export function monthlyBudget(pole: PoleFilter) {
-  return sum(selected(pole).map((record) => record.monthlyBudget));
-}
-
-export type FleetStatus = {
-  functional: number;
-  maintenance: number;
-  outOfService: number;
-  total: number;
-};
-
-export function fleetStatus(pole: PoleFilter): FleetStatus {
-  const poles = selected(pole);
-  const functional = sum(poles.map((record) => record.equipment.functional));
-  const maintenance = sum(poles.map((record) => record.equipment.maintenance));
-  const outOfService = sum(
-    poles.map((record) => record.equipment.outOfService),
-  );
+/** Fictitious dataset frozen on 11 November 2026; never laboratory KPIs. */
+export function demoDashboard(): DashboardData {
   return {
-    functional,
-    maintenance,
-    outOfService,
-    total: functional + maintenance + outOfService,
+    source: 'demo',
+    months: DEMO_MONTHS,
+    poles: Object.keys(demoRecords).map((name) => ({ code: name, name })),
+    records: demoRecords,
+    globalStock: null,
+    priorities: demoPriorities,
+    unavailable: [],
+    truncated: false,
   };
 }
-
-export type CalibrationRow = {
-  pole: DashboardPole;
-  conform: number;
-  total: number;
-  rate: number;
-};
-
-export function calibrationByPole(): CalibrationRow[] {
-  return DASHBOARD_POLES.map((pole) => {
-    const { conform, total } = records[pole].calibration;
-    return { pole, conform, total, rate: (conform / total) * 100 };
-  });
-}
-
-export function priorities(pole: PoleFilter): DashboardPriority[] {
-  return priorityList.filter((entry) => !pole || entry.pole === pole);
-}
-
-export type DashboardKpis = {
-  availability: { rate: number; functional: number; total: number };
-  calibration: { rate: number; dueSoon: number; overdue: number };
-  stock: { belowMinimum: number; expiringSoon: number };
-  cost: { spent: number; budget: number; ratio: number };
-  interventions: {
-    preventive: number;
-    corrective: number;
-    /** Corrective count minus the previous equal period; null when unknown. */
-    correctiveDelta: number | null;
-  };
-};
-
-export function dashboardKpis(
-  pole: PoleFilter,
-  period: DashboardPeriod,
-): DashboardKpis {
-  const poles = selected(pole);
-  const fleet = fleetStatus(pole);
-  const activity = monthlyActivity(pole, period);
-  const corrective = sum(activity.map((entry) => entry.corrective));
-  const allCorrective = sumSeries(poles, 'corrective');
-  const previous =
-    period * 2 <= DASHBOARD_MONTHS.length
-      ? sum(allCorrective.slice(-period * 2, -period))
-      : null;
-  const conform = sum(poles.map((record) => record.calibration.conform));
-  const calibrated = sum(poles.map((record) => record.calibration.total));
-  const spent = sum(activity.map((entry) => entry.cost));
-  const budget = monthlyBudget(pole) * period;
-  return {
-    availability: {
-      rate: (fleet.functional / fleet.total) * 100,
-      functional: fleet.functional,
-      total: fleet.total,
-    },
-    calibration: {
-      rate: (conform / calibrated) * 100,
-      dueSoon: sum(poles.map((record) => record.calibration.dueSoon)),
-      overdue: sum(poles.map((record) => record.calibration.overdue)),
-    },
-    stock: {
-      belowMinimum: sum(poles.map((record) => record.stock.belowMinimum)),
-      expiringSoon: sum(poles.map((record) => record.stock.expiringSoon)),
-    },
-    cost: { spent, budget, ratio: (spent / budget) * 100 },
-    interventions: {
-      preventive: sum(activity.map((entry) => entry.preventive)),
-      corrective,
-      correctiveDelta: previous === null ? null : corrective - previous,
-    },
-  };
-}
-
-/** Unified traffic-light rules of the specification (vert / orange / rouge). */
-export const lights = {
-  availability: (rate: number): Light =>
-    rate >= 90 ? 'green' : rate >= 80 ? 'orange' : 'red',
-  calibration: (overdue: number, dueSoon: number): Light =>
-    overdue > 0 ? 'red' : dueSoon > 0 ? 'orange' : 'green',
-  stock: (belowMinimum: number, expiringSoon: number): Light =>
-    belowMinimum > 0 ? 'red' : expiringSoon > 0 ? 'orange' : 'green',
-  cost: (ratio: number): Light =>
-    ratio > 100 ? 'red' : ratio > 90 ? 'orange' : 'green',
-};

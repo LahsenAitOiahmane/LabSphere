@@ -148,7 +148,7 @@ describe('LifeRecordView', () => {
     );
     expect(screen.getByText(/100 enregistrements/)).toBeInTheDocument();
     expect(
-      screen.getByText('Intervention INT-DEMO-009 en cours'),
+      screen.getByText('Intervention INT-DEMO-009 ouverte'),
     ).toBeInTheDocument();
     expect(screen.getByText('Rouge · dépassé')).toBeInTheDocument();
     expect(screen.getByText('Archivé')).toBeInTheDocument();

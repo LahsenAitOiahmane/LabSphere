@@ -41,6 +41,7 @@ export default defineConfig({
         'src/DashboardPage.tsx',
         'src/charts.tsx',
         'src/dashboardData.ts',
+        'src/dashboardApi.ts',
         'src/LifeRecordPage.tsx',
         'src/lifeRecord.ts',
         'src/lifeRecordDemo.ts',
