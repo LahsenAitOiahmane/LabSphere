@@ -151,6 +151,13 @@ the overview-only motion libraries should be split from the operational bundle.
   (Unsplash).
 - Tests: the new/updated `*.test.ts(x)` files under `frontend/src/`.
 
+## Review
+
+Pull request: <https://github.com/LahsenAitOiahmane/LabSphere/pull/54>, opened
+2026-11-11 from `mohamed` into `main`. The implementation commit is `47ab8b3`;
+this journal entry is a follow-up commit on the same PR. CI must pass on the
+current head and only the repository owner merges `main`.
+
 ## Next steps
 
 1. Merge the reviewed frontend PR into `main` through the normal owner review.
