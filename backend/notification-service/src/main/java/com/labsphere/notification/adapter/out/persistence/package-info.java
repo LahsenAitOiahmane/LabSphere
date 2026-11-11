@@ -1,2 +1,2 @@
-/** Reserved boundary for the adapter.out.persistence layer; no business implementation yet. */
+/** Adapter: out/persistence. */
 package com.labsphere.notification.adapter.out.persistence;

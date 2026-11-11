@@ -1,2 +1,2 @@
-/** Reserved boundary for the application layer; no business implementation yet. */
+/** Alert use cases and outbound ports. */
 package com.labsphere.notification.application;

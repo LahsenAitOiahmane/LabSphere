@@ -19,24 +19,37 @@ public final class DomainApiProxy {
   // A calibration can submit 200 measurements with Unicode labels.
   private static final int MAX_MEASURES_REQUEST = 262144;
   private static final int MAX_RESPONSE = 2097152;
+  // Document uploads: a 10 MiB file plus multipart framing and form fields (document-service
+  // accepts at most 11 MB per request); downloads return at most the 10 MiB file.
+  private static final int MAX_DOCUMENT_REQUEST = 11 * 1024 * 1024;
+  private static final int MAX_DOCUMENT_RESPONSE = 10 * 1024 * 1024 + 65536;
+  private static final int READ_TIMEOUT = 10000;
+  // Storing or reading a large file in Azure Blob Storage can take longer than a JSON call.
+  private static final int DOCUMENT_READ_TIMEOUT = 60000;
   private static final List<String> REQUEST_HEADERS =
       List.of("Authorization", "Content-Type", "Accept", "If-Match", "Idempotency-Key");
   private static final List<String> RESPONSE_HEADERS =
-      List.of("Content-Type", "ETag", "Location", "WWW-Authenticate");
+      List.of("Content-Type", "ETag", "Location", "WWW-Authenticate", "Content-Disposition");
   private final URI equipmentOrigin;
   private final URI maintenanceOrigin;
   private final URI calibrationOrigin;
   private final URI stockOrigin;
+  private final URI documentOrigin;
+  private final URI notificationOrigin;
 
   public DomainApiProxy(
       @Value("${EQUIPMENT_SERVICE_URL:http://localhost:8082}") String equipmentUrl,
       @Value("${MAINTENANCE_SERVICE_URL:http://localhost:8083}") String maintenanceUrl,
       @Value("${CALIBRATION_SERVICE_URL:http://localhost:8084}") String calibrationUrl,
-      @Value("${STOCK_SERVICE_URL:http://localhost:8085}") String stockUrl) {
+      @Value("${STOCK_SERVICE_URL:http://localhost:8085}") String stockUrl,
+      @Value("${DOCUMENT_SERVICE_URL:http://localhost:8086}") String documentUrl,
+      @Value("${NOTIFICATION_SERVICE_URL:http://localhost:8087}") String notificationUrl) {
     equipmentOrigin = httpOrigin(equipmentUrl);
     maintenanceOrigin = httpOrigin(maintenanceUrl);
     calibrationOrigin = httpOrigin(calibrationUrl);
     stockOrigin = httpOrigin(stockUrl);
+    documentOrigin = httpOrigin(documentUrl);
+    notificationOrigin = httpOrigin(notificationUrl);
   }
 
   private static URI httpOrigin(String url) {
@@ -60,7 +73,7 @@ public final class DomainApiProxy {
       },
       method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})
   public ResponseEntity<byte[]> relay(HttpServletRequest incoming) {
-    return relay(incoming, equipmentOrigin, MAX_REQUEST);
+    return relay(incoming, equipmentOrigin, MAX_REQUEST, MAX_RESPONSE, READ_TIMEOUT);
   }
 
   @RequestMapping(
@@ -75,7 +88,7 @@ public final class DomainApiProxy {
       },
       method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})
   public ResponseEntity<byte[]> relayMaintenance(HttpServletRequest incoming) {
-    return relay(incoming, maintenanceOrigin, MAX_REQUEST);
+    return relay(incoming, maintenanceOrigin, MAX_REQUEST, MAX_RESPONSE, READ_TIMEOUT);
   }
 
   @RequestMapping(
@@ -95,14 +108,14 @@ public final class DomainApiProxy {
       },
       method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})
   public ResponseEntity<byte[]> relayCalibration(HttpServletRequest incoming) {
-    return relay(incoming, calibrationOrigin, MAX_REQUEST);
+    return relay(incoming, calibrationOrigin, MAX_REQUEST, MAX_RESPONSE, READ_TIMEOUT);
   }
 
   @RequestMapping(
       value = "/api/v1/calibrations/{id:[0-9]+}/measures",
       method = {RequestMethod.GET, RequestMethod.PUT})
   public ResponseEntity<byte[]> relayMeasures(HttpServletRequest incoming) {
-    return relay(incoming, calibrationOrigin, MAX_MEASURES_REQUEST);
+    return relay(incoming, calibrationOrigin, MAX_MEASURES_REQUEST, MAX_RESPONSE, READ_TIMEOUT);
   }
 
   // Maintenance PieceUsed events are internal only (event consumer); never relayed from users.
@@ -115,10 +128,46 @@ public final class DomainApiProxy {
       },
       method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})
   public ResponseEntity<byte[]> relayStock(HttpServletRequest incoming) {
-    return relay(incoming, stockOrigin, MAX_REQUEST);
+    return relay(incoming, stockOrigin, MAX_REQUEST, MAX_RESPONSE, READ_TIMEOUT);
   }
 
-  private ResponseEntity<byte[]> relay(HttpServletRequest incoming, URI origin, int requestLimit) {
+  /** Alerts and e-mail preferences. Domain events are never accepted from users. */
+  @RequestMapping(
+      value = {
+        "/api/v1/alerts",
+        "/api/v1/alerts/{id:[0-9]+}",
+        "/api/v1/alerts/{id:[0-9]+}/acknowledgement",
+        "/api/v1/notification-preferences"
+      },
+      method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT})
+  public ResponseEntity<byte[]> relayNotifications(HttpServletRequest incoming) {
+    return relay(incoming, notificationOrigin, MAX_REQUEST, MAX_RESPONSE, READ_TIMEOUT);
+  }
+
+  /** Multipart bodies are relayed byte for byte; the gateway never parses them. */
+  @RequestMapping(
+      value = {
+        "/api/v1/documents",
+        "/api/v1/documents/{id:[0-9]+}",
+        "/api/v1/documents/{id:[0-9]+}/versions",
+        "/api/v1/documents/{id:[0-9]+}/versions/{number:[0-9]+}/content"
+      },
+      method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.DELETE})
+  public ResponseEntity<byte[]> relayDocuments(HttpServletRequest incoming) {
+    return relay(
+        incoming,
+        documentOrigin,
+        MAX_DOCUMENT_REQUEST,
+        MAX_DOCUMENT_RESPONSE,
+        DOCUMENT_READ_TIMEOUT);
+  }
+
+  private ResponseEntity<byte[]> relay(
+      HttpServletRequest incoming,
+      URI origin,
+      int requestLimit,
+      int responseLimit,
+      int readTimeout) {
     HttpURLConnection connection = null;
     try {
       byte[] body = incoming.getInputStream().readNBytes(requestLimit + 1);
@@ -128,7 +177,7 @@ public final class DomainApiProxy {
       connection = (HttpURLConnection) target.toURL().openConnection();
       connection.setInstanceFollowRedirects(false);
       connection.setConnectTimeout(3000);
-      connection.setReadTimeout(10000);
+      connection.setReadTimeout(readTimeout);
       connection.setRequestMethod(incoming.getMethod());
       for (String header : REQUEST_HEADERS) {
         String value = incoming.getHeader(header);
@@ -144,8 +193,8 @@ public final class DomainApiProxy {
       int status = connection.getResponseCode();
       if (status >= 300 && status < 400) return ResponseEntity.status(502).build();
       try (var stream = status >= 400 ? connection.getErrorStream() : connection.getInputStream()) {
-        byte[] bytes = stream == null ? new byte[0] : stream.readNBytes(MAX_RESPONSE + 1);
-        if (bytes.length > MAX_RESPONSE) return ResponseEntity.status(502).build();
+        byte[] bytes = stream == null ? new byte[0] : stream.readNBytes(responseLimit + 1);
+        if (bytes.length > responseLimit) return ResponseEntity.status(502).build();
         var headers = new HttpHeaders();
         for (String header : RESPONSE_HEADERS) {
           String value = connection.getHeaderField(header);

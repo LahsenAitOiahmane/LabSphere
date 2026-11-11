@@ -25,14 +25,17 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-/** Every documented maintenance, calibration and stock route reaches only its own service. */
+/** Every documented domain route reaches only its own service. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
 class DomainRoutesTest {
   private static final Map<String, String> RECEIVED = new ConcurrentHashMap<>();
+  private static final Map<String, byte[]> BODIES = new ConcurrentHashMap<>();
   private static final HttpServer MAINTENANCE = upstream("maintenance");
   private static final HttpServer CALIBRATION = upstream("calibration");
   private static final HttpServer STOCK = upstream("stock");
+  private static final HttpServer DOCUMENT = upstream("document");
+  private static final HttpServer NOTIFICATION = upstream("notification");
   @Autowired private TestRestTemplate http;
   @MockitoBean private JwtDecoder decoder;
 
@@ -42,6 +45,7 @@ class DomainRoutesTest {
       server.createContext(
           "/api/v1/",
           exchange -> {
+            BODIES.put(name, exchange.getRequestBody().readAllBytes());
             RECEIVED.put(
                 name,
                 exchange.getRequestMethod()
@@ -57,6 +61,9 @@ class DomainRoutesTest {
             exchange.getResponseHeaders().set("Content-Type", "application/json");
             exchange.getResponseHeaders().set("ETag", "\"3\"");
             exchange.getResponseHeaders().set("Set-Cookie", "must-not-relay=true");
+            exchange
+                .getResponseHeaders()
+                .set("Content-Disposition", "attachment; filename=\"a.pdf\"");
             exchange.sendResponseHeaders(200, body.length);
             try (var output = exchange.getResponseBody()) {
               output.write(body);
@@ -74,6 +81,8 @@ class DomainRoutesTest {
     properties.add("MAINTENANCE_SERVICE_URL", () -> origin(MAINTENANCE));
     properties.add("CALIBRATION_SERVICE_URL", () -> origin(CALIBRATION));
     properties.add("STOCK_SERVICE_URL", () -> origin(STOCK));
+    properties.add("DOCUMENT_SERVICE_URL", () -> origin(DOCUMENT));
+    properties.add("NOTIFICATION_SERVICE_URL", () -> origin(NOTIFICATION));
   }
 
   private static String origin(HttpServer server) {
@@ -85,6 +94,8 @@ class DomainRoutesTest {
     MAINTENANCE.stop(0);
     CALIBRATION.stop(0);
     STOCK.stop(0);
+    DOCUMENT.stop(0);
+    NOTIFICATION.stop(0);
   }
 
   private HttpHeaders headers() {
@@ -153,7 +164,15 @@ class DomainRoutesTest {
                 "stock-products/7/receipts",
                 "stock-products/7/consumptions",
                 "stock-products/7/adjustments",
-                "stock-lots/expiring"));
+                "stock-lots/expiring"),
+            "document",
+            List.of(
+                "documents",
+                "documents/7",
+                "documents/7/versions",
+                "documents/7/versions/2/content"),
+            "notification",
+            List.of("alerts", "alerts/7", "alerts/7/acknowledgement", "notification-preferences"));
     routes.forEach(
         (service, paths) -> {
           for (String path : paths) {
@@ -191,6 +210,12 @@ class DomainRoutesTest {
             "non-conformities/7/actions/x/completion",
             "stock-events/other",
             "stock-events/piece-used",
+            "documents/abc",
+            "documents/7/versions/x/content",
+            "documents/7/files",
+            "notification-events",
+            "alerts/events",
+            "alerts/7/events",
             "equipment-status/abc")) {
       var response =
           http.exchange(
@@ -212,10 +237,69 @@ class DomainRoutesTest {
   }
 
   @Test
-  void refusesAnUnsafeStockOrigin() {
+  void refusesAnUnsafeDomainOrigin() {
     for (String origin : List.of("http://user@host", "ftp://host", "http://host/path")) {
-      assertThatThrownBy(() -> new DomainApiProxy("http://a", "http://b", "http://c", origin))
-          .isInstanceOf(IllegalArgumentException.class);
+      for (int position = 0; position < 6; position++) {
+        String[] urls = {"http://a", "http://b", "http://c", "http://d", "http://e", "http://f"};
+        urls[position] = origin;
+        assertThatThrownBy(
+                () -> new DomainApiProxy(urls[0], urls[1], urls[2], urls[3], urls[4], urls[5]))
+            .isInstanceOf(IllegalArgumentException.class);
+      }
     }
+  }
+
+  @Test
+  void documentUploadsAreRelayedByteForByteWithTheirOwnLimit() {
+    String boundary = "labsphere-boundary";
+    byte[] file = new byte[5 * 1024 * 1024];
+    java.util.Arrays.fill(file, (byte) 'x');
+    byte[] multipart =
+        concat(
+            ("--"
+                    + boundary
+                    + "\r\nContent-Disposition: form-data; name=\"file\";"
+                    + " filename=\"manuel.pdf\"\r\nContent-Type: application/pdf\r\n\r\n%PDF-")
+                .getBytes(StandardCharsets.US_ASCII),
+            file,
+            ("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.US_ASCII));
+    var headers = headers();
+    headers.set("Content-Type", "multipart/form-data; boundary=" + boundary);
+    RECEIVED.clear();
+    var accepted =
+        http.exchange(
+            "/api/v1/documents",
+            HttpMethod.POST,
+            new HttpEntity<>(multipart, headers),
+            String.class);
+    assertThat(accepted.getStatusCode().value()).isEqualTo(200);
+    assertThat(BODIES.get("document")).isEqualTo(multipart);
+    assertThat(accepted.getHeaders().getFirst("Content-Disposition")).startsWith("attachment");
+
+    // The same body is far above every JSON route's limit and is never relayed there.
+    RECEIVED.clear();
+    var json =
+        http.exchange(
+            "/api/v1/stock-products",
+            HttpMethod.POST,
+            new HttpEntity<>(multipart, headers),
+            String.class);
+    assertThat(json.getStatusCode().value()).isEqualTo(413);
+    // Beyond the document limit itself, nothing is relayed either.
+    byte[] tooLarge = new byte[11 * 1024 * 1024 + 1];
+    var refused =
+        http.exchange(
+            "/api/v1/documents",
+            HttpMethod.POST,
+            new HttpEntity<>(tooLarge, headers),
+            String.class);
+    assertThat(refused.getStatusCode().value()).isEqualTo(413);
+    assertThat(RECEIVED).isEmpty();
+  }
+
+  private static byte[] concat(byte[]... parts) {
+    var out = new java.io.ByteArrayOutputStream();
+    for (byte[] part : parts) out.writeBytes(part);
+    return out.toByteArray();
   }
 }
