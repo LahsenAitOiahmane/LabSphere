@@ -18,7 +18,7 @@ async function signIn(username) {
   await page.locator('#username').fill(username);
   const password = await readFile(
     new URL(
-      `../../.labsphere-local/labsphere-local/equipment-demo/${username}_password`,
+      `../../.labsphere-local/${process.env.LABSPHERE_LOCAL_PROJECT || 'labsphere-local'}/equipment-demo/${username}_password`,
       import.meta.url,
     ),
     'utf8',

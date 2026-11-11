@@ -32,7 +32,11 @@ const optionalFields = [
   ['warrantyUntil', 'Fin de garantie', 'date'],
 ] as const;
 
-export function EquipmentWorkspace() {
+export function EquipmentWorkspace({
+  onOpenRecord,
+}: {
+  onOpenRecord?: (id: number) => void;
+} = {}) {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -135,7 +139,7 @@ export function EquipmentWorkspace() {
               Se reconnecter
             </button>
           </div>
-          <Register userRoles={roles()} />
+          <Register userRoles={roles()} onOpenRecord={onOpenRecord} />
         </>
       )}
       <p>
@@ -147,7 +151,13 @@ export function EquipmentWorkspace() {
   );
 }
 
-export function Register({ userRoles }: { userRoles: string[] }) {
+export function Register({
+  userRoles,
+  onOpenRecord,
+}: {
+  userRoles: string[];
+  onOpenRecord?: (id: number) => void;
+}) {
   const director = userRoles.includes('DIRECTEUR');
   const canWrite = director || userRoles.includes('RESPONSABLE_POLE');
   const [catalogs, setCatalogs] = useState<{
@@ -486,6 +496,14 @@ export function Register({ userRoles }: { userRoles: string[] }) {
                       >
                         Ouvrir {item.code}
                       </button>
+                      {onOpenRecord && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenRecord(item.id)}
+                        >
+                          Fiche de vie {item.code}
+                        </button>
+                      )}
                       {director &&
                         !item.archived &&
                         item.state === 'REFORME' && (

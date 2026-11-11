@@ -24,6 +24,11 @@ export const fr = {
       detail: 'Comprendre la chaîne de preuve et ouvrir le bon module.',
     },
     {
+      id: 'dashboard',
+      name: 'Tableau de bord',
+      detail: 'Piloter le parc, les échéances, les stocks et les coûts.',
+    },
+    {
       id: 'equipment',
       name: 'Équipements',
       detail: 'Identifier chaque appareil et retracer sa fiche de vie.',

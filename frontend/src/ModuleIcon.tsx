@@ -3,6 +3,7 @@ import {
   Activity,
   Bell,
   Boxes,
+  ChartNoAxesCombined,
   FileText,
   LayoutDashboard,
   Microscope,
@@ -13,6 +14,7 @@ import {
 
 export const moduleIcons: Record<string, LucideIcon> = {
   overview: LayoutDashboard,
+  dashboard: ChartNoAxesCombined,
   equipment: Microscope,
   maintenance: Wrench,
   calibration: Ruler,
