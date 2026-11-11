@@ -19,6 +19,11 @@ export const fr = {
   footer: 'CAC-UCA · Traçabilité et suivi du laboratoire',
   modules: [
     {
+      id: 'overview',
+      name: 'Vue d’ensemble',
+      detail: 'Comprendre la chaîne de preuve et ouvrir le bon module.',
+    },
+    {
       id: 'equipment',
       name: 'Équipements',
       detail: 'Identifier chaque appareil et retracer sa fiche de vie.',
