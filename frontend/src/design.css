@@ -330,6 +330,18 @@ button:disabled {
   margin-block-start: 2px;
 }
 
+.sidebar-signout {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  color: #8fa9a4;
+}
+
+.sidebar-signout:hover {
+  color: #e6f3f0;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
 .lab-avatar {
   display: grid;
   place-items: center;

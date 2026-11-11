@@ -93,7 +93,8 @@ register was treated as the screen to preserve and upgrade around. `main` was at
 
 - The sidebar, mobile menu, palette trigger and command palette now render only
   after `useSession()` reports an authenticated session. Anonymous visitors keep
-  the public overview, `/health` and a sign-in or retry action.
+  the public overview, `/health` and a sign-in or retry action. The sidebar footer
+  adds a sign-out action that returns to the public shell.
 - Documents and Notifications opened directly are wrapped in `AuthGate`.
 - The mobile drawer closes from its X, the scrim, Escape or a module selection.
   It locks body scrolling while open and exposes `inert`/`aria-hidden` when
@@ -113,7 +114,7 @@ From `frontend/`:
 npm run typecheck      pass
 npm run lint           pass (0 warnings)
 npm run format:check   pass
-npm test               21 files, 146 tests, pass
+npm test               21 files, 147 tests, pass
 npm run build          pass (Vite 8.3.4)
 npm audit --audit-level=high  pass; 13 moderate dev-dependency advisories remain
 ```

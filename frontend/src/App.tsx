@@ -6,6 +6,7 @@ import {
   FlaskConical,
   LoaderCircle,
   LogIn,
+  LogOut,
   Menu,
   Search,
   ShieldCheck,
@@ -322,6 +323,14 @@ export function App() {
               <strong>CAC · UCA</strong>
               <span>Espace de travail du laboratoire</span>
             </div>
+            <button
+              className="icon-button sidebar-signout"
+              type="button"
+              aria-label="Se déconnecter"
+              onClick={session.signOut}
+            >
+              <LogOut size={16} />
+            </button>
           </div>
         </aside>
       )}

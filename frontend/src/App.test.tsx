@@ -122,6 +122,12 @@ describe('LabSphere development shell', () => {
     }
   });
 
+  it('lets an authenticated user sign out from the sidebar', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Se déconnecter' }));
+    expect(signOut).toHaveBeenCalled();
+  });
+
   it('hides the navigation and command palette before authentication', () => {
     session.mockReturnValue(anonymous);
     render(<App />);

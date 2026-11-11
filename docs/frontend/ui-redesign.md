@@ -74,7 +74,8 @@ sizes.
 - 268px sticky sidebar on desktop; slide-in drawer with scrim below 860px.
 - The sidebar, mobile menu, command palette and search triggers stay hidden until
   Keycloak reports an authenticated session. Anonymous visitors see the public
-  overview, the Health page and a sign-in action instead.
+  overview, the Health page and a sign-in action instead. A sign-out action in
+  the sidebar footer returns to the public shell.
 - The mobile drawer closes with its X, the scrim, Escape or a module selection.
   It locks body scrolling while open and uses `inert`/`aria-hidden` when closed
   so keyboard and screen-reader users cannot reach off-screen links. Focus moves
