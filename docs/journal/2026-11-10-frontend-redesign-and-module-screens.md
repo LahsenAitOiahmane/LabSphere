@@ -100,6 +100,10 @@ register was treated as the screen to preserve and upgrade around. `main` was at
   closed so off-screen links cannot receive focus.
 - Added tests for anonymous navigation hiding and both drawer close paths; the
   App and Health tests now mock an authenticated session.
+- Made Keycloak initialization retryable: a rejected `init()` or OIDC config
+  fetch now clears the cached adapter and promises, so the “Réessayer” action can
+  recover from a transient identity-provider failure instead of replaying the
+  cached error.
 
 ## Validation
 
@@ -109,7 +113,7 @@ From `frontend/`:
 npm run typecheck      pass
 npm run lint           pass (0 warnings)
 npm run format:check   pass
-npm test               21 files, 145 tests, pass
+npm test               21 files, 146 tests, pass
 npm run build          pass (Vite 8.3.4)
 npm audit --audit-level=high  pass; 13 moderate dev-dependency advisories remain
 ```
@@ -117,10 +121,10 @@ npm audit --audit-level=high  pass; 13 moderate dev-dependency advisories remain
 Coverage:
 
 ```text
-Statements  90.90%
+Statements  90.95%
 Branches    86.14%
-Functions   90.44%
-Lines       91.52%
+Functions   90.47%
+Lines       91.56%
 ```
 
 The production build emits one main JS chunk of about 715kB (229kB gzip). Vite

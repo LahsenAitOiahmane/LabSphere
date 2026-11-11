@@ -45,19 +45,31 @@ async function getIdentity() {
       clientId: config.clientId,
     });
     return identity;
-  })();
+  })().catch((error) => {
+    adapter = undefined;
+    throw error;
+  });
   return adapter;
 }
 
 export function initializeIdentity() {
-  initialized ??= getIdentity().then((client) =>
-    client.init({
-      pkceMethod: 'S256',
-      checkLoginIframe: false,
-      responseMode: 'query',
-      onLoad: 'check-sso',
-    }),
-  );
+  initialized ??= getIdentity()
+    .then((client) =>
+      client.init({
+        pkceMethod: 'S256',
+        checkLoginIframe: false,
+        responseMode: 'query',
+        onLoad: 'check-sso',
+      }),
+    )
+    .catch((error) => {
+      // A failed init leaves the adapter unusable. Recreate it on the next
+      // retry instead of caching the rejected promise forever.
+      initialized = undefined;
+      adapter = undefined;
+      identity = undefined;
+      throw error;
+    });
   return initialized;
 }
 

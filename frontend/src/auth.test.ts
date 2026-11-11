@@ -54,6 +54,16 @@ it('initializes PKCE once and delegates login/logout without storing tokens', as
   expect(identity.updateToken).toHaveBeenCalledWith(30);
 });
 
+it('recreates the adapter after a failed initialization so retry can succeed', async () => {
+  const auth = await import('./auth');
+  identity.init.mockRejectedValueOnce(new Error('network'));
+  await expect(auth.initializeIdentity()).rejects.toThrow('network');
+  identity.init.mockResolvedValue(true);
+  await expect(auth.initializeIdentity()).resolves.toBe(true);
+  expect(identity.configuration).toHaveBeenCalledTimes(2);
+  expect(identity.init).toHaveBeenCalledTimes(2);
+});
+
 it('fails closed when refresh expires or no token exists', async () => {
   const auth = await import('./auth');
   identity.updateToken.mockRejectedValueOnce(new Error('expired'));
