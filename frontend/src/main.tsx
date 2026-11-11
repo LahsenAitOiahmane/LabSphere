@@ -8,6 +8,7 @@ import './styles.css';
 import './design.css';
 import './dashboard.css';
 import './lifeRecord.css';
+import './theme.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element is missing');

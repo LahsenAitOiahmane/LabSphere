@@ -230,7 +230,7 @@ describe('connected life record', () => {
       'Chargement de la fiche de vie…',
     );
     expect(
-      await screen.findByText('FICHE DE VIE · CAC-CHIM-HPLC-002'),
+      await screen.findByText('CAC-CHIM-HPLC-002', { selector: '.page-code' }),
     ).toBeInTheDocument();
     expect(vi.mocked(loadLifeRecord).mock.calls[0][0]).toBe(12);
     expect(screen.getByText(/fiche=12/)).toBeInTheDocument();

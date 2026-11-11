@@ -55,35 +55,33 @@ export function formatDateTime(value: string | null | undefined) {
   });
 }
 
+/**
+ * Page title block. The top bar already shows where the user is, so the
+ * header keeps only the title, one sentence of context, status badges and
+ * the page actions. `eyebrow` and `icon` are accepted for compatibility with
+ * existing callers but intentionally not rendered.
+ */
 export function PageHeader({
-  eyebrow,
   title,
   description,
-  icon: Icon,
   actions,
   meta,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   actions?: ReactNode;
   meta?: ReactNode;
 }) {
   return (
     <header className="page-header">
       <div className="page-header-copy">
-        <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
         <p className="page-description">{description}</p>
         {meta && <div className="page-meta">{meta}</div>}
       </div>
-      <div className="page-header-side">
-        <span className="heading-emblem" aria-hidden="true">
-          <Icon size={28} strokeWidth={1.5} />
-        </span>
-        {actions && <div className="page-actions">{actions}</div>}
-      </div>
+      {actions && <div className="page-actions">{actions}</div>}
     </header>
   );
 }
