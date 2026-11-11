@@ -25,7 +25,9 @@ import { PageHeader, StatusBadge } from './ui';
 type ModuleId = (typeof fr.modules)[number]['id'];
 
 function readModule(): ModuleId {
-  const id = new URLSearchParams(window.location.search).get('module');
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('module');
+  if (id === null && params.get('demo') !== 'true') return 'overview';
   return (fr.modules.find((entry) => entry.id === id)?.id ??
     'equipment') as ModuleId;
 }
