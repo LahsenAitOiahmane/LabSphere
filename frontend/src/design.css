@@ -342,7 +342,7 @@ button:disabled {
 
 .mobile-bar,
 .nav-scrim,
-.sidebar-close {
+.sidebar .sidebar-close {
   display: none;
 }
 
@@ -3137,7 +3137,7 @@ button:disabled {
   .nav-open .sidebar {
     transform: translateX(0);
   }
-  .sidebar-close {
+  .sidebar .sidebar-close {
     display: grid;
     color: #cfe3df;
   }

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { CalibrationPage } from './CalibrationPage';
 import { CommandPalette, type CommandItem } from './CommandPalette';
+import { DashboardPage } from './DashboardPage';
 import { DocumentsPage, NotificationsPage } from './DocumentsPage';
 import { EquipmentSearch } from './EquipmentSearch';
 import { EquipmentWorkspace } from './EquipmentWorkspace';
@@ -281,6 +282,9 @@ export function App() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.24, ease: 'easeOut' }}
           >
+            {selected === 'dashboard' && (
+              <DashboardPage onNavigate={navigate} />
+            )}
             {selected === 'equipment' && (
               <>
                 <PageHeader
