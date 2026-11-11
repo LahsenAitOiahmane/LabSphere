@@ -21,6 +21,8 @@ WORKFLOW_ID = 385551417
 CHECKS = {"Backend quality", "Frontend quality", "Platform safety", "Secret scan"}
 STATE = Path("/srv/labsphere/delivery")
 TOKEN = Path("/etc/labsphere-delivery/github-token")
+PIECE_USED_ENABLED = Path("/etc/labsphere-delivery/piece-used-enabled")
+SERVICE_SECRETS = Path("/srv/labsphere/config/secrets")
 RUNTIME = Path("/etc/labsphere-delivery/runtime.json")
 PROJECT = "labsphere-app"
 MODULES = {
@@ -188,7 +190,30 @@ def operator_manifest(images):
                 "OIDC_ISSUER_URI": "https://172.208.106.244/auth/realms/cac",
                 "OIDC_JWK_SET_URI": "http://keycloak:8080/auth/realms/cac/protocol/openid-connect/certs",
             })
+        configure_piece_used(result)
     return result
+
+
+def configure_piece_used(result):
+    marker = PIECE_USED_ENABLED
+    if not marker.exists() and not marker.is_symlink():
+        return
+    protected(marker)
+    if not marker.is_file() or marker.read_bytes() != b"enabled\n":
+        raise DeliveryError("invalid part-use delivery marker")
+    for domain in ("maintenance", "stock"):
+        secret = f"{domain}_rabbitmq_password"
+        path = SERVICE_SECRETS / secret
+        if path.is_symlink() or not path.is_file() or path.stat().st_uid != 0 or path.stat().st_mode & 0o022:
+            raise DeliveryError("missing or unsafe part-use broker secret")
+        service = result["services"][f"{domain}-service"]
+        service["environment"].update({
+            "PIECE_USED_DELIVERY_ENABLED": "true",
+            "RABBITMQ_HOST": "rabbitmq",
+            "RABBITMQ_PORT": "5672",
+        })
+        service["secrets"].append(secret)
+        result["secrets"][secret] = {"file": str(path)}
 
 
 def command(arguments, *, environment=None, output=None, timeout=180):
