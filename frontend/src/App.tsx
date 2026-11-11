@@ -16,6 +16,7 @@ import { DocumentsPage, NotificationsPage } from './DocumentsPage';
 import { EquipmentSearch } from './EquipmentSearch';
 import { EquipmentWorkspace } from './EquipmentWorkspace';
 import { HealthPage } from './HealthPage';
+import { LifeRecordPage } from './LifeRecordPage';
 import { MaintenancePage } from './MaintenancePage';
 import { ModuleIcon, moduleIcons } from './ModuleIcon';
 import { OverviewPage } from './OverviewPage';
@@ -33,6 +34,13 @@ function readModule(): ModuleId {
     'equipment') as ModuleId;
 }
 
+function readRecord() {
+  const value = Number(
+    new URLSearchParams(window.location.search).get('fiche'),
+  );
+  return Number.isSafeInteger(value) && value > 0 ? value : null;
+}
+
 function readDemo() {
   return new URLSearchParams(window.location.search).get('demo') === 'true';
 }
@@ -40,6 +48,7 @@ function readDemo() {
 export function App() {
   const [selected, setSelected] = useState<ModuleId>(readModule);
   const [demo, setDemo] = useState(readDemo);
+  const [record, setRecord] = useState(readRecord);
   const [pathname, setPathname] = useState(window.location.pathname);
   const [navOpen, setNavOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -53,11 +62,29 @@ export function App() {
     url.pathname = '/';
     url.hash = '';
     url.searchParams.set('module', id);
+    url.searchParams.delete('fiche');
     if (withDemo) url.searchParams.set('demo', 'true');
     else url.searchParams.delete('demo');
     window.history.pushState({}, '', url);
     setSelected(id as ModuleId);
     setDemo(withDemo);
+    setRecord(null);
+    setPathname('/');
+    setNavOpen(false);
+    setPaletteOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.getElementById('content')?.focus();
+  }, []);
+
+  const openRecord = useCallback((id: number, withDemo = false) => {
+    const url = new URL('/', window.location.origin);
+    url.searchParams.set('module', 'equipment');
+    url.searchParams.set('fiche', String(id));
+    if (withDemo) url.searchParams.set('demo', 'true');
+    window.history.pushState({}, '', url);
+    setSelected('equipment');
+    setDemo(withDemo);
+    setRecord(id);
     setPathname('/');
     setNavOpen(false);
     setPaletteOpen(false);
@@ -69,6 +96,7 @@ export function App() {
     function sync() {
       setSelected(readModule());
       setDemo(readDemo());
+      setRecord(readRecord());
       setPathname(window.location.pathname);
       setNavOpen(false);
       setPaletteOpen(false);
@@ -78,8 +106,13 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    document.title = `${healthPage ? 'Santé de la plateforme' : module.name} · LabSphere`;
-  }, [healthPage, module.name]);
+    const title = healthPage
+      ? 'Santé de la plateforme'
+      : selected === 'equipment' && record !== null
+        ? 'Fiche de vie'
+        : module.name;
+    document.title = `${title} · LabSphere`;
+  }, [healthPage, module.name, record, selected]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -120,8 +153,16 @@ export function App() {
         icon: FlaskConical,
         run: () => navigate('equipment', true),
       },
+      {
+        id: 'demo-record',
+        label: 'Exemple fictif — fiche de vie et étiquette QR',
+        detail: 'Ouvrir une fiche de vie de démonstration, sans API',
+        group: 'Développement',
+        icon: FlaskConical,
+        run: () => openRecord(1, true),
+      },
     ],
-    [navigate],
+    [navigate, openRecord],
   );
 
   return (
@@ -285,13 +326,32 @@ export function App() {
             {selected === 'dashboard' && (
               <DashboardPage onNavigate={navigate} />
             )}
-            {selected === 'equipment' && (
+            {selected === 'equipment' && record !== null && (
+              <LifeRecordPage
+                key={`${record}:${demo}`}
+                id={record}
+                demo={demo}
+                onBack={() => navigate('equipment', demo)}
+              />
+            )}
+            {selected === 'equipment' && record === null && (
               <>
                 <PageHeader
                   eyebrow="MODULE · ÉQUIPEMENTS"
                   title={module.name}
                   description={module.detail}
                   icon={moduleIcons.equipment}
+                  actions={
+                    demo && (
+                      <button
+                        className="button button-secondary"
+                        type="button"
+                        onClick={() => openRecord(1, true)}
+                      >
+                        Voir une fiche de vie d’exemple
+                      </button>
+                    )
+                  }
                   meta={
                     demo ? (
                       <StatusBadge tone="warning">
@@ -304,7 +364,11 @@ export function App() {
                     )
                   }
                 />
-                {demo ? <EquipmentSearch /> : <EquipmentWorkspace />}
+                {demo ? (
+                  <EquipmentSearch />
+                ) : (
+                  <EquipmentWorkspace onOpenRecord={openRecord} />
+                )}
               </>
             )}
             {selected === 'maintenance' && <MaintenancePage />}

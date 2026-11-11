@@ -1,0 +1,348 @@
+import {
+  listCalibrations,
+  listNonConformities,
+  type Calibration,
+  type NonConformity,
+} from './calibrationApi';
+import { api, type Equipment } from './equipmentApi';
+import { listInterventions, type Intervention } from './maintenanceApi';
+import type { Tone } from './ui';
+
+/**
+ * Equipment life record (SCRUM-84): one chronology built from the equipment,
+ * maintenance and calibration contracts that already exist on the gateway.
+ * Each owning service stays authoritative; this module only reads and merges.
+ */
+
+export type LifeSource = 'maintenance' | 'calibration' | 'quality';
+
+export type LifeRecord = {
+  equipment: Equipment;
+  interventions: Intervention[];
+  calibrations: Calibration[];
+  nonConformities: NonConformity[];
+  /** Sources that could not be read (role, pole or service unavailable). */
+  unavailable: LifeSource[];
+  /** True when a source holds more entries than the 100 loaded. */
+  truncated: boolean;
+};
+
+const PAGE_SIZE = 100;
+
+export async function loadLifeRecord(
+  id: number,
+  signal?: AbortSignal,
+): Promise<LifeRecord> {
+  const [equipment, interventions, calibrations, nonConformities] =
+    await Promise.all([
+      api<Equipment>(`equipments/${id}`, { signal }),
+      settle(listInterventions({ equipmentId: id, size: PAGE_SIZE }, signal)),
+      settle(listCalibrations({ equipmentId: id, size: PAGE_SIZE }, signal)),
+      settle(listNonConformities({ equipmentId: id, size: PAGE_SIZE }, signal)),
+    ]);
+  const unavailable: LifeSource[] = [];
+  if (!interventions) unavailable.push('maintenance');
+  if (!calibrations) unavailable.push('calibration');
+  if (!nonConformities) unavailable.push('quality');
+  return {
+    equipment,
+    interventions: interventions?.items ?? [],
+    calibrations: calibrations?.items ?? [],
+    nonConformities: nonConformities?.items ?? [],
+    unavailable,
+    truncated: [interventions, calibrations, nonConformities].some(
+      (page) => page !== null && page.total > page.items.length,
+    ),
+  };
+}
+
+/** A secondary source may fail without hiding the equipment identity. */
+async function settle<T>(request: Promise<T>): Promise<T | null> {
+  try {
+    return await request;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError')
+      throw error;
+    return null;
+  }
+}
+
+export type LifeEventKind = 'identity' | LifeSource;
+
+export type LifeEvent = {
+  id: string;
+  at: string;
+  kind: LifeEventKind;
+  title: string;
+  detail?: string;
+  badge: string;
+  tone: Tone;
+  reference?: string;
+  facts: string[];
+};
+
+export const kindLabels: Record<LifeEventKind, string> = {
+  identity: 'Vie de l’appareil',
+  maintenance: 'Maintenance',
+  calibration: 'Étalonnage',
+  quality: 'Qualité',
+};
+
+const interventionStatus: Record<
+  Intervention['status'],
+  { label: string; tone: Tone }
+> = {
+  DECLAREE: { label: 'Déclarée', tone: 'info' },
+  PRISE_EN_CHARGE: { label: 'Prise en charge', tone: 'warning' },
+  EN_COURS: { label: 'En cours', tone: 'warning' },
+  RESOLUE: { label: 'Résolue', tone: 'info' },
+  VALIDEE: { label: 'Validée', tone: 'success' },
+  ANNULEE: { label: 'Annulée', tone: 'neutral' },
+};
+
+const conformity: Record<
+  Calibration['conformity'],
+  { label: string; tone: Tone }
+> = {
+  CONFORME: { label: 'Conforme', tone: 'success' },
+  NON_CONFORME: { label: 'Non conforme', tone: 'danger' },
+  NON_EVALUE: { label: 'Non évalué', tone: 'neutral' },
+};
+
+const gravity: Record<NonConformity['gravity'], { label: string; tone: Tone }> =
+  {
+    MINEURE: { label: 'Mineure', tone: 'info' },
+    MAJEURE: { label: 'Majeure', tone: 'warning' },
+    CRITIQUE: { label: 'Critique', tone: 'danger' },
+  };
+
+const dateFormat = new Intl.DateTimeFormat('fr-FR', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+});
+const numberFormat = new Intl.NumberFormat('fr-FR', {
+  maximumFractionDigits: 1,
+});
+
+/** Date-only values are read at local midnight so they sort before timestamps. */
+export function timeOf(value: string) {
+  return new Date(value.length === 10 ? `${value}T00:00:00` : value).getTime();
+}
+
+function day(value: string) {
+  const time = timeOf(value);
+  return Number.isNaN(time) ? value : dateFormat.format(time);
+}
+
+function compact(values: Array<string | false | null | undefined>) {
+  return values.filter((value): value is string => Boolean(value));
+}
+
+export function buildTimeline(record: LifeRecord): LifeEvent[] {
+  const { equipment } = record;
+  const events: LifeEvent[] = [];
+
+  if (equipment.acquisitionDate) {
+    events.push({
+      id: 'acquisition',
+      at: equipment.acquisitionDate,
+      kind: 'identity',
+      title: 'Acquisition de l’appareil',
+      badge: 'Acquisition',
+      tone: 'neutral',
+      facts: compact([
+        equipment.supplier && `Fournisseur : ${equipment.supplier}`,
+      ]),
+    });
+  }
+  if (equipment.commissionedOn) {
+    events.push({
+      id: 'commissioning',
+      at: equipment.commissionedOn,
+      kind: 'identity',
+      title: 'Mise en service',
+      badge: 'Mise en service',
+      tone: 'success',
+      facts: compact([
+        equipment.location && `Localisation : ${equipment.location}`,
+        equipment.technicalOwner &&
+          `Responsable technique : ${equipment.technicalOwner}`,
+      ]),
+    });
+  }
+
+  for (const entry of record.interventions) {
+    const corrective = entry.type === 'CORRECTIVE';
+    const status = interventionStatus[entry.status];
+    events.push({
+      id: `intervention-${entry.id}`,
+      at: entry.failureAt ?? entry.startedAt ?? entry.createdAt,
+      kind: 'maintenance',
+      title: corrective ? 'Panne déclarée' : 'Maintenance préventive',
+      detail: entry.description,
+      badge: status.label,
+      tone: corrective && status.tone !== 'success' ? 'danger' : status.tone,
+      reference: entry.code,
+      facts: compact([
+        entry.actionTaken && `Action : ${entry.actionTaken}`,
+        entry.technician && `Réalisée par : ${entry.technician}`,
+        entry.cost !== null && `Coût : ${numberFormat.format(entry.cost)} MAD`,
+        entry.downtimeHours !== null &&
+          `Indisponibilité : ${numberFormat.format(entry.downtimeHours)} h`,
+      ]),
+    });
+    if (corrective && entry.returnedToServiceAt) {
+      events.push({
+        id: `return-${entry.id}`,
+        at: entry.returnedToServiceAt,
+        kind: 'maintenance',
+        title: 'Remise en service',
+        detail: `Fin de l’intervention ${entry.code}.`,
+        badge: 'Remis en service',
+        tone: 'success',
+        reference: entry.code,
+        facts: compact([
+          entry.validatedBy && `Validée par : ${entry.validatedBy}`,
+        ]),
+      });
+    }
+  }
+
+  for (const entry of record.calibrations) {
+    const result = conformity[entry.conformity];
+    events.push({
+      id: `calibration-${entry.id}`,
+      at: entry.calibrationDate,
+      kind: 'calibration',
+      title: `Étalonnage — ${entry.calibrationType}`,
+      detail: entry.remarks ?? undefined,
+      badge: result.label,
+      tone: result.tone,
+      reference: entry.code,
+      facts: compact([
+        `Opérateur : ${entry.operator}`,
+        entry.decidedBy && `Décision : ${entry.decidedBy}`,
+        entry.nextDate && `Prochaine échéance : ${day(entry.nextDate)}`,
+        entry.certificateDocumentId !== null &&
+          `Certificat n° ${entry.certificateDocumentId}`,
+      ]),
+    });
+  }
+
+  for (const entry of record.nonConformities) {
+    const level = gravity[entry.gravity];
+    events.push({
+      id: `nc-${entry.id}`,
+      at: entry.openedAt,
+      kind: 'quality',
+      title: 'Non-conformité ouverte',
+      detail: entry.description,
+      badge: `Gravité ${level.label.toLowerCase()}`,
+      tone: level.tone,
+      reference: entry.code,
+      facts: compact([
+        `Ouverte par : ${entry.openedBy}`,
+        entry.cause && `Cause : ${entry.cause}`,
+      ]),
+    });
+    if (entry.closedAt) {
+      events.push({
+        id: `nc-closed-${entry.id}`,
+        at: entry.closedAt,
+        kind: 'quality',
+        title: 'Non-conformité clôturée',
+        badge: 'Clôturée',
+        tone: 'success',
+        reference: entry.code,
+        facts: compact([entry.closedBy && `Clôturée par : ${entry.closedBy}`]),
+      });
+    }
+  }
+
+  return events
+    .filter((event) => !Number.isNaN(timeOf(event.at)))
+    .sort((left, right) => timeOf(left.at) - timeOf(right.at));
+}
+
+export type DueLight = 'green' | 'orange' | 'red' | 'none';
+
+export type LifeStats = {
+  interventions: number;
+  corrective: number;
+  totalCost: number;
+  downtimeHours: number;
+  /** Mean time to repair, in hours; null without measured downtime. */
+  mttrHours: number | null;
+  /** Mean time between failures, in days; null without a failure or a start. */
+  mtbfDays: number | null;
+  lastCalibration: Calibration | null;
+  nextCalibrationDue: string | null;
+  dueLight: DueLight;
+  openIntervention: Intervention | null;
+  openNonConformities: number;
+};
+
+const DAY = 86_400_000;
+
+export function lifeStats(record: LifeRecord, now: Date): LifeStats {
+  const active = record.interventions.filter(
+    (entry) => entry.status !== 'ANNULEE',
+  );
+  const failures = active.filter((entry) => entry.type === 'CORRECTIVE');
+  const repaired = failures.filter((entry) => entry.downtimeHours !== null);
+  const downtimeHours = active.reduce(
+    (total, entry) => total + (entry.downtimeHours ?? 0),
+    0,
+  );
+  const start = record.equipment.commissionedOn;
+  const age = start ? (now.getTime() - timeOf(start)) / DAY : Number.NaN;
+  const lastCalibration =
+    [...record.calibrations].sort(
+      (left, right) =>
+        timeOf(right.calibrationDate) - timeOf(left.calibrationDate),
+    )[0] ?? null;
+  const nextCalibrationDue = lastCalibration?.nextDate ?? null;
+  const remaining = nextCalibrationDue
+    ? (timeOf(nextCalibrationDue) - now.getTime()) / DAY
+    : Number.NaN;
+  const open = active
+    .filter((entry) => !['VALIDEE', 'RESOLUE'].includes(entry.status))
+    .sort((left, right) => timeOf(right.createdAt) - timeOf(left.createdAt))[0];
+  return {
+    interventions: active.length,
+    corrective: failures.length,
+    totalCost: active.reduce((total, entry) => total + (entry.cost ?? 0), 0),
+    downtimeHours,
+    mttrHours:
+      repaired.length > 0
+        ? repaired.reduce(
+            (total, entry) => total + (entry.downtimeHours ?? 0),
+            0,
+          ) / repaired.length
+        : null,
+    mtbfDays:
+      failures.length > 0 && age > 0 ? Math.round(age / failures.length) : null,
+    lastCalibration,
+    nextCalibrationDue,
+    dueLight: Number.isNaN(remaining)
+      ? 'none'
+      : remaining < 0
+        ? 'red'
+        : remaining <= 30
+          ? 'orange'
+          : 'green',
+    openIntervention: open ?? null,
+    openNonConformities: record.nonConformities.filter(
+      (entry) => entry.status !== 'CLOTUREE',
+    ).length,
+  };
+}
+
+/** Direct, shareable address of a life record; this is what the QR encodes. */
+export function lifeRecordUrl(id: number, origin: string) {
+  const url = new URL('/', origin);
+  url.searchParams.set('module', 'equipment');
+  url.searchParams.set('fiche', String(id));
+  return url.href;
+}

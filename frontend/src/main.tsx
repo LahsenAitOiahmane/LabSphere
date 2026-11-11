@@ -7,6 +7,7 @@ import { App } from './App';
 import './styles.css';
 import './design.css';
 import './dashboard.css';
+import './lifeRecord.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element is missing');
