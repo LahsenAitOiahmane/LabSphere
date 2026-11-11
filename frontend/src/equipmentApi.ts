@@ -1,4 +1,6 @@
-import { accessToken } from './auth';
+import { api } from './gateway';
+
+export { api } from './gateway';
 
 export const states = [
   'FONCTIONNEL',
@@ -40,42 +42,6 @@ export type Page = {
   page: number;
   size: number;
 };
-
-export async function api<T>(
-  path: string,
-  options: RequestInit = {},
-): Promise<T> {
-  const token = await accessToken();
-  const headers = new Headers(options.headers);
-  headers.set('Authorization', `Bearer ${token}`);
-  if (options.body) headers.set('Content-Type', 'application/json');
-  let response: Response;
-  try {
-    response = await fetch('/api/v1/' + path, { ...options, headers });
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError')
-      throw error;
-    throw new Error(
-      'API inaccessible. Vérifiez la gateway et le service équipements.',
-      { cause: error },
-    );
-  }
-  if (!response.ok) {
-    const problem = (await response.json().catch(() => ({}))) as {
-      detail?: string;
-    };
-    const message =
-      response.status === 401
-        ? 'Session expirée. Reconnectez-vous.'
-        : response.status === 409
-          ? 'Conflit : rechargez la fiche avant de réessayer (version ou doublon).'
-          : problem.detail || `La requête a échoué (HTTP ${response.status}).`;
-    throw new Error(message);
-  }
-  return response.status === 204
-    ? (undefined as T)
-    : (response.json() as Promise<T>);
-}
 
 export async function references(
   catalog: 'poles' | 'types',

@@ -67,7 +67,8 @@ services. The host Nginx HTTPS edge is **not another Docker container**. Azure B
 Storage is a managed Azure service, **not a thirteenth container**.
 
 Current source: **Java 21 / Spring Boot 4.1.2**, Maven wrapper; **React 19 /
-TypeScript / Vite**, CSS and IBM Plex Sans; Docker Compose on Ubuntu 24.04 Azure VM.
+TypeScript / Vite**, CSS, IBM Plex Sans and Satoshi display headings; Docker
+Compose on Ubuntu 24.04 Azure VM.
 Exact dependency versions and security overrides live in [pom.xml](pom.xml),
 [frontend/package.json](frontend/package.json) and the committed lockfile.
 Azure/Blob and Boot 4 supersede older OCI/MinIO/Boot3 proposals:
@@ -400,6 +401,9 @@ Exact-source Linux CI passes; each teammate must validate their own laptop.
 
 1. Read requirements, [page/service inventory](docs/strategy/01-pages-and-microservices.md)
    and [visual design](docs/strategy/05-frontend-design.md); check your Jira criteria.
+   The 2026-11-10 increment is documented in the [UI redesign](docs/frontend/ui-redesign.md),
+   [free component audit](docs/frontend/component-library-audit.md) and
+   [Documents/Notifications mock scope](docs/frontend/documents-notifications-mocks.md).
 2. Start local dependencies/backend only when the task needs real integration.
    For isolated UI work, use explicit test fixtures; never present fixtures as
    real laboratory data, live KPIs or successful backend integration.
@@ -428,14 +432,18 @@ npm.cmd audit --audit-level=high
 ```
 
 Use `npm.cmd run format` to fix formatting and `npm.cmd run test:watch` for local
-iteration. Current coverage measures `App.tsx`, `HealthPage.tsx` and `health.ts`,
-with 80% lines/branches/functions/statements required. Extend coverage scope for
-new production components instead of leaving them unmeasured. This is not a
+iteration. Current coverage measures the shell, equipment register,
+gateway/query/session layers, shared UI and motion primitives, and the maintenance,
+calibration, stock, documents and notification screens, with 80%
+lines/branches/functions/statements required. Extend coverage scope for new
+production components instead of leaving them unmeasured. This is not a
 whole-product E2E or accessibility certification.
 
-React Router, Tailwind, TanStack Query, React Hook Form, Zod, charts, Playwright
-and Storybook in strategy documents are proposals, not currently installed tools.
-Choose additions with compatibility, purpose, tests and owner review.
+The overview motion layer uses installed free libraries: GSAP, Motion, Anime.js,
+Lenis and Lucide. React Router, Tailwind, shadcn/ui, TanStack Query, React Hook
+Form, Zod, charts, Storybook and a Playwright test suite in strategy documents are
+still proposals, not installed application dependencies. Choose additions with
+compatibility, purpose, tests and owner review.
 
 ## Backend and microservice developer guide
 
@@ -648,6 +656,7 @@ planned feature is not implemented because the Markdown exists.
 | 5. How do I collaborate safely?        | [Branch ownership](docs/github/branch-access-policy.md), [Jira integration](docs/github/jira-github-automation.md), [PR template](.github/pull_request_template.md) |
 | 6. What must pass?                     | [Build/coverage policy](build-config/README.md), [SAST policy](build-config/security/README.md), actual [.github/workflows](.github/workflows/)                     |
 | How do maintenance and calibration work? | [PR #48 backend review](docs/reviews/2026-11-08-pr48-backend-review.md), including service contracts, local verification and Azure integration gaps |
+| How was the frontend redesigned? | [UI redesign](docs/frontend/ui-redesign.md), [free component audit](docs/frontend/component-library-audit.md), [Documents/Notifications mock scope](docs/frontend/documents-notifications-mocks.md), [journal](docs/journal/2026-11-10-frontend-redesign-and-module-screens.md) |
 | 7. How does Azure run?                 | [VM dependencies](infra/compose/README.md), [delivery](infra/delivery/README.md), [HTTPS/health](infra/edge/README.md)                                              |
 | 8. How are data/operations handled?    | [Blob](docs/azure/blob-storage-setup.md), [backups](docs/azure/postgres-backup-runbook.md), [budget alerts](docs/azure/budget-alerts-setup.md)                      |
 | 9. What was actually done?             | [Task journals](docs/journal/), [reports](docs/reports/), [Jira evidence index](docs/reports/2026-10-16-jira-evidence-index.md), latest Jira/Confluence checkpoint  |
