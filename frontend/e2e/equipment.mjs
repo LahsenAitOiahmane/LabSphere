@@ -13,7 +13,7 @@ const page = await context.newPage();
 page.setDefaultTimeout(30000);
 const name = `E2E Raman ${Date.now()}`;
 async function signIn(username) {
-  await page.goto('http://localhost:5173/');
+  await page.goto('http://localhost:5173/?module=equipment');
   await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
   await page.locator('#username').fill(username);
   const password = await readFile(
