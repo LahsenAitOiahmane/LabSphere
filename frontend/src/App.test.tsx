@@ -6,9 +6,20 @@ vi.mock('./EquipmentWorkspace', () => ({
   EquipmentWorkspace: () => <p>Registre connecté</p>,
 }));
 
+vi.mock('./OverviewPage', () => ({
+  OverviewPage: () => <h1>Vue d’ensemble</h1>,
+}));
+
 afterEach(() => window.history.replaceState({}, '', '/'));
 
 describe('LabSphere development shell', () => {
+  it('shows the redesigned overview at the public root', () => {
+    render(<App />);
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Vue d’ensemble' }),
+    ).toBeInTheDocument();
+  });
+
   it('keeps navigation in the URL and responds to browser history', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Stocks' }));
@@ -36,6 +47,7 @@ describe('LabSphere development shell', () => {
     ).toBeInTheDocument();
   });
   it('opens the connected equipment workspace', () => {
+    window.history.replaceState({}, '', '/?module=equipment');
     render(<App />);
     expect(
       screen.getByRole('heading', { level: 1, name: 'Équipements' }),

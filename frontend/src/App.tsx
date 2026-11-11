@@ -1,85 +1,235 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
+import {
+  Activity,
+  Command,
+  FlaskConical,
+  Menu,
+  Search,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
+import { CalibrationPage } from './CalibrationPage';
+import { CommandPalette, type CommandItem } from './CommandPalette';
+import { DocumentsPage, NotificationsPage } from './DocumentsPage';
 import { EquipmentSearch } from './EquipmentSearch';
-import { fr } from './i18n/fr';
-import { HealthPage } from './HealthPage';
 import { EquipmentWorkspace } from './EquipmentWorkspace';
-import { Icon } from './Icon';
+import { HealthPage } from './HealthPage';
+import { MaintenancePage } from './MaintenancePage';
+import { ModuleIcon, moduleIcons } from './ModuleIcon';
+import { OverviewPage } from './OverviewPage';
+import { StockPage } from './StockPage';
+import { fr } from './i18n/fr';
+import { PageHeader, StatusBadge } from './ui';
+
+type ModuleId = (typeof fr.modules)[number]['id'];
+
+function readModule(): ModuleId {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('module');
+  if (id === null && params.get('demo') !== 'true') return 'overview';
+  return (fr.modules.find((entry) => entry.id === id)?.id ??
+    'equipment') as ModuleId;
+}
+
+function readDemo() {
+  return new URLSearchParams(window.location.search).get('demo') === 'true';
+}
 
 export function App() {
-  const [selected, setSelected] = useState<string>(
-    () =>
-      fr.modules.find(
-        (entry) =>
-          entry.id ===
-          new URLSearchParams(window.location.search).get('module'),
-      )?.id ?? 'equipment',
-  );
+  const [selected, setSelected] = useState<ModuleId>(readModule);
+  const [demo, setDemo] = useState(readDemo);
   const [pathname, setPathname] = useState(window.location.pathname);
+  const [navOpen, setNavOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const healthPage = pathname.replace(/\/$/, '') === '/health';
-  const demo =
-    new URLSearchParams(window.location.search).get('demo') === 'true';
   const module = fr.modules.find((entry) => entry.id === selected)!;
 
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
+
+  const navigate = useCallback((id: string, withDemo = false) => {
+    const url = new URL(window.location.href);
+    url.pathname = '/';
+    url.hash = '';
+    url.searchParams.set('module', id);
+    if (withDemo) url.searchParams.set('demo', 'true');
+    else url.searchParams.delete('demo');
+    window.history.pushState({}, '', url);
+    setSelected(id as ModuleId);
+    setDemo(withDemo);
+    setPathname('/');
+    setNavOpen(false);
+    setPaletteOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.getElementById('content')?.focus();
+  }, []);
+
   useEffect(() => {
-    function syncModule() {
+    function sync() {
+      setSelected(readModule());
+      setDemo(readDemo());
       setPathname(window.location.pathname);
-      const id = new URLSearchParams(window.location.search).get('module');
-      setSelected(
-        fr.modules.find((entry) => entry.id === id)?.id ?? 'equipment',
-      );
+      setNavOpen(false);
+      setPaletteOpen(false);
     }
-    window.addEventListener('popstate', syncModule);
-    return () => window.removeEventListener('popstate', syncModule);
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
   }, []);
 
   useEffect(() => {
     document.title = `${healthPage ? 'Santé de la plateforme' : module.name} · LabSphere`;
   }, [healthPage, module.name]);
 
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen((value) => !value);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const commandItems: CommandItem[] = useMemo(
+    () => [
+      ...fr.modules.map((entry) => ({
+        id: entry.id,
+        label: entry.name,
+        detail: entry.detail,
+        group: 'Module',
+        icon: moduleIcons[entry.id] ?? FlaskConical,
+        run: () => navigate(entry.id),
+      })),
+      {
+        id: 'health',
+        label: 'Santé de la plateforme',
+        detail: 'Disponibilité des services et de la gateway',
+        group: 'Plateforme',
+        icon: Activity,
+        run: () => {
+          window.location.href = '/health';
+        },
+      },
+      {
+        id: 'demo',
+        label: 'Exemples fictifs — équipements',
+        detail: 'Ouvrir la recherche de démonstration, sans API',
+        group: 'Développement',
+        icon: FlaskConical,
+        run: () => navigate('equipment', true),
+      },
+    ],
+    [navigate],
+  );
+
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${navOpen ? 'nav-open' : ''}`}>
       <a className="skip-link" href="#content">
         {fr.skip}
       </a>
-      <aside className="sidebar">
-        <div className="brand">
+
+      <header className="mobile-bar">
+        <button
+          className="icon-button mobile-menu"
+          type="button"
+          aria-label="Ouvrir la navigation"
+          aria-expanded={navOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setNavOpen(true)}
+        >
+          <Menu size={22} />
+        </button>
+        <a
+          className="mobile-brand"
+          href="/?module=overview"
+          onClick={(event) => {
+            event.preventDefault();
+            navigate('overview');
+          }}
+        >
           <span className="brand-mark" aria-hidden="true">
-            <Icon name="calibration" />
+            <FlaskConical size={20} />
           </span>
-          {fr.brand}
+          LabSphere
+        </a>
+        <button
+          className="icon-button"
+          type="button"
+          aria-label="Ouvrir la palette de commandes"
+          onClick={() => setPaletteOpen(true)}
+        >
+          <Search size={20} />
+        </button>
+      </header>
+
+      {navOpen && (
+        <button
+          className="nav-scrim"
+          type="button"
+          aria-label="Fermer la navigation"
+          onClick={() => setNavOpen(false)}
+        />
+      )}
+
+      <aside className="sidebar" id="primary-navigation">
+        <div className="sidebar-brand-row">
+          <a
+            className="brand"
+            href="/?module=overview"
+            onClick={(event) => {
+              event.preventDefault();
+              navigate('overview');
+            }}
+          >
+            <span className="brand-mark" aria-hidden="true">
+              <FlaskConical size={22} />
+            </span>
+            {fr.brand}
+          </a>
+          <button
+            className="icon-button sidebar-close"
+            type="button"
+            aria-label="Fermer la navigation"
+            onClick={() => setNavOpen(false)}
+          >
+            <X size={20} />
+          </button>
         </div>
         <p className="institution">{fr.institution}</p>
         <p className="nav-label">ESPACE LABORATOIRE</p>
         <nav aria-label={fr.navigation}>
-          {fr.modules.map((entry) =>
-            healthPage ? (
-              <a key={entry.id} href={`/?module=${entry.id}`}>
-                <Icon name={entry.id} />
-                {entry.name}
-              </a>
-            ) : (
-              <button
-                key={entry.id}
-                type="button"
-                aria-current={selected === entry.id ? 'page' : undefined}
-                onClick={() => {
-                  const url = new URL(window.location.href);
-                  url.searchParams.set('module', entry.id);
-                  window.history.pushState({}, '', url);
-                  setSelected(entry.id);
-                  document.getElementById('content')?.focus();
-                }}
-              >
-                <Icon name={entry.id} />
-                {entry.name}
-              </button>
-            ),
-          )}
-          <a href="/health" aria-current={healthPage ? 'page' : undefined}>
-            <Icon name="health" />
-            Santé de la plateforme
+          {fr.modules.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              aria-current={
+                !healthPage && selected === entry.id ? 'page' : undefined
+              }
+              onClick={() => navigate(entry.id)}
+            >
+              <ModuleIcon name={entry.id} />
+              <span>{entry.name}</span>
+            </button>
+          ))}
+          <a
+            href="/health"
+            aria-current={healthPage ? 'page' : undefined}
+            onClick={() => setNavOpen(false)}
+          >
+            <ModuleIcon name="health" />
+            <span>Santé de la plateforme</span>
           </a>
         </nav>
+        <div className="sidebar-card">
+          <span className="sidebar-card-icon">
+            <ShieldCheck size={18} />
+          </span>
+          <div>
+            <strong>4 services connectés</strong>
+            <small>Gateway authentifiée · Keycloak</small>
+          </div>
+        </div>
         <div className="sidebar-footer">
           <span className="lab-avatar">CU</span>
           <div>
@@ -88,6 +238,7 @@ export function App() {
           </div>
         </div>
       </aside>
+
       <main id="content" tabIndex={-1}>
         <header className="workspace-header">
           <span className="breadcrumb">
@@ -96,65 +247,76 @@ export function App() {
               {healthPage ? 'Santé de la plateforme' : module.name}
             </strong>
           </span>
-          <span className="environment">{fr.environment}</span>
+          <div className="topbar-actions">
+            <button
+              className="palette-trigger"
+              type="button"
+              aria-label="Rechercher un module ou une action"
+              onClick={() => setPaletteOpen(true)}
+            >
+              <Search size={16} />
+              <span>Rechercher…</span>
+              <kbd>
+                <Command size={12} /> K
+              </kbd>
+            </button>
+            <span className="environment">{fr.environment}</span>
+            <span className="topbar-avatar" aria-hidden="true">
+              CU
+            </span>
+          </div>
         </header>
-        <div className="workspace">
-          {healthPage ? (
+
+        {healthPage ? (
+          <div className="workspace">
             <HealthPage />
-          ) : (
-            <>
-              <div className="page-heading">
-                <div>
-                  <p className="eyebrow">LABSPHERE / GESTION DU LABORATOIRE</p>
-                  <h1>{module.name}</h1>
-                  <p className="page-description">{module.detail}</p>
-                </div>
-                <span className="heading-emblem">
-                  <Icon name={selected} />
-                </span>
-              </div>
-              {(selected !== 'equipment' || demo) && (
-                <section className="status-rail" aria-label={fr.connection}>
-                  <span className="status-symbol" aria-hidden="true">
-                    !
-                  </span>
-                  <div>
-                    <h2>{fr.connection}</h2>
-                    <p>{fr.connectionDetail}</p>
-                  </div>
-                </section>
-              )}
-              {selected === 'equipment' ? (
-                demo ? (
-                  <EquipmentSearch />
-                ) : (
-                  <EquipmentWorkspace />
-                )
-              ) : (
-                <section className="work-area" aria-labelledby="module-status">
-                  <div className="register-lines" aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
-                  </div>
-                  <span className="module-icon">
-                    <Icon name={selected} />
-                  </span>
-                  <h2 id="module-status">{fr.emptyTitle}</h2>
-                  <p>{fr.emptyDescription}</p>
-                  <a className="module-link" href="/?module=equipment">
-                    Accéder au registre équipements <Icon name="arrow" />
-                  </a>
-                </section>
-              )}
-              <section className="next-step">
-                <h2>{fr.next}</h2>
-                <p>{fr.nextDetail}</p>
-              </section>
-            </>
-          )}
-        </div>
+          </div>
+        ) : selected === 'overview' ? (
+          <OverviewPage onNavigate={navigate} />
+        ) : (
+          <motion.div
+            className="workspace"
+            key={selected}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, ease: 'easeOut' }}
+          >
+            {selected === 'equipment' && (
+              <>
+                <PageHeader
+                  eyebrow="MODULE · ÉQUIPEMENTS"
+                  title={module.name}
+                  description={module.detail}
+                  icon={moduleIcons.equipment}
+                  meta={
+                    demo ? (
+                      <StatusBadge tone="warning">
+                        Jeu d’exemples fictifs · aucune API appelée
+                      </StatusBadge>
+                    ) : (
+                      <StatusBadge tone="success">
+                        Registre connecté à PostgreSQL
+                      </StatusBadge>
+                    )
+                  }
+                />
+                {demo ? <EquipmentSearch /> : <EquipmentWorkspace />}
+              </>
+            )}
+            {selected === 'maintenance' && <MaintenancePage />}
+            {selected === 'calibration' && <CalibrationPage />}
+            {selected === 'stock' && <StockPage />}
+            {selected === 'document' && <DocumentsPage />}
+            {selected === 'notification' && <NotificationsPage />}
+          </motion.div>
+        )}
       </main>
+
+      <CommandPalette
+        open={paletteOpen}
+        items={commandItems}
+        onClose={closePalette}
+      />
     </div>
   );
 }
