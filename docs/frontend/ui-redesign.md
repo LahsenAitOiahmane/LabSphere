@@ -72,6 +72,13 @@ sizes.
 ## Shell and navigation
 
 - 268px sticky sidebar on desktop; slide-in drawer with scrim below 860px.
+- The sidebar, mobile menu, command palette and search triggers stay hidden until
+  Keycloak reports an authenticated session. Anonymous visitors see the public
+  overview, the Health page and a sign-in action instead.
+- The mobile drawer closes with its X, the scrim, Escape or a module selection.
+  It locks body scrolling while open and uses `inert`/`aria-hidden` when closed
+  so keyboard and screen-reader users cannot reach off-screen links. Focus moves
+  to the X on open and returns to the menu button on close.
 - Top bar with breadcrumb, search trigger, environment label and avatar.
 - `Cmd/Ctrl+K` opens the command palette; Escape closes it and focus returns to
   the trigger.
@@ -140,8 +147,9 @@ Mutation safety follows the contracts:
 - Role checks in the UI are convenience only; the API remains authoritative.
 
 `AuthGate` shows a session-loading state, a Keycloak sign-in screen when anonymous,
-and a retryable problem panel when the session cannot be established. No business
-data is rendered before authentication.
+and a retryable problem panel when the session cannot be established. The shell
+also hides its navigation and palette until the session is authenticated, and no
+business data is rendered before authentication.
 
 ## State coverage
 

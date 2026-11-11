@@ -130,6 +130,10 @@ button:disabled {
   background: var(--canvas);
 }
 
+.app-shell-public {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .sidebar {
   position: sticky;
   inset-block-start: 0;
@@ -682,6 +686,30 @@ button:disabled {
 .icon-button:hover {
   background: rgba(15, 45, 41, 0.06);
   border-color: var(--line);
+}
+
+.mobile-session {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  color: var(--teal);
+}
+
+.session-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.mobile-login {
+  min-block-size: 36px;
+  padding-inline: 10px;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 /* ------------------------------------------------------------------ forms */

@@ -1,8 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { HealthPage } from './HealthPage';
 import { services } from './health';
+import { useSession } from './useSession';
+
+vi.mock('./useSession', () => ({ useSession: vi.fn() }));
 
 const response = (state = 'up') => ({
   ok: true,
@@ -10,6 +13,16 @@ const response = (state = 'up') => ({
     checkedAt: new Date().toISOString(),
     services: services.map(([id]) => ({ id, status: state })),
   }),
+});
+
+beforeEach(() => {
+  vi.mocked(useSession).mockReturnValue({
+    status: 'authenticated',
+    roles: ['LABORATORY_MANAGER'],
+    signIn: vi.fn(),
+    signOut: vi.fn(),
+    retry: vi.fn(),
+  });
 });
 
 afterEach(() => {

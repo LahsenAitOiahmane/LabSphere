@@ -89,6 +89,18 @@ register was treated as the screen to preserve and upgrade around. `main` was at
   calibration measures/signature/CAPA and stock movements.
 - Ran Prettier over `frontend/src`; the final format check passes.
 
+### Authenticated shell and mobile drawer
+
+- The sidebar, mobile menu, palette trigger and command palette now render only
+  after `useSession()` reports an authenticated session. Anonymous visitors keep
+  the public overview, `/health` and a sign-in or retry action.
+- Documents and Notifications opened directly are wrapped in `AuthGate`.
+- The mobile drawer closes from its X, the scrim, Escape or a module selection.
+  It locks body scrolling while open and exposes `inert`/`aria-hidden` when
+  closed so off-screen links cannot receive focus.
+- Added tests for anonymous navigation hiding and both drawer close paths; the
+  App and Health tests now mock an authenticated session.
+
 ## Validation
 
 From `frontend/`:
@@ -97,7 +109,7 @@ From `frontend/`:
 npm run typecheck      pass
 npm run lint           pass (0 warnings)
 npm run format:check   pass
-npm test               21 files, 143 tests, pass
+npm test               21 files, 145 tests, pass
 npm run build          pass (Vite 8.3.4)
 npm audit --audit-level=high  pass; 13 moderate dev-dependency advisories remain
 ```
@@ -105,10 +117,10 @@ npm audit --audit-level=high  pass; 13 moderate dev-dependency advisories remain
 Coverage:
 
 ```text
-Statements  90.34%
-Branches    85.39%
-Functions   89.72%
-Lines       91.00%
+Statements  90.90%
+Branches    86.14%
+Functions   90.44%
+Lines       91.52%
 ```
 
 The production build emits one main JS chunk of about 715kB (229kB gzip). Vite
