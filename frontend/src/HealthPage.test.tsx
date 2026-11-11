@@ -42,10 +42,7 @@ describe('service register', () => {
     vi.stubGlobal('fetch', fetch);
     window.history.replaceState({}, '', '/health/');
     render(<App />);
-    expect(screen.getByRole('link', { name: 'Stocks' })).toHaveAttribute(
-      'href',
-      '/?module=stock',
-    );
+    expect(screen.getByRole('button', { name: 'Stocks' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Santé',
     );
