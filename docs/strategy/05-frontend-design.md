@@ -6,22 +6,32 @@ LabSphere is an instrument-control room in software: precise, calm and evidence-
 
 ## Design tokens
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| Canvas | `#F5F7F8` | `#101617` | app background |
-| Surface | `#FFFFFF` | `#182123` | panels and tables |
-| Ink | `#15252A` | `#E9F0F1` | primary text |
-| Muted | `#607278` | `#A8B7BA` | secondary text |
-| Lab teal | `#087F73` | `#53C7B7` | focus/action/selected |
-| Cobalt | `#2357A5` | `#79A7EE` | links and information |
-| Amber | `#B56A00` | `#F1B95B` | due soon/warning |
-| Red | `#B4232D` | `#FF8C95` | blocked/expired/danger |
-| Green | `#167446` | `#68D39A` | compliant/available |
-| Border | `#CAD5D8` | `#344449` | structure |
+| Token    | Light     | Dark      | Use                    |
+| -------- | --------- | --------- | ---------------------- |
+| Canvas   | `#F5F7F8` | `#101617` | app background         |
+| Surface  | `#FFFFFF` | `#182123` | panels and tables      |
+| Ink      | `#15252A` | `#E9F0F1` | primary text           |
+| Muted    | `#607278` | `#A8B7BA` | secondary text         |
+| Lab teal | `#087F73` | `#53C7B7` | focus/action/selected  |
+| Cobalt   | `#2357A5` | `#79A7EE` | links and information  |
+| Amber    | `#B56A00` | `#F1B95B` | due soon/warning       |
+| Red      | `#B4232D` | `#FF8C95` | blocked/expired/danger |
+| Green    | `#167446` | `#68D39A` | compliant/available    |
+| Border   | `#CAD5D8` | `#344449` | structure              |
 
 Traffic lights always combine color, icon and text; never color alone. Body contrast targets WCAG 2.1 AA. Focus is a 2px teal ring with 2px offset.
 
 Typography: **IBM Plex Sans** for UI and data, with system fallback; **IBM Plex Mono** only for equipment codes, hashes and trace IDs. Base 16px/1.5; 14px dense tables; 20/25/32px headings. Maximum prose line length 72 characters.
+
+### 2026-11-10 implementation note
+
+The public overview now adds **Satoshi** for display headings, GSAP/Anime.js for
+staged entrance and metrics, Lenis for opt-in smooth scrolling, and Motion for
+module transitions. Operational screens keep IBM Plex Sans, native scrolling and
+no scroll-reveal sequence; `prefers-reduced-motion` disables the motion layer. The
+component audit, tokens and screen inventory are recorded in
+[the UI redesign note](../frontend/ui-redesign.md) and
+[the component-library audit](../frontend/component-library-audit.md).
 
 Spacing uses 4, 8, 12, 16, 24, 32 and 48px. Radii: 4px controls, 8px panels, pill only for compact statuses. Borders create hierarchy; shadows are reserved for overlays.
 
@@ -71,4 +81,3 @@ Feature folders contain route, components, hooks, schema, tests and API adapter.
 Budgets: initial route JS under 250 KiB gzip where achievable, lazy-load charts/editors, LCP under 2.5s on the agreed test device, CLS under 0.1, Lighthouse performance above 85. Each page needs Storybook states or equivalent fixtures, unit/component tests, axe checks, and critical-flow Playwright coverage.
 
 The design is specific to laboratory evidence: dense registers, restrained scientific color, exact codes and the causal status rail. It avoids a generic rounded-card dashboard and ornamental animation.
-
