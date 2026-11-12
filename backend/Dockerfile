@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jre-jammy@sha256:f04fb34e053148344e83317976114ec3f37e4b830ec8bdab5a2fe3cecd7d010b AS runtime-base
+FROM eclipse-temurin:26-jre-jammy@sha256:788e9c50c5946c0701c12d9e87a6c1399060b35f6d7bb574b529a0c5fb19002a AS runtime-base
 # Keep the reusable runtime aligned with the VM delivery image's security fixes.
 RUN apt-get update -o Acquire::Retries=0 \
     && apt-get -o Acquire::Retries=0 install -y --no-install-recommends --only-upgrade libssl3 libbrotli1 apt libapt-pkg6.0 \
