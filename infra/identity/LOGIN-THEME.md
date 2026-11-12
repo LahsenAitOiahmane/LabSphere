@@ -22,17 +22,23 @@ The private master realm's appearance/configuration is not changed.
 | theme.properties | Parent, native stylesheet first, custom stylesheet second, local favicon and locales |
 | footer.ftl | Supported footer-only extension; escaped localized text, no form/action override |
 | messages/messages_fr.properties, messages_en.properties | LabSphere name, heading, sign-in label and institution/help text |
-| resources/css/labsphere-v3.css | App palette, spacing, native controls, visible focus, mobile and reduced-motion rules |
+| resources/css/labsphere-v4.css | Split layout (laboratory photograph + form panel), app palette, native controls, visible focus, mobile banner and reduced-motion rules |
+| resources/img/labsphere-lab.jpg | Local copy of the frontend laboratory photograph (`frontend/public/media/lab-hero.jpg`) |
 | resources/img/labsphere-mark.svg | Same calibration icon geometry used by the frontend brand |
 | resources/fonts/*.woff2 and OFL.txt | Three Latin weights from pinned @fontsource/ibm-plex-sans5.3.0, SIL OFL1.1 |
 
-Tokens match the frontend: teal#087f73, hover#076b61, ink#15252a,
-background#f3f6fa, white, border#e0e7ee. Muted#526477 retains readable contrast.
-Controls are at least44px tall; inputs16px; no animated hero or remote assets.
-Native password/error/help text is not hidden. Do not copy the whole upstream
-template just to change appearance; inspect inheritance when upgrading Keycloak.
-Version asset filenames when changing cached resources; leave production theme
-caching enabled. This theme deliberately follows the application's light palette.
+Since v4 (2026-11-12) the page is split: the laboratory photograph under the
+application's deep green (#0b2321) on the left with a short French welcome and
+the institution label, the native form on a white panel on the right. Below
+1024px the photograph becomes a 176px banner above the form. Tokens match the
+redesigned frontend: teal#0f7a6b, hover#0b6357, ink#121a18, muted#5b6763,
+field border#cfd6d3, line#e3e7e5. Controls are at least46px tall, inputs16px,
+no animation or remote assets. Native password/error/help text is not hidden.
+The welcome text is decorative CSS content and stays French in the English
+locale (the realm default is French); the form, errors and help stay localized.
+Do not copy the whole upstream template just to change appearance; inspect
+inheritance when upgrading Keycloak. Version asset filenames when changing
+cached resources; leave production theme caching enabled.
 
 ## Local developers and fresh environments
 
@@ -113,6 +119,8 @@ identity service, registry, domain or licence. Existing VM/storage/network and C
 usage apply. Production CAC identities remain a separate SCRUM-125 prerequisite.
 
 Execution/results: [task journal](../../docs/journal/2026-11-05-customize-keycloak-login.md).
-Visual evidence: [normal desktop side panel](../../docs/reports/login-theme/2026-11-05-desktop.jpg)
-and [390px mobile form](../../docs/reports/login-theme/2026-11-05-mobile.jpg).
+Visual evidence (v4): [desktop split layout](../../docs/reports/login-theme/2026-11-12-desktop.jpg)
+and [390px mobile banner](../../docs/reports/login-theme/2026-11-12-mobile.jpg).
+Earlier v3: [desktop](../../docs/reports/login-theme/2026-11-05-desktop.jpg),
+[mobile](../../docs/reports/login-theme/2026-11-05-mobile.jpg).
 Upstream: [supported theme inheritance](https://www.keycloak.org/ui-customization/themes).

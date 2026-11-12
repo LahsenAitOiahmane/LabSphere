@@ -1,0 +1,416 @@
+/*
+ * LabSphere sign-in, v4. Appearance only: the Keycloak 26.8 forms, password,
+ * MFA, error and recovery behaviour are inherited unchanged. Every asset is
+ * served from this theme; no remote font, script or image.
+ *
+ * Desktop: laboratory photograph on the left, the form on a white panel on
+ * the right. Small screens: the photograph becomes a banner above the form.
+ * Colours match the web application (teal accent, deep laboratory green).
+ */
+@font-face {
+  font-family: 'LabSphere Plex';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'LabSphere Plex';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'LabSphere Plex';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light;
+  --labsphere-ink: #121a18;
+  --labsphere-muted: #5b6763;
+  --labsphere-line: #e3e7e5;
+  --labsphere-field: #cfd6d3;
+  --labsphere-teal: #0f7a6b;
+  --labsphere-hover: #0b6357;
+  --labsphere-deep: #0b2321;
+  --labsphere-accent: #5eead4;
+  --pf-v5-global--FontFamily--text: 'LabSphere Plex', system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: 'LabSphere Plex', system-ui, sans-serif;
+  --pf-v5-global--primary-color--100: var(--labsphere-teal);
+  --pf-v5-global--primary-color--200: var(--labsphere-hover);
+  --pf-v5-global--active-color--100: var(--labsphere-teal);
+  --pf-v5-global--link--Color: var(--labsphere-teal);
+  --pf-v5-global--link--Color--hover: var(--labsphere-hover);
+  --pf-v5-global--Color--100: var(--labsphere-ink);
+  --pf-v5-global--Color--200: var(--labsphere-muted);
+  --keycloak-card-top-color: transparent;
+}
+
+html.login-pf {
+  min-height: 100%;
+  background: #ffffff;
+}
+
+body#keycloak-bg {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto;
+  background: #ffffff;
+  color: var(--labsphere-ink);
+  font-family: 'LabSphere Plex', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --------------------------------------------------------- page layout */
+
+.pf-v5-c-login {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(440px, 1fr);
+  align-items: stretch;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0;
+  background: #ffffff;
+}
+
+/* Left: laboratory photograph under the application's deep green. */
+.pf-v5-c-login::before {
+  content: '';
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 100%;
+  background:
+    linear-gradient(
+      180deg,
+      rgb(11 35 33 / 25%) 0%,
+      rgb(11 35 33 / 45%) 45%,
+      rgb(11 35 33 / 94%) 100%
+    ),
+    linear-gradient(100deg, rgb(15 122 107 / 45%), transparent 65%),
+    url('../img/labsphere-lab.jpg') center 35% / cover no-repeat,
+    var(--labsphere-deep);
+}
+
+/* Institution label, top-left of the photograph. */
+.pf-v5-c-login::after {
+  content: 'CAC · Université Cadi Ayyad';
+  position: absolute;
+  top: 40px;
+  inset-inline-start: 56px;
+  padding: 6px 14px;
+  color: #e6fbf6;
+  border: 1px solid rgb(94 234 212 / 40%);
+  border-radius: 999px;
+  background: rgb(11 35 33 / 45%);
+  font-size: 13px;
+  font-weight: 500;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+/* Welcome text over the photograph (decorative; the realm default is French). */
+body#keycloak-bg {
+  position: relative;
+}
+
+body#keycloak-bg::before,
+body#keycloak-bg::after {
+  position: absolute;
+  inset-inline-start: 56px;
+  z-index: 1;
+  width: min(44vw, 580px);
+  pointer-events: none;
+}
+
+body#keycloak-bg::before {
+  content: 'Le suivi des équipements du laboratoire';
+  bottom: 132px;
+  color: #ffffff;
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+}
+
+body#keycloak-bg::after {
+  content: 'Registre, maintenances, étalonnages et stocks du Centre d’Analyses et de Caractérisation, réunis dans un seul espace sécurisé.';
+  bottom: 56px;
+  color: rgb(255 255 255 / 80%);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Right: the form, on a calm white panel. */
+.pf-v5-c-login__container {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'header' 'main';
+  row-gap: 36px;
+  width: min(100%, 440px);
+  min-width: 0;
+  margin: 0 auto;
+  padding: 56px 40px;
+}
+
+/* ------------------------------------------------------------- brand */
+
+#kc-header {
+  padding: 0;
+  margin: 0;
+}
+
+#kc-header-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 0;
+  color: var(--labsphere-ink) !important;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: none;
+  letter-spacing: -0.3px;
+}
+
+#kc-header-wrapper::before {
+  content: '';
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 10px;
+  background: url('../img/labsphere-mark.svg') center / contain no-repeat;
+}
+
+/* ------------------------------------------------------------- card */
+
+.pf-v5-c-login__main {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+}
+
+.pf-v5-c-login__main-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 0 0 28px;
+  border-top: 0;
+}
+
+#kc-page-title {
+  margin: 0;
+  color: var(--labsphere-ink);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control {
+  --pf-v5-c-form-control--BorderRadius: 999px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.pf-v5-c-login__main-header-utilities select {
+  min-height: 36px;
+  padding-inline: 12px 32px;
+  font-size: 14px;
+}
+
+.pf-v5-c-login__main-body {
+  padding: 0;
+}
+
+/* ------------------------------------------------------------- form */
+
+.pf-v5-c-form {
+  row-gap: 20px;
+}
+
+.pf-v5-c-form__label,
+.pf-v5-c-form__label-text {
+  color: var(--labsphere-ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BorderColor: var(--labsphere-field);
+  --pf-v5-c-form-control--BorderRadius: 8px;
+  --pf-v5-c-form-control--focus--BorderBottomColor: var(--labsphere-teal);
+  --pf-v5-c-form-control--hover--BorderBottomColor: var(--labsphere-teal);
+  font-family: inherit;
+  border-radius: 8px;
+}
+
+.pf-v5-c-form-control:focus-within {
+  --pf-v5-c-form-control--after--BorderBottomColor: var(--labsphere-teal);
+  --pf-v5-c-form-control--after--BorderBottomWidth: 2px;
+}
+
+.pf-v5-c-form-control:focus-within::after {
+  border-bottom-color: var(--labsphere-teal);
+}
+
+.pf-v5-c-form-control input,
+.pf-v5-c-form-control select,
+.pf-v5-c-form-control textarea {
+  min-height: 48px;
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.pf-v5-c-input-group {
+  border-radius: 8px;
+}
+
+.pf-v5-c-input-group > .pf-v5-c-button,
+.pf-v5-c-input-group__item .pf-v5-c-button.pf-m-control {
+  border-radius: 0 8px 8px 0;
+}
+
+.pf-v5-c-button {
+  min-height: 46px;
+  font-family: inherit;
+  border-radius: 8px;
+}
+
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--labsphere-teal);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--labsphere-hover);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--labsphere-hover);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--labsphere-deep);
+  margin-top: 6px;
+  padding-block: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(11 99 87 / 30%);
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid rgb(15 122 107 / 45%);
+  outline-offset: 2px;
+}
+
+.pf-v5-c-alert {
+  border-radius: 8px;
+}
+
+.pf-v5-c-check__label {
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------- footer */
+
+.pf-v5-c-login__main-footer {
+  padding: 0;
+}
+
+.labsphere-footer {
+  margin-top: 32px;
+  padding: 16px 18px;
+  color: var(--labsphere-muted);
+  border: 1px solid var(--labsphere-line);
+  border-left: 3px solid var(--labsphere-teal);
+  border-radius: 10px;
+  background: #f6f8f7;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.labsphere-footer strong {
+  color: var(--labsphere-ink);
+  font-weight: 600;
+}
+
+.labsphere-footer p {
+  margin: 4px 0 0;
+  max-width: 52ch;
+}
+
+.kc-qr-code img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ------------------------------------------------------ smaller screens */
+
+@media (max-width: 1023px) {
+  .pf-v5-c-login {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .pf-v5-c-login::before {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 176px;
+  }
+  .pf-v5-c-login::after {
+    top: 20px;
+    inset-inline-start: 20px;
+    font-size: 12px;
+  }
+  body#keycloak-bg::before {
+    top: 112px;
+    bottom: auto;
+    inset-inline-start: 20px;
+    width: calc(100% - 40px);
+    font-size: 21px;
+  }
+  body#keycloak-bg::after {
+    display: none;
+  }
+  .pf-v5-c-login__container {
+    grid-column: 1;
+    grid-row: 2;
+    align-content: start;
+    width: min(100%, 480px);
+    padding: 32px 24px 40px;
+    row-gap: 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  .pf-v5-c-login__container {
+    padding-inline: 20px;
+  }
+  #kc-page-title {
+    font-size: 24px;
+  }
+  .pf-v5-c-login__main-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pf-v5-c-login__main-header-utilities {
+    width: fit-content;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

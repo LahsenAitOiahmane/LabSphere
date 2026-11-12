@@ -5,7 +5,8 @@ NAME='labsphere'
 SOURCE=Path(__file__).resolve().parents[1]/'compose/keycloak/themes'/NAME
 FILES=('login/theme.properties','login/footer.ftl',
        'login/messages/messages_fr.properties','login/messages/messages_en.properties',
-       'login/resources/css/labsphere-v3.css','login/resources/img/labsphere-mark.svg',
+       'login/resources/css/labsphere-v4.css','login/resources/img/labsphere-mark.svg',
+       'login/resources/img/labsphere-lab.jpg',
        'login/resources/fonts/OFL.txt',
        'login/resources/fonts/ibm-plex-sans-latin-400-normal.woff2',
        'login/resources/fonts/ibm-plex-sans-latin-500-normal.woff2',
