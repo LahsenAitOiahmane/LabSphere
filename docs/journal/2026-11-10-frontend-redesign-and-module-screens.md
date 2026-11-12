@@ -105,6 +105,10 @@ register was treated as the screen to preserve and upgrade around. `main` was at
   fetch now clears the cached adapter and promises, so the “Réessayer” action can
   recover from a transient identity-provider failure instead of replaying the
   cached error.
+- Detailed behavior and local verification steps are in
+  [`authentication-and-session.md`](../frontend/authentication-and-session.md);
+  the follow-up investigation is in the
+  [2026-11-12 journal](2026-11-12-frontend-auth-gating-and-drawer.md).
 
 ## Validation
 
@@ -128,7 +132,7 @@ Functions   90.47%
 Lines       91.56%
 ```
 
-The production build emits one main JS chunk of about 715kB (229kB gzip). Vite
+The production build emits one main JS chunk of about 718kB (230kB gzip). Vite
 warns that it exceeds the 500kB advisory limit. This is recorded as a follow-up:
 the overview-only motion libraries should be split from the operational bundle.
 

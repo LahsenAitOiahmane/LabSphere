@@ -91,6 +91,10 @@ sizes.
 - The equipment demo remains opt-in via `?demo=true`; the interface never
   substitutes demo data when a real API call fails.
 
+The session state machine, Keycloak configuration, retry behavior, sign-out and
+drawer accessibility details are documented in
+[`authentication-and-session.md`](authentication-and-session.md).
+
 ## Motion stack
 
 | Primitive             | Library                        | Where                | Reduced motion                        |
@@ -200,18 +204,19 @@ npm run build
 
 At the time of writing:
 
-- 21 test files, 143 tests, all passing;
-- coverage: statements 90.34%, branches 85.39%, functions 89.72%, lines 91.00%
+- 21 test files, 147 tests, all passing;
+- coverage: statements 90.95%, branches 86.14%, functions 90.47%, lines 91.56%
   (threshold 80%);
 - TypeScript, ESLint, Prettier and the production build pass;
 - `npm audit --audit-level=high` passes; 13 moderate dev-dependency advisories
   remain in the Vitest/mocker and ESLint `minimatch` chains;
-- the build reports one main JS chunk of about 715kB (229kB gzip). Code-splitting
+- the build reports one main JS chunk of about 718kB (230kB gzip). Code-splitting
   the overview motion libraries is a follow-up, not a correctness blocker.
 
-This is component/integration coverage, not a Playwright end-to-end or axe
-certification. A real browser pass against the deployed gateway and Keycloak is
-still required before claiming production readiness.
+A local browser pass against Keycloak verified the public shell, authenticated
+navigation, sign-out and the mobile drawer. This is not a Playwright end-to-end
+or axe certification; a full journey against the deployed gateway and domain
+services is still required before claiming production readiness.
 
 ## Known limitations
 
@@ -246,3 +251,11 @@ still required before claiming production readiness.
 | `frontend/src/DocumentsPage.tsx`   | Documents and Notifications mock screens                                                   |
 | `frontend/src/mocks.ts`            | labelled mock fixtures and types                                                           |
 | `frontend/src/i18n/fr.ts`          | French module names and shared copy                                                        |
+
+## Related documentation
+
+- [Authentication, session and navigation gating](authentication-and-session.md)
+- [Free component and animation audit](component-library-audit.md)
+- [Documents and Notifications mock scope](documents-notifications-mocks.md)
+- [Frontend redesign journal](../journal/2026-11-10-frontend-redesign-and-module-screens.md)
+- [Authentication follow-up journal](../journal/2026-11-12-frontend-auth-gating-and-drawer.md)
