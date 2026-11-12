@@ -1,66 +1,47 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { OverviewPage } from './OverviewPage';
 
-beforeEach(() => {
-  Object.defineProperty(window, 'matchMedia', {
-    configurable: true,
-    value: vi.fn().mockReturnValue({
-      matches: true,
-      media: '(prefers-reduced-motion: reduce)',
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }),
-  });
-});
-
 describe('OverviewPage', () => {
-  it('presents the evidence chain and opens the register', () => {
+  it('states what the platform does and opens the register', () => {
     const onNavigate = vi.fn();
     render(<OverviewPage onNavigate={onNavigate} />);
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: /Chaque instrument. Chaque preuve. Une seule sphère./,
+        name: 'Le suivi des équipements du laboratoire',
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Modules métier/)).toBeInTheDocument();
-    expect(screen.getByText('4')).toBeInTheDocument();
-
     fireEvent.click(screen.getByRole('button', { name: /Ouvrir le registre/ }));
-    expect(onNavigate).toHaveBeenCalledWith('equipment');
+    expect(onNavigate).toHaveBeenLastCalledWith('equipment');
+    fireEvent.click(screen.getByRole('button', { name: 'Tableau de bord' }));
+    expect(onNavigate).toHaveBeenLastCalledWith('dashboard');
     fireEvent.click(
-      screen.getByRole('button', {
-        name: /Voir les interventions du jour/,
-      }),
+      screen.getByRole('button', { name: /Voir les fiches de vie/ }),
     );
-    expect(onNavigate).toHaveBeenCalledWith('maintenance');
+    expect(onNavigate).toHaveBeenLastCalledWith('equipment');
   });
 
-  it('opens every module from the card grid and the final call to action', () => {
+  it('opens every module from the module list', () => {
     const onNavigate = vi.fn();
     render(<OverviewPage onNavigate={onNavigate} />);
+    const list = within(
+      screen.getByRole('region', { name: 'Modules' }),
+    ).getAllByRole('button');
+    expect(list).toHaveLength(7);
     fireEvent.click(screen.getByRole('button', { name: /^Stocks/ }));
-    expect(onNavigate).toHaveBeenCalledWith('stock');
-    fireEvent.click(
-      screen.getByRole('button', { name: /Entrer dans le registre/ }),
-    );
-    expect(onNavigate).toHaveBeenCalledWith('equipment');
-    fireEvent.click(
-      screen.getByRole('button', { name: /Consulter les stocks/ }),
-    );
-    expect(onNavigate).toHaveBeenCalledWith('stock');
+    expect(onNavigate).toHaveBeenLastCalledWith('stock');
   });
 
-  it('labels documents and alerts as explicit mocks', () => {
+  it('labels documents and alerts as mock-ups and explains the process', () => {
     render(<OverviewPage onNavigate={vi.fn()} />);
     expect(screen.getAllByText('Maquette')).toHaveLength(2);
+    expect(screen.getAllByText('Connecté')).toHaveLength(5);
+    expect(screen.getByText(/encore des maquettes/)).toBeInTheDocument();
     expect(
-      screen.getByText(/Documents et Alertes sont des maquettes/),
-    ).toBeInTheDocument();
+      within(
+        screen.getByRole('region', { name: 'Fonctionnement' }),
+      ).getAllByRole('listitem'),
+    ).toHaveLength(3);
   });
 });

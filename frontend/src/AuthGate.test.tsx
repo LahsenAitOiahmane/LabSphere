@@ -38,7 +38,10 @@ describe('AuthGate', () => {
       retry,
     });
     render(<AuthGate moduleName="Stocks">{() => <p>Contenu</p>}</AuthGate>);
-    expect(screen.getByText(/registre stocks vous attend/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Connexion requise' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/accéder au module Stocks/)).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole('button', { name: /Se connecter à LabSphere/ }),
     );

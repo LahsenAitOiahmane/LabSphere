@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Activity,
-  Command,
+  ChevronRight,
   FlaskConical,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
-  ShieldCheck,
   X,
 } from 'lucide-react';
 import { CalibrationPage } from './CalibrationPage';
@@ -41,6 +42,25 @@ function readRecord() {
   return Number.isSafeInteger(value) && value > 0 ? value : null;
 }
 
+const COLLAPSED_KEY = 'labsphere.sidebar.collapsed';
+
+const navGroups = [
+  { label: 'Pilotage', ids: ['overview', 'dashboard'] },
+  {
+    label: 'Laboratoire',
+    ids: ['equipment', 'maintenance', 'calibration', 'stock'],
+  },
+  { label: 'Suivi', ids: ['document', 'notification'] },
+];
+
+function readCollapsed() {
+  try {
+    return window.localStorage.getItem(COLLAPSED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
 function readDemo() {
   return new URLSearchParams(window.location.search).get('demo') === 'true';
 }
@@ -52,10 +72,28 @@ export function App() {
   const [pathname, setPathname] = useState(window.location.pathname);
   const [navOpen, setNavOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
   const healthPage = pathname.replace(/\/$/, '') === '/health';
   const module = fr.modules.find((entry) => entry.id === selected)!;
 
+  const title = healthPage
+    ? 'Santé de la plateforme'
+    : selected === 'equipment' && record !== null
+      ? 'Fiche de vie'
+      : module.name;
+
   const closePalette = useCallback(() => setPaletteOpen(false), []);
+
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((value) => {
+      try {
+        window.localStorage.setItem(COLLAPSED_KEY, String(!value));
+      } catch {
+        // Preference only: the menu still works without storage.
+      }
+      return !value;
+    });
+  }, []);
 
   const navigate = useCallback((id: string, withDemo = false) => {
     const url = new URL(window.location.href);
@@ -106,24 +144,25 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const title = healthPage
-      ? 'Santé de la plateforme'
-      : selected === 'equipment' && record !== null
-        ? 'Fiche de vie'
-        : module.name;
     document.title = `${title} · LabSphere`;
-  }, [healthPage, module.name, record, selected]);
+  }, [title]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      if (!(event.metaKey || event.ctrlKey)) return;
+      const key = event.key.toLowerCase();
+      if (key === 'k') {
         event.preventDefault();
         setPaletteOpen((value) => !value);
+      }
+      if (key === 'b') {
+        event.preventDefault();
+        toggleCollapsed();
       }
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [toggleCollapsed]);
 
   const commandItems: CommandItem[] = useMemo(
     () => [
@@ -166,7 +205,15 @@ export function App() {
   );
 
   return (
-    <div className={`app-shell ${navOpen ? 'nav-open' : ''}`}>
+    <div
+      className={[
+        'app-shell',
+        navOpen && 'nav-open',
+        collapsed && 'sidebar-collapsed',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
       <a className="skip-link" href="#content">
         {fr.skip}
       </a>
@@ -219,15 +266,19 @@ export function App() {
           <a
             className="brand"
             href="/?module=overview"
+            title={collapsed ? fr.brand : undefined}
             onClick={(event) => {
               event.preventDefault();
               navigate('overview');
             }}
           >
             <span className="brand-mark" aria-hidden="true">
-              <FlaskConical size={22} />
+              <FlaskConical size={18} strokeWidth={2} />
             </span>
-            {fr.brand}
+            <span className="brand-text">
+              <strong>{fr.brand}</strong>
+              <small>CAC · Université Cadi Ayyad</small>
+            </span>
           </a>
           <button
             className="icon-button sidebar-close"
@@ -235,60 +286,70 @@ export function App() {
             aria-label="Fermer la navigation"
             onClick={() => setNavOpen(false)}
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
-        <p className="institution">{fr.institution}</p>
-        <p className="nav-label">ESPACE LABORATOIRE</p>
         <nav aria-label={fr.navigation}>
-          {fr.modules.map((entry) => (
-            <button
-              key={entry.id}
-              type="button"
-              aria-current={
-                !healthPage && selected === entry.id ? 'page' : undefined
-              }
-              onClick={() => navigate(entry.id)}
-            >
-              <ModuleIcon name={entry.id} />
-              <span>{entry.name}</span>
-            </button>
+          {navGroups.map((group) => (
+            <div className="nav-group" key={group.label}>
+              <p className="nav-label">{group.label}</p>
+              {group.ids.map((id) => {
+                const entry = fr.modules.find((item) => item.id === id)!;
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    title={collapsed ? entry.name : undefined}
+                    aria-current={
+                      !healthPage && selected === entry.id ? 'page' : undefined
+                    }
+                    onClick={() => navigate(entry.id)}
+                  >
+                    <ModuleIcon name={entry.id} size={17} />
+                    <span className="nav-text">{entry.name}</span>
+                  </button>
+                );
+              })}
+            </div>
           ))}
-          <a
-            href="/health"
-            aria-current={healthPage ? 'page' : undefined}
-            onClick={() => setNavOpen(false)}
-          >
-            <ModuleIcon name="health" />
-            <span>Santé de la plateforme</span>
-          </a>
+          <div className="nav-group">
+            <p className="nav-label">Plateforme</p>
+            <a
+              href="/health"
+              title={collapsed ? 'Santé de la plateforme' : undefined}
+              aria-current={healthPage ? 'page' : undefined}
+              onClick={() => setNavOpen(false)}
+            >
+              <ModuleIcon name="health" size={17} />
+              <span className="nav-text">Santé de la plateforme</span>
+            </a>
+          </div>
         </nav>
-        <div className="sidebar-card">
-          <span className="sidebar-card-icon">
-            <ShieldCheck size={18} />
-          </span>
-          <div>
-            <strong>4 services connectés</strong>
-            <small>Gateway authentifiée · Keycloak</small>
-          </div>
-        </div>
-        <div className="sidebar-footer">
-          <span className="lab-avatar">CU</span>
-          <div>
-            <strong>CAC · UCA</strong>
-            <span>Espace de travail du laboratoire</span>
-          </div>
-        </div>
+        <button
+          className="sidebar-toggle"
+          type="button"
+          aria-label={collapsed ? 'Déplier le menu' : 'Replier le menu'}
+          aria-expanded={!collapsed}
+          aria-controls="primary-navigation"
+          title={`${collapsed ? 'Déplier' : 'Replier'} le menu (Ctrl+B)`}
+          onClick={toggleCollapsed}
+        >
+          {collapsed ? (
+            <PanelLeftOpen size={17} />
+          ) : (
+            <PanelLeftClose size={17} />
+          )}
+          <span className="nav-text">Replier le menu</span>
+        </button>
       </aside>
 
       <main id="content" tabIndex={-1}>
         <header className="workspace-header">
-          <span className="breadcrumb">
-            Espace de travail <span aria-hidden="true">/</span>{' '}
-            <strong>
-              {healthPage ? 'Santé de la plateforme' : module.name}
-            </strong>
-          </span>
+          <nav className="breadcrumb" aria-label="Fil d’Ariane">
+            <span>{fr.brand}</span>
+            <ChevronRight size={14} aria-hidden="true" />
+            <strong aria-current="page">{title}</strong>
+          </nav>
           <div className="topbar-actions">
             <button
               className="palette-trigger"
@@ -296,28 +357,28 @@ export function App() {
               aria-label="Rechercher un module ou une action"
               onClick={() => setPaletteOpen(true)}
             >
-              <Search size={16} />
-              <span>Rechercher…</span>
-              <kbd>
-                <Command size={12} /> K
-              </kbd>
+              <Search size={15} />
+              <span>Rechercher</span>
+              <kbd>Ctrl K</kbd>
             </button>
-            <span className="environment">{fr.environment}</span>
+            <span className="environment">Développement</span>
             <span className="topbar-avatar" aria-hidden="true">
               CU
             </span>
           </div>
         </header>
-
         {healthPage ? (
-          <div className="workspace">
+          <div className="workspace" data-module="health">
             <HealthPage />
           </div>
         ) : selected === 'overview' ? (
-          <OverviewPage onNavigate={navigate} />
+          <div className="workspace workspace-home" data-module="overview">
+            <OverviewPage onNavigate={navigate} />
+          </div>
         ) : (
           <motion.div
             className="workspace"
+            data-module={selected}
             key={selected}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}

@@ -200,6 +200,7 @@ export function LifeRecordView({
         icon={ClipboardList}
         meta={
           <>
+            <code className="code page-code">{equipment.code}</code>
             <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
             {equipment.archived && (
               <StatusBadge tone="neutral">Archivé</StatusBadge>

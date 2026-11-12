@@ -63,65 +63,29 @@ export function EquipmentWorkspace({
       className="work-area live-equipment"
       aria-label="Registre connecté"
     >
-      <div className="register-heading">
-        <span className="section-icon">
-          <Icon name="equipment" />
-        </span>
-        <div>
-          <h2>Registre des équipements</h2>
-          <p className="register-subtitle">
-            Consultez et gérez les équipements de votre laboratoire.
-          </p>
-        </div>
-        <span className="security-label">
-          <Icon name="shield" /> Accès sécurisé
-        </span>
-      </div>
       {error && <p role="alert">{error}</p>}
       {authenticated === null && !error && (
         <p role="status">Vérification de la connexion…</p>
       )}
       {authenticated === false && (
-        <div className="login-panel">
-          <div className="login-copy">
-            <span className="eyebrow">
-              VOTRE LABORATOIRE, EN UN SEUL ESPACE
-            </span>
-            <h3>
-              Chaque appareil.
-              <br />
-              Toutes ses informations.
-            </h3>
-            <p>
-              Retrouvez vos équipements, gérez leurs fiches et suivez leur état
-              dans un registre partagé et sécurisé.
-            </p>
-            <button className="primary-button" type="button" onClick={signIn}>
-              Se connecter
-              <Icon name="arrow" />
-            </button>
-            <span className="login-hint">
-              <Icon name="shield" /> Connexion à votre espace LabSphere
-            </span>
-          </div>
-          <div className="login-art" aria-hidden="true">
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <div className="art-core">
-              <Icon name="equipment" />
-            </div>
-            <span className="art-tag art-tag-one">
-              <Icon name="shield" /> Accès contrôlés
-            </span>
-            <span className="art-tag art-tag-two">
-              <Icon name="document" /> Fiches centralisées
-            </span>
-            <span className="art-caption">
-              LE REGISTRE DE VOTRE LABORATOIRE
-            </span>
-          </div>
+        <div className="auth-gate">
+          <span className="auth-icon" aria-hidden="true">
+            <Icon name="shield" />
+          </span>
+          <h3>Connexion requise</h3>
+          <p>
+            Connectez-vous pour consulter le registre. Vous ne verrez que les
+            équipements de votre pôle et de votre rôle.
+          </p>
+          <button
+            className="button button-primary"
+            type="button"
+            onClick={signIn}
+          >
+            Se connecter
+          </button>
         </div>
-      )}
+      )}{' '}
       {authenticated && (
         <>
           <div className="equipment-actions session-actions">
@@ -142,7 +106,7 @@ export function EquipmentWorkspace({
           <Register userRoles={roles()} onOpenRecord={onOpenRecord} />
         </>
       )}
-      <p>
+      <p className="demo-link">
         <a href="/?module=equipment&demo=true">
           Voir uniquement les exemples fictifs
         </a>

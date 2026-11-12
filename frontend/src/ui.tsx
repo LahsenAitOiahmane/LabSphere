@@ -55,35 +55,40 @@ export function formatDateTime(value: string | null | undefined) {
   });
 }
 
+/**
+ * Page title banner. The module photo and colour come from the surrounding
+ * `.workspace[data-module]` in CSS, so every page gets its identity without
+ * passing images around. `eyebrow` is accepted for compatibility only.
+ */
 export function PageHeader({
-  eyebrow,
   title,
   description,
   icon: Icon,
   actions,
   meta,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   actions?: ReactNode;
   meta?: ReactNode;
 }) {
   return (
     <header className="page-header">
       <div className="page-header-copy">
-        <p className="eyebrow">{eyebrow}</p>
-        <h1>{title}</h1>
+        <div className="page-title-row">
+          {Icon && (
+            <span className="page-header-icon" aria-hidden="true">
+              <Icon size={22} strokeWidth={1.8} />
+            </span>
+          )}
+          <h1>{title}</h1>
+        </div>
         <p className="page-description">{description}</p>
         {meta && <div className="page-meta">{meta}</div>}
       </div>
-      <div className="page-header-side">
-        <span className="heading-emblem" aria-hidden="true">
-          <Icon size={28} strokeWidth={1.5} />
-        </span>
-        {actions && <div className="page-actions">{actions}</div>}
-      </div>
+      {actions && <div className="page-actions">{actions}</div>}
     </header>
   );
 }
