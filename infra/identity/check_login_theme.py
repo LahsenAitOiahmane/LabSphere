@@ -95,7 +95,7 @@ def test(origin,password):
           'redirect_uri':callback,'code_challenge':challenge,'code_challenge_method':'S256','state':state})
     status,_,html=browser.request(issuer+'/protocol/openid-connect/auth?'+query)
     require(status==200 and b'labsphere-footer' in html and b'kc-form-login' in html,'themed native login')
-    require(b'labsphere-v3.css' in html and b'LabSphere' in html,'branded resources')
+    require(b'labsphere-v4.css' in html and b'LabSphere' in html,'branded resources')
     status,_,html=browser.page(browser.submit(html,{'username':'theme-fixture','password':'deliberately-invalid-fixture'}))
     reasons=','.join(word+':'+str(word.encode() in html.lower()) for word in ('cookie','expired','https','invalid'))
     require(status==200 and b'kc-form-login' in html and (b'aria-invalid="true"' in html or b'input-error' in html),

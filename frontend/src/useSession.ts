@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react';
-import { initializeIdentity, login, logout, roles } from './auth';
+import {
+  initializeIdentity,
+  login,
+  logout,
+  profile,
+  roles,
+  type Profile,
+} from './auth';
 
 export type SessionState =
-  | { status: 'loading'; roles: string[] }
-  | { status: 'anonymous'; roles: string[] }
-  | { status: 'authenticated'; roles: string[] }
-  | { status: 'error'; roles: string[]; error: string };
+  | { status: 'loading'; roles: string[]; profile: null }
+  | { status: 'anonymous'; roles: string[]; profile: null }
+  | { status: 'authenticated'; roles: string[]; profile: Profile | null }
+  | { status: 'error'; roles: string[]; profile: null; error: string };
 
-const LOADING: SessionState = { status: 'loading', roles: [] };
+const LOADING: SessionState = { status: 'loading', roles: [], profile: null };
 
 type SessionResult = {
   attempt: number;
@@ -25,10 +32,9 @@ export function useSession() {
         if (!active) return;
         setResult({
           attempt,
-          state: {
-            status: authenticated ? 'authenticated' : 'anonymous',
-            roles: authenticated ? roles() : [],
-          },
+          state: authenticated
+            ? { status: 'authenticated', roles: roles(), profile: profile() }
+            : { status: 'anonymous', roles: [], profile: null },
         });
       })
       .catch(() => {
@@ -38,6 +44,7 @@ export function useSession() {
           state: {
             status: 'error',
             roles: [],
+            profile: null,
             error:
               'Connexion indisponible. Vérifiez Keycloak puis réessayez dans quelques instants.',
           },
@@ -59,6 +66,7 @@ export function useSession() {
           state: {
             status: 'error',
             roles: [],
+            profile: null,
             error: 'Impossible de démarrer la connexion OIDC.',
           },
         });
@@ -71,6 +79,7 @@ export function useSession() {
           state: {
             status: 'error',
             roles: [],
+            profile: null,
             error: 'Déconnexion indisponible. Réessayez.',
           },
         });
@@ -81,3 +90,5 @@ export function useSession() {
     },
   };
 }
+
+export type Session = ReturnType<typeof useSession>;

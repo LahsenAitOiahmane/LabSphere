@@ -73,6 +73,34 @@ export function roles(): string[] {
   return identity?.realmAccess?.roles ?? [];
 }
 
+export type Profile = {
+  username: string;
+  name: string;
+  poles: string[];
+};
+
+/** Display identity from the verified token; never used for authorization. */
+export function profile(): Profile | null {
+  const claims = identity?.tokenParsed as Record<string, unknown> | undefined;
+  if (!claims) return null;
+  const text = (value: unknown) =>
+    typeof value === 'string' && value.trim() ? value.trim() : '';
+  const username = text(claims.preferred_username);
+  const fullName =
+    text(claims.name) ||
+    [text(claims.given_name), text(claims.family_name)]
+      .filter(Boolean)
+      .join(' ');
+  const poles = claims.pole_codes;
+  return {
+    username,
+    name: fullName || username || 'Utilisateur LabSphere',
+    poles: (Array.isArray(poles) ? poles : poles ? [poles] : []).filter(
+      (pole): pole is string => typeof pole === 'string' && pole.length > 0,
+    ),
+  };
+}
+
 export async function accessToken() {
   const identity = await getIdentity();
   try {

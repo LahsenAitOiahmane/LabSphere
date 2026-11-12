@@ -4,8 +4,19 @@ import { App } from './App';
 import { Register } from './EquipmentWorkspace';
 import { api, equipmentInput, references } from './equipmentApi';
 
-vi.mock('./OverviewPage', () => ({
-  OverviewPage: () => <h1>Vue d’ensemble</h1>,
+const session = vi.hoisted(() => ({
+  current: {
+    status: 'authenticated',
+    roles: ['DIRECTEUR'],
+    profile: { username: 'test', name: 'Compte de test', poles: [] },
+    signIn: () => {},
+    signOut: () => {},
+    retry: () => {},
+  },
+}));
+vi.mock('./useSession', () => ({ useSession: () => session.current }));
+vi.mock('./DashboardPage', () => ({
+  DashboardPage: () => <h1>Tableau de bord</h1>,
 }));
 vi.mock('./EquipmentWorkspace', async (original) => ({
   ...(await original<typeof import('./EquipmentWorkspace')>()),
