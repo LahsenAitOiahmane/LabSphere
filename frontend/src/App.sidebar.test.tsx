@@ -2,8 +2,19 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 
-vi.mock('./OverviewPage', () => ({
-  OverviewPage: () => <h1>Vue d’ensemble</h1>,
+const session = vi.hoisted(() => ({
+  current: {
+    status: 'authenticated',
+    roles: ['DIRECTEUR'],
+    profile: { username: 'test', name: 'Compte de test', poles: [] },
+    signIn: () => {},
+    signOut: () => {},
+    retry: () => {},
+  },
+}));
+vi.mock('./useSession', () => ({ useSession: () => session.current }));
+vi.mock('./DashboardPage', () => ({
+  DashboardPage: () => <h1>Tableau de bord</h1>,
 }));
 
 const KEY = 'labsphere.sidebar.collapsed';

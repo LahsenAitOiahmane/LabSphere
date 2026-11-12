@@ -17,6 +17,7 @@ describe('AuthGate', () => {
   it('shows a polite loading state while Keycloak initializes', () => {
     session.mockReturnValue({
       status: 'loading',
+      profile: null,
       roles: [],
       signIn,
       signOut: vi.fn(),
@@ -32,6 +33,7 @@ describe('AuthGate', () => {
   it('blocks anonymous visitors and starts the OIDC flow', () => {
     session.mockReturnValue({
       status: 'anonymous',
+      profile: null,
       roles: [],
       signIn,
       signOut: vi.fn(),
@@ -52,6 +54,7 @@ describe('AuthGate', () => {
   it('offers a retry when identity is unavailable', () => {
     session.mockReturnValue({
       status: 'error',
+      profile: null,
       roles: [],
       error: 'Keycloak indisponible',
       signIn,
@@ -67,6 +70,7 @@ describe('AuthGate', () => {
   it('passes realm roles to the authenticated workspace', () => {
     session.mockReturnValue({
       status: 'authenticated',
+      profile: null,
       roles: ['DIRECTEUR', 'TECHNICIEN'],
       signIn,
       signOut: vi.fn(),

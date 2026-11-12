@@ -29,6 +29,16 @@ async function signIn(username) {
     page.getByRole('button', { name: 'Actualiser', exact: true }),
   ).toBeEnabled();
 }
+async function signOut() {
+  // Signing out lives in the shared user menu (top right).
+  await page.getByRole('button', { name: /^Compte :/ }).click();
+  await page
+    .getByRole('button', { name: 'Se déconnecter', exact: true })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Se connecter', exact: true }),
+  ).toBeVisible();
+}
 async function catalog(kind, code, label) {
   await page
     .getByText('Administrer les pôles et types (Direction)', { exact: true })
@@ -107,9 +117,7 @@ try {
     'Salle de démonstration',
   );
   await page.getByRole('button', { name: 'Fermer la fiche' }).click();
-  await page
-    .getByRole('button', { name: 'Se déconnecter', exact: true })
-    .click();
+  await signOut();
   await signIn('demo-equipment-technician');
   await expect(
     page.getByRole('button', { name: 'Créer un équipement' }),
@@ -123,9 +131,7 @@ try {
   await expect(page.getByLabel('Prix d’achat (vide si masqué)')).toHaveValue(
     '',
   );
-  await page
-    .getByRole('button', { name: 'Se déconnecter', exact: true })
-    .click();
+  await signOut();
   await signIn('demo-equipment-director');
   await page.getByLabel('Nom ou code').fill(name);
   await page.getByRole('button', { name: 'Rechercher', exact: true }).click();

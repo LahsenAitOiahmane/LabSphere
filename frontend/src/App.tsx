@@ -4,6 +4,8 @@ import {
   Activity,
   ChevronRight,
   FlaskConical,
+  LoaderCircle,
+  Lock,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -17,22 +19,31 @@ import { DocumentsPage, NotificationsPage } from './DocumentsPage';
 import { EquipmentSearch } from './EquipmentSearch';
 import { EquipmentWorkspace } from './EquipmentWorkspace';
 import { HealthPage } from './HealthPage';
+import { LandingPage } from './LandingPage';
 import { LifeRecordPage } from './LifeRecordPage';
 import { MaintenancePage } from './MaintenancePage';
 import { ModuleIcon, moduleIcons } from './ModuleIcon';
-import { OverviewPage } from './OverviewPage';
 import { StockPage } from './StockPage';
+import { UserMenu } from './UserMenu';
 import { fr } from './i18n/fr';
-import { PageHeader, StatusBadge } from './ui';
+import {
+  ROLE_LABELS,
+  ROLES,
+  canAccess,
+  homeModule,
+  primaryRole,
+} from './permissions';
+import { EmptyState, PageHeader, StatusBadge } from './ui';
+import { useSession } from './useSession';
 
-type ModuleId = (typeof fr.modules)[number]['id'];
+const MODULE_IDS = fr.modules
+  .map((entry) => entry.id as string)
+  .filter((id) => id !== 'overview');
 
-function readModule(): ModuleId {
-  const params = new URLSearchParams(window.location.search);
-  const id = params.get('module');
-  if (id === null && params.get('demo') !== 'true') return 'overview';
-  return (fr.modules.find((entry) => entry.id === id)?.id ??
-    'equipment') as ModuleId;
+/** The module named in the URL, or null to use the person's home module. */
+function readModule(): string | null {
+  const id = new URLSearchParams(window.location.search).get('module');
+  return id && MODULE_IDS.includes(id) ? id : null;
 }
 
 function readRecord() {
@@ -42,10 +53,14 @@ function readRecord() {
   return Number.isSafeInteger(value) && value > 0 ? value : null;
 }
 
+function readDemo() {
+  return new URLSearchParams(window.location.search).get('demo') === 'true';
+}
+
 const COLLAPSED_KEY = 'labsphere.sidebar.collapsed';
 
 const navGroups = [
-  { label: 'Pilotage', ids: ['overview', 'dashboard'] },
+  { label: 'Pilotage', ids: ['dashboard'] },
   {
     label: 'Laboratoire',
     ids: ['equipment', 'maintenance', 'calibration', 'stock'],
@@ -61,12 +76,9 @@ function readCollapsed() {
   }
 }
 
-function readDemo() {
-  return new URLSearchParams(window.location.search).get('demo') === 'true';
-}
-
 export function App() {
-  const [selected, setSelected] = useState<ModuleId>(readModule);
+  const session = useSession();
+  const [selected, setSelected] = useState<string | null>(readModule);
   const [demo, setDemo] = useState(readDemo);
   const [record, setRecord] = useState(readRecord);
   const [pathname, setPathname] = useState(window.location.pathname);
@@ -74,13 +86,27 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const healthPage = pathname.replace(/\/$/, '') === '/health';
-  const module = fr.modules.find((entry) => entry.id === selected)!;
 
-  const title = healthPage
-    ? 'Santé de la plateforme'
-    : selected === 'equipment' && record !== null
-      ? 'Fiche de vie'
-      : module.name;
+  const signedIn = session.status === 'authenticated';
+  const workspaceOpen = demo || signedIn;
+  // Demonstration mode shows every screen with fictitious data only.
+  const roles = useMemo(
+    () => (demo ? [...ROLES] : session.roles),
+    [demo, session.roles],
+  );
+  const role = primaryRole(roles);
+  const home = homeModule(roles);
+  const current = selected ?? home;
+  const allowed = canAccess(current, roles);
+  const module = fr.modules.find((entry) => entry.id === current)!;
+
+  const title = !workspaceOpen
+    ? 'Suivi des équipements du CAC'
+    : healthPage
+      ? 'Santé de la plateforme'
+      : current === 'equipment' && record !== null
+        ? 'Fiche de vie'
+        : module.name;
 
   const closePalette = useCallback(() => setPaletteOpen(false), []);
 
@@ -95,17 +121,19 @@ export function App() {
     });
   }, []);
 
-  const navigate = useCallback((id: string, withDemo = false) => {
+  /** Opens a module; demonstration mode is kept unless told otherwise. */
+  const navigate = useCallback((id: string, withDemo?: boolean) => {
+    const keepDemo = withDemo ?? readDemo();
     const url = new URL(window.location.href);
     url.pathname = '/';
     url.hash = '';
     url.searchParams.set('module', id);
     url.searchParams.delete('fiche');
-    if (withDemo) url.searchParams.set('demo', 'true');
+    if (keepDemo) url.searchParams.set('demo', 'true');
     else url.searchParams.delete('demo');
     window.history.pushState({}, '', url);
-    setSelected(id as ModuleId);
-    setDemo(withDemo);
+    setSelected(MODULE_IDS.includes(id) ? id : null);
+    setDemo(keepDemo);
     setRecord(null);
     setPathname('/');
     setNavOpen(false);
@@ -166,29 +194,35 @@ export function App() {
 
   const commandItems: CommandItem[] = useMemo(
     () => [
-      ...fr.modules.map((entry) => ({
-        id: entry.id,
-        label: entry.name,
-        detail: entry.detail,
-        group: 'Module',
-        icon: moduleIcons[entry.id] ?? FlaskConical,
-        run: () => navigate(entry.id),
-      })),
-      {
-        id: 'health',
-        label: 'Santé de la plateforme',
-        detail: 'Disponibilité des services et de la gateway',
-        group: 'Plateforme',
-        icon: Activity,
-        run: () => {
-          window.location.href = '/health';
-        },
-      },
+      ...fr.modules
+        .filter((entry) => canAccess(entry.id, roles))
+        .map((entry) => ({
+          id: entry.id,
+          label: entry.name,
+          detail: entry.detail,
+          group: 'Module',
+          icon: moduleIcons[entry.id] ?? FlaskConical,
+          run: () => navigate(entry.id),
+        })),
+      ...(canAccess('health', roles)
+        ? [
+            {
+              id: 'health',
+              label: 'Santé de la plateforme',
+              detail: 'Disponibilité des services et de la gateway',
+              group: 'Plateforme',
+              icon: Activity,
+              run: () => {
+                window.location.href = '/health';
+              },
+            },
+          ]
+        : []),
       {
         id: 'demo',
         label: 'Exemples fictifs — équipements',
         detail: 'Ouvrir la recherche de démonstration, sans API',
-        group: 'Développement',
+        group: 'Démonstration',
         icon: FlaskConical,
         run: () => navigate('equipment', true),
       },
@@ -196,13 +230,68 @@ export function App() {
         id: 'demo-record',
         label: 'Exemple fictif — fiche de vie et étiquette QR',
         detail: 'Ouvrir une fiche de vie de démonstration, sans API',
-        group: 'Développement',
+        group: 'Démonstration',
         icon: FlaskConical,
         run: () => openRecord(1, true),
       },
     ],
-    [navigate, openRecord],
+    [navigate, openRecord, roles],
   );
+
+  /* ------------------------------------------------ before signing in */
+
+  if (!workspaceOpen) {
+    if (session.status === 'loading') {
+      return (
+        <div className="app-splash" role="status" aria-live="polite">
+          <span className="brand-mark" aria-hidden="true">
+            <FlaskConical size={20} strokeWidth={2} />
+          </span>
+          <LoaderCircle className="spin" size={18} aria-hidden="true" />
+          <span>Chargement de LabSphere…</span>
+        </div>
+      );
+    }
+    if (healthPage) {
+      return (
+        <div className="landing">
+          <header className="landing-bar">
+            <a className="landing-brand" href="/">
+              <span className="brand-mark" aria-hidden="true">
+                <FlaskConical size={18} strokeWidth={2} />
+              </span>
+              <span>
+                <strong>LabSphere</strong>
+                <small>CAC · Université Cadi Ayyad</small>
+              </span>
+            </a>
+          </header>
+          <main className="landing-main" id="content" tabIndex={-1}>
+            <HealthPage />
+          </main>
+        </div>
+      );
+    }
+    return (
+      <LandingPage
+        onSignIn={session.signIn}
+        error={session.status === 'error' ? session.error : undefined}
+        onRetry={session.retry}
+      />
+    );
+  }
+
+  /* --------------------------------------------- signed-in workspace */
+
+  const profile = session.status === 'authenticated' ? session.profile : null;
+  const displayName = demo
+    ? 'Visiteur démonstration'
+    : (profile?.name ?? 'Utilisateur LabSphere');
+  const signOut = () => {
+    if (demo) window.location.assign('/');
+    else session.signOut();
+  };
+  const goHome = () => navigate(home);
 
   return (
     <div
@@ -231,10 +320,10 @@ export function App() {
         </button>
         <a
           className="mobile-brand"
-          href="/?module=overview"
+          href="/"
           onClick={(event) => {
             event.preventDefault();
-            navigate('overview');
+            goHome();
           }}
         >
           <span className="brand-mark" aria-hidden="true">
@@ -265,11 +354,11 @@ export function App() {
         <div className="sidebar-brand-row">
           <a
             className="brand"
-            href="/?module=overview"
+            href="/"
             title={collapsed ? fr.brand : undefined}
             onClick={(event) => {
               event.preventDefault();
-              navigate('overview');
+              goHome();
             }}
           >
             <span className="brand-mark" aria-hidden="true">
@@ -290,40 +379,46 @@ export function App() {
           </button>
         </div>
         <nav aria-label={fr.navigation}>
-          {navGroups.map((group) => (
-            <div className="nav-group" key={group.label}>
-              <p className="nav-label">{group.label}</p>
-              {group.ids.map((id) => {
-                const entry = fr.modules.find((item) => item.id === id)!;
-                return (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    title={collapsed ? entry.name : undefined}
-                    aria-current={
-                      !healthPage && selected === entry.id ? 'page' : undefined
-                    }
-                    onClick={() => navigate(entry.id)}
-                  >
-                    <ModuleIcon name={entry.id} size={17} />
-                    <span className="nav-text">{entry.name}</span>
-                  </button>
-                );
-              })}
+          {navGroups.map((group) => {
+            const ids = group.ids.filter((id) => canAccess(id, roles));
+            if (ids.length === 0) return null;
+            return (
+              <div className="nav-group" key={group.label}>
+                <p className="nav-label">{group.label}</p>
+                {ids.map((id) => {
+                  const entry = fr.modules.find((item) => item.id === id)!;
+                  return (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      title={collapsed ? entry.name : undefined}
+                      aria-current={
+                        !healthPage && current === entry.id ? 'page' : undefined
+                      }
+                      onClick={() => navigate(entry.id)}
+                    >
+                      <ModuleIcon name={entry.id} size={17} />
+                      <span className="nav-text">{entry.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
+          {canAccess('health', roles) && (
+            <div className="nav-group">
+              <p className="nav-label">Plateforme</p>
+              <a
+                href="/health"
+                title={collapsed ? 'Santé de la plateforme' : undefined}
+                aria-current={healthPage ? 'page' : undefined}
+                onClick={() => setNavOpen(false)}
+              >
+                <ModuleIcon name="health" size={17} />
+                <span className="nav-text">Santé de la plateforme</span>
+              </a>
             </div>
-          ))}
-          <div className="nav-group">
-            <p className="nav-label">Plateforme</p>
-            <a
-              href="/health"
-              title={collapsed ? 'Santé de la plateforme' : undefined}
-              aria-current={healthPage ? 'page' : undefined}
-              onClick={() => setNavOpen(false)}
-            >
-              <ModuleIcon name="health" size={17} />
-              <span className="nav-text">Santé de la plateforme</span>
-            </a>
-          </div>
+          )}
         </nav>
         <button
           className="sidebar-toggle"
@@ -361,36 +456,60 @@ export function App() {
               <span>Rechercher</span>
               <kbd>Ctrl K</kbd>
             </button>
-            <span className="environment">Développement</span>
-            <span className="topbar-avatar" aria-hidden="true">
-              CU
-            </span>
+            {demo ? (
+              <StatusBadge tone="warning">Démonstration</StatusBadge>
+            ) : (
+              <span className="environment">Développement</span>
+            )}
+            <UserMenu
+              name={displayName}
+              role={role}
+              poles={profile?.poles ?? []}
+              demo={demo}
+              onSignOut={signOut}
+            />
           </div>
         </header>
         {healthPage ? (
           <div className="workspace" data-module="health">
             <HealthPage />
           </div>
-        ) : selected === 'overview' ? (
-          <div className="workspace workspace-home" data-module="overview">
-            <OverviewPage onNavigate={navigate} />
+        ) : !allowed ? (
+          <div className="workspace" data-module={current}>
+            <EmptyState
+              icon={Lock}
+              title="Accès non autorisé"
+              description={
+                role
+                  ? `Le module ${module.name} n’est pas disponible pour le rôle ${ROLE_LABELS[role]}. Le serveur refuserait de toute façon ces données.`
+                  : 'Votre compte n’a pas encore de rôle LabSphere. Demandez à la Direction de vous en attribuer un.'
+              }
+              action={
+                role && (
+                  <button
+                    className="button button-primary"
+                    type="button"
+                    onClick={goHome}
+                  >
+                    Revenir à mon espace
+                  </button>
+                )
+              }
+            />
           </div>
         ) : (
           <motion.div
             className="workspace"
-            data-module={selected}
-            key={selected}
+            data-module={current}
+            key={current}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.24, ease: 'easeOut' }}
           >
-            {selected === 'dashboard' && (
-              <DashboardPage
-                demo={demo}
-                onNavigate={(id) => navigate(id, demo)}
-              />
+            {current === 'dashboard' && (
+              <DashboardPage demo={demo} onNavigate={navigate} />
             )}
-            {selected === 'equipment' && record !== null && (
+            {current === 'equipment' && record !== null && (
               <LifeRecordPage
                 key={`${record}:${demo}`}
                 id={record}
@@ -398,10 +517,9 @@ export function App() {
                 onBack={() => navigate('equipment', demo)}
               />
             )}
-            {selected === 'equipment' && record === null && (
+            {current === 'equipment' && record === null && (
               <>
                 <PageHeader
-                  eyebrow="MODULE · ÉQUIPEMENTS"
                   title={module.name}
                   description={module.detail}
                   icon={moduleIcons.equipment}
@@ -435,11 +553,11 @@ export function App() {
                 )}
               </>
             )}
-            {selected === 'maintenance' && <MaintenancePage />}
-            {selected === 'calibration' && <CalibrationPage />}
-            {selected === 'stock' && <StockPage />}
-            {selected === 'document' && <DocumentsPage />}
-            {selected === 'notification' && <NotificationsPage />}
+            {current === 'maintenance' && <MaintenancePage />}
+            {current === 'calibration' && <CalibrationPage />}
+            {current === 'stock' && <StockPage />}
+            {current === 'document' && <DocumentsPage />}
+            {current === 'notification' && <NotificationsPage />}
           </motion.div>
         )}
       </main>

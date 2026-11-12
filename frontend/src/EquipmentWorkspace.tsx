@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { initializeIdentity, login, logout, roles } from './auth';
+import { initializeIdentity, login, roles } from './auth';
 import { Icon } from './Icon';
 import { readRegisterQuery, registerUrl } from './registerQuery';
 import {
@@ -87,24 +87,7 @@ export function EquipmentWorkspace({
         </div>
       )}{' '}
       {authenticated && (
-        <>
-          <div className="equipment-actions session-actions">
-            <button
-              type="button"
-              onClick={() => {
-                void logout().catch(() =>
-                  setError('Déconnexion indisponible. Réessayez.'),
-                );
-              }}
-            >
-              Se déconnecter
-            </button>
-            <button type="button" onClick={signIn}>
-              Se reconnecter
-            </button>
-          </div>
-          <Register userRoles={roles()} onOpenRecord={onOpenRecord} />
-        </>
+        <Register userRoles={roles()} onOpenRecord={onOpenRecord} />
       )}
       <p className="demo-link">
         <a href="/?module=equipment&demo=true">

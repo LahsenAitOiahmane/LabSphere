@@ -1,0 +1,113 @@
+<#
+  Démarre toute l'application LabSphere sur ce PC (Windows PowerShell).
+
+  Usage, depuis la racine du dépôt :
+      powershell -ExecutionPolicy Bypass -File infra/local/start-all.ps1
+
+  Étapes : Docker Desktop -> PostgreSQL/Keycloak/RabbitMQ/Redis -> gateway et
+  4 services Java -> site (Vite). Aucun mot de passe n'est affiché ni copié.
+  Les journaux sont écrits dans .labsphere-local/logs (dossier ignoré par Git).
+#>
+param(
+  [string]$Project = 'labsphere-local-uca',
+  [switch]$Build
+)
+
+$ErrorActionPreference = 'Stop'
+$repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+Set-Location $repo
+$logs = Join-Path $repo '.labsphere-local\logs'
+New-Item -ItemType Directory -Force $logs | Out-Null
+
+function Step($text) { Write-Host "`n==> $text" -ForegroundColor Cyan }
+function DockerUp { cmd /c 'docker info >nul 2>&1'; $LASTEXITCODE -eq 0 }
+function Listening($port) {
+  [bool](Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
+}
+function WaitFor($label, [scriptblock]$ready, $seconds) {
+  $deadline = (Get-Date).AddSeconds($seconds)
+  while ((Get-Date) -lt $deadline) {
+    if (& $ready) { Write-Host "    $label : OK" -ForegroundColor Green; return }
+    Start-Sleep -Seconds 3
+  }
+  throw "$label : pas prêt après $seconds s. Voir $logs"
+}
+
+# 1. Docker Desktop ---------------------------------------------------------
+Step 'Docker Desktop'
+if (-not (DockerUp)) {
+  $exe = Join-Path $env:LOCALAPPDATA 'Programs\DockerDesktop\Docker Desktop.exe'
+  if (-not (Test-Path $exe)) { $exe = Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe' }
+  if (-not (Test-Path $exe)) { throw 'Docker Desktop est introuvable : installez-le ou lancez-le à la main.' }
+  Write-Host '    Lancement de Docker Desktop (1 à 2 minutes)...'
+  Start-Process $exe
+  WaitFor 'Docker' { DockerUp } 240
+} else {
+  Write-Host '    Docker : déjà démarré' -ForegroundColor Green
+}
+
+# 2. PostgreSQL, Keycloak, RabbitMQ, Redis -----------------------------------
+Step "Dépendances Docker (projet $Project)"
+py -3 infra/local/dev.py --project $Project up
+if ($LASTEXITCODE -ne 0) { throw 'Les conteneurs ne démarrent pas (voir le message ci-dessus).' }
+
+# 3. Services Java -------------------------------------------------------------
+Step 'Services Java'
+$services = @(
+  @{ name = 'equipment-service';   port = 8082; secrets = 'EQUIPMENT_SECRETS_DIR' },
+  @{ name = 'maintenance-service'; port = 8083; secrets = 'MAINTENANCE_SECRETS_DIR' },
+  @{ name = 'calibration-service'; port = 8084; secrets = 'CALIBRATION_SECRETS_DIR' },
+  @{ name = 'stock-service';       port = 8085; secrets = 'STOCK_SECRETS_DIR' },
+  @{ name = 'api-gateway';         port = 8080; secrets = $null }
+)
+
+$missing = $services | Where-Object { -not (Test-Path "backend/$($_.name)/target/$($_.name)-0.1.0-SNAPSHOT.jar") }
+if ($Build -or $missing) {
+  Write-Host '    Compilation Maven (quelques minutes)...'
+  .\mvnw.cmd -B -ntp -q -DskipTests -pl backend/api-gateway,backend/equipment-service,backend/maintenance-service,backend/calibration-service,backend/stock-service -am package
+  if ($LASTEXITCODE -ne 0) { throw 'La compilation Maven a échoué.' }
+}
+
+# Spring exige un chemin se terminant par "/" (pas "\") pour les secrets.
+$secretDir = ((Resolve-Path ".labsphere-local\$Project\secrets").Path -replace '\\', '/') + '/'
+foreach ($svc in $services) {
+  if ($svc.secrets) { Set-Item "env:$($svc.secrets)" $secretDir }
+}
+
+foreach ($svc in $services) {
+  if (Listening $svc.port) { Write-Host "    $($svc.name) : déjà démarré" -ForegroundColor Green; continue }
+  Start-Process -FilePath java -WorkingDirectory $repo -WindowStyle Hidden `
+    -ArgumentList '-Xmx320m', '-jar', "backend/$($svc.name)/target/$($svc.name)-0.1.0-SNAPSHOT.jar", '--server.address=127.0.0.1' `
+    -RedirectStandardOutput "$logs\$($svc.name).log" -RedirectStandardError "$logs\$($svc.name).err.log"
+}
+foreach ($svc in $services) {
+  $port = $svc.port
+  WaitFor $svc.name { try { (Invoke-RestMethod "http://127.0.0.1:$port/actuator/health" -TimeoutSec 4).status -eq 'UP' } catch { $false } } 180
+}
+
+# 4. Comptes de démonstration (idempotent) ---------------------------------------
+Step 'Comptes de démonstration'
+py -3 infra/local/role_demo.py --project $Project 2>&1 |
+  Where-Object { $_ -match '^(demo-|ROLE_DEMO)' } | ForEach-Object { Write-Host "    $($_ -replace ';.*$','')" }
+
+# 5. Site web ---------------------------------------------------------------------------
+Step 'Site web (Vite)'
+Set-Location (Join-Path $repo 'frontend')
+if (-not (Test-Path 'node_modules')) {
+  Write-Host '    Installation des dépendances npm (première fois)...'
+  npm.cmd ci --ignore-scripts
+}
+if (Listening 5173) {
+  Write-Host '    Site : déjà démarré' -ForegroundColor Green
+} else {
+  Start-Process -FilePath npm.cmd -WorkingDirectory (Get-Location).Path -WindowStyle Hidden `
+    -ArgumentList 'run', 'dev', '--', '--strictPort' `
+    -RedirectStandardOutput "$logs\frontend.log" -RedirectStandardError "$logs\frontend.err.log"
+  WaitFor 'Site' { Listening 5173 } 60
+}
+Set-Location $repo
+
+Write-Host "`nTout est prêt : http://localhost:5173" -ForegroundColor Green
+Write-Host "Comptes de test : demo-equipment-director, demo-quality, demo-pole-manager, demo-equipment-technician, demo-user"
+Write-Host "Mots de passe : .labsphere-local\$Project\equipment-demo\<compte>_password"
+Write-Host "Pour tout arrêter : powershell -ExecutionPolicy Bypass -File infra/local/stop-all.ps1"
