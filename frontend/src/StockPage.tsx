@@ -579,6 +579,7 @@ function ProductDetail({
                   <th scope="col">Quantité</th>
                   <th scope="col">Solde</th>
                   <th scope="col">Motif</th>
+                  <th scope="col">Intervention</th>
                   <th scope="col">Acteur</th>
                 </tr>
               }
@@ -609,6 +610,11 @@ function ProductDetail({
                   </td>
                   <td>{formatNumber(movement.balanceAfter, 3)}</td>
                   <td>{movement.reason ?? '—'}</td>
+                  <td>
+                    {movement.interventionId
+                      ? `n° ${movement.interventionId}`
+                      : '—'}
+                  </td>
                   <td>{movement.actor}</td>
                 </tr>
               ))}

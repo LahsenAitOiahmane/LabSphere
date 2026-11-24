@@ -92,7 +92,20 @@ beforeEach(() => {
   vi.mocked(expiringLots).mockResolvedValue([lot]);
   vi.mocked(getProduct).mockResolvedValue(product);
   vi.mocked(productLots).mockResolvedValue([lot]);
-  vi.mocked(productMovements).mockResolvedValue(page([movement]));
+  vi.mocked(productMovements).mockResolvedValue(
+    page([
+      movement,
+      {
+        ...movement,
+        id: 16,
+        type: 'SORTIE',
+        quantity: -1,
+        balanceAfter: 1,
+        reason: 'Pièce utilisée',
+        interventionId: 42,
+      },
+    ]),
+  );
   vi.mocked(receiveStock).mockResolvedValue({
     product,
     movements: [movement],
@@ -164,9 +177,11 @@ describe('StockPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('LOT-2026-07')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Mouvements 1' }));
+    fireEvent.click(screen.getByRole('tab', { name: /^Mouvements/ }));
     expect(screen.getByText('Réception initiale')).toBeInTheDocument();
     expect(screen.getByText('+2')).toBeInTheDocument();
+    // A part used by an intervention shows which intervention consumed it.
+    expect(screen.getByText('n° 42')).toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole('button', { name: /Réceptionner un lot/ }),

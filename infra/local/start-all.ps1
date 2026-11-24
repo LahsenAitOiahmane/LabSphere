@@ -1,4 +1,4 @@
-<#
+﻿<#
   Démarre toute l'application LabSphere sur ce PC (Windows PowerShell).
 
   Usage, depuis la racine du dépôt :
@@ -46,6 +46,23 @@ if (-not (DockerUp)) {
   Write-Host '    Docker : déjà démarré' -ForegroundColor Green
 }
 
+# 1 bis. Ports de LabSphere libres ? -----------------------------------------
+# D'autres projets Docker (redémarrés automatiquement) peuvent occuper 8080/8081.
+$blocked = foreach ($port in 5173, 8080, 8081, 8082, 8083, 8084, 8085) {
+  docker ps --format '{{.Names}} {{.Ports}}' |
+    Where-Object { $_ -notlike 'labsphere-local*' -and $_ -match "[:\]]$port->" } |
+    ForEach-Object { [pscustomobject]@{ Port = $port; Name = ($_ -split ' ')[0] } }
+}
+if ($blocked) {
+  foreach ($item in $blocked) {
+    Write-Host "    Port $($item.Port) occupé par le conteneur '$($item.Name)' d'un autre projet." -ForegroundColor Yellow
+  }
+  $names = ($blocked | Select-Object -ExpandProperty Name -Unique) -join ' '
+  Write-Host "    Arrêtez-le(s) avec :  docker stop $names" -ForegroundColor Yellow
+  Write-Host "    (pour les relancer plus tard :  docker start $names)" -ForegroundColor Yellow
+  throw 'Ports de LabSphere occupés par un autre projet.'
+}
+
 # 2. PostgreSQL, Keycloak, RabbitMQ, Redis -----------------------------------
 Step "Dépendances Docker (projet $Project)"
 py -3 infra/local/dev.py --project $Project up
@@ -70,6 +87,14 @@ if ($Build -or $missing) {
 
 # Spring exige un chemin se terminant par "/" (pas "\") pour les secrets.
 $secretDir = ((Resolve-Path ".labsphere-local\$Project\secrets").Path -replace '\\', '/') + '/'
+
+# Panne -> stock : la maintenance publie « pièce utilisée » dans RabbitMQ et le
+# stock la décompte. Même configuration que la CI (infra/local/ci_piece_used.py).
+py -3 infra/compose/rabbitmq/provision_piece_used.py --project $Project
+if ($LASTEXITCODE -ne 0) { throw 'La file RabbitMQ « pièce utilisée » ne peut pas être préparée.' }
+$env:PIECE_USED_DELIVERY_ENABLED = 'true'
+$env:RABBITMQ_HOST = '127.0.0.1'
+
 foreach ($svc in $services) {
   if ($svc.secrets) { Set-Item "env:$($svc.secrets)" $secretDir }
 }

@@ -448,3 +448,104 @@ export function demoDashboard(): DashboardData {
     truncated: false,
   };
 }
+
+/* ------------------------------------------------------------ CSV export */
+
+const LIGHT_LABELS: Record<Light, string> = {
+  green: 'Vert',
+  orange: 'Orange',
+  red: 'Rouge',
+  none: 'Non évaluable',
+};
+
+/** French spreadsheet conventions: semicolon separator, comma decimals. */
+function csvCell(value: string | number | null) {
+  if (value === null) return '';
+  const text =
+    typeof value === 'number'
+      ? String(Math.round(value * 10) / 10).replace('.', ',')
+      : value;
+  return /[";\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function csvRow(values: Array<string | number | null>) {
+  return values.map(csvCell).join(';');
+}
+
+/**
+ * The dashboard as it is displayed, for a spreadsheet: indicators with their
+ * traffic light, monthly activity and open priorities. The Byte Order Mark
+ * makes Excel read the accents correctly.
+ */
+export function dashboardCsv(
+  data: DashboardData,
+  pole: PoleFilter,
+  period: DashboardPeriod,
+  now: Date,
+): string {
+  const kpis = dashboardKpis(data, pole, period);
+  const activity = monthlyActivity(data, pole, period);
+  const scope = data.poles.find((entry) => entry.code === pole)?.name;
+  const rows = [
+    csvRow(['LabSphere — tableau de bord']),
+    csvRow(['Exporté le', now.toLocaleString('fr-FR')]),
+    csvRow(['Période', `${period} derniers mois`]),
+    csvRow(['Périmètre', scope ? `Pôle ${scope}` : 'Tous les pôles']),
+    csvRow([
+      'Source',
+      data.source === 'demo'
+        ? 'Jeu de démonstration fictif'
+        : 'Données en direct (API LabSphere)',
+    ]),
+    '',
+    csvRow(['Indicateur', 'Valeur', 'Détail', 'Feu']),
+    csvRow([
+      'Disponibilité du parc (%)',
+      kpis.availability.rate,
+      `${kpis.availability.functional} fonctionnel(s) sur ${kpis.availability.total}`,
+      LIGHT_LABELS[lights.availability(kpis.availability.rate)],
+    ]),
+    csvRow([
+      'Étalonnages à échéance',
+      kpis.calibration.dueSoon + kpis.calibration.overdue,
+      `${kpis.calibration.overdue} dépassé(s), ${kpis.calibration.dueSoon} sous 30 jours`,
+      LIGHT_LABELS[
+        lights.calibration(kpis.calibration.overdue, kpis.calibration.dueSoon)
+      ],
+    ]),
+    csvRow([
+      'Stocks sous le seuil',
+      kpis.stock.belowMinimum,
+      `${kpis.stock.expiringSoon} lot(s) proche(s) de la péremption`,
+      LIGHT_LABELS[
+        lights.stock(kpis.stock.belowMinimum, kpis.stock.expiringSoon)
+      ],
+    ]),
+    csvRow([
+      'Coût de maintenance (MAD)',
+      kpis.cost.spent,
+      kpis.cost.budget === null
+        ? 'Aucun budget défini'
+        : `Budget ${kpis.cost.budget} MAD`,
+      LIGHT_LABELS[lights.cost(kpis.cost.ratio)],
+    ]),
+    '',
+    csvRow(['Mois', 'Préventives', 'Correctives', 'Coût (MAD)']),
+    ...activity.map((entry) =>
+      csvRow([entry.longLabel, entry.preventive, entry.corrective, entry.cost]),
+    ),
+    '',
+    csvRow(['Priorité', 'Feu', 'Référence', 'Pôle', 'Échéance', 'Détail']),
+    ...priorities(data, pole).map((entry) =>
+      csvRow([
+        entry.title,
+        LIGHT_LABELS[entry.light],
+        entry.reference,
+        entry.pole ?? 'Tous pôles',
+        entry.dueAt ? entry.dueAt.slice(0, 10) : '',
+        entry.detail,
+      ]),
+    ),
+  ];
+  return '﻿' + rows.join('\r\n') + '\r\n';
+}

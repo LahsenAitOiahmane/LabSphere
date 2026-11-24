@@ -12,6 +12,7 @@ import {
   Microscope,
   OctagonAlert,
   RefreshCw,
+  Download,
   Ruler,
   ShieldCheck,
   Table2,
@@ -35,6 +36,7 @@ import { loadDashboard } from './dashboardApi';
 import {
   DASHBOARD_PERIODS,
   calibrationByPole,
+  dashboardCsv,
   dashboardKpis,
   demoDashboard,
   fleetStatus,
@@ -92,6 +94,20 @@ const interventionSeries: TrendSeries[] = [
 const costSeries: TrendSeries[] = [
   { id: 'cost', name: 'Coût de maintenance', color: SERIES_COLORS[0] },
 ];
+
+/** Saves a text file through the browser, without any server round trip. */
+function downloadText(filename: string, text: string) {
+  const url = URL.createObjectURL(
+    new Blob([text], { type: 'text/csv;charset=utf-8' }),
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
 
 /** Roles allowed to read laboratory-wide indicators (SCRUM-95). */
 const DASHBOARD_ROLES = ['DIRECTEUR', 'QUALITE'];
@@ -371,6 +387,19 @@ export function DashboardView({
             <RefreshCw size={15} aria-hidden="true" /> Actualiser
           </button>
         )}
+        <button
+          className="button button-secondary"
+          type="button"
+          onClick={() => {
+            const now = new Date();
+            downloadText(
+              `labsphere-tableau-de-bord-${now.toISOString().slice(0, 10)}.csv`,
+              dashboardCsv(data, pole, period, now),
+            );
+          }}
+        >
+          <Download size={15} aria-hidden="true" /> Exporter (CSV)
+        </button>
         <p className="dashboard-scope" aria-live="polite">
           <CalendarClock size={14} aria-hidden="true" />
           {period} derniers mois · {scope}
