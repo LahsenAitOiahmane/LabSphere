@@ -16,10 +16,26 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { subject } from './auth';
 import { ApiError } from './gateway';
 
 export function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(' ');
+}
+
+const ACCOUNT_SUBJECT =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * People are recorded by their Keycloak subject. Without a user directory
+ * API, show "Vous" for the signed-in person and a short readable account
+ * reference for others, never the raw identifier.
+ */
+export function formatPerson(value: string | null | undefined, empty = '—') {
+  if (!value) return empty;
+  if (!ACCOUNT_SUBJECT.test(value)) return value;
+  if (value === subject()) return 'Vous';
+  return `Compte ${value.slice(0, 8)}`;
 }
 
 export function formatNumber(value: number | null | undefined, digits = 0) {

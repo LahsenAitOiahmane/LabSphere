@@ -73,6 +73,12 @@ export function roles(): string[] {
   return identity?.realmAccess?.roles ?? [];
 }
 
+/** Keycloak subject of the signed-in person, or null before sign-in. */
+export function subject(): string | null {
+  const value = (identity?.tokenParsed as { sub?: unknown } | undefined)?.sub;
+  return typeof value === 'string' ? value : null;
+}
+
 export type Profile = {
   username: string;
   name: string;

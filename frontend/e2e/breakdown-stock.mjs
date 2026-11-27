@@ -65,7 +65,8 @@ try {
     'assign',
     'POST',
     `interventions/${failure.id}/assignment`,
-    { technician: 'demo-equipment-technician' },
+    // The API identifies the assignee by Keycloak subject, as the UI asks.
+    { technician: technician.subject },
     ifMatch(failure),
   );
   failure = await technician.must(
@@ -119,10 +120,7 @@ try {
   const page = director.page;
   await page.goto(`${base}/?module=stock`);
   await page.getByPlaceholder('Référence ou nom').fill(reference);
-  await page
-    .getByRole('button', { name: /Filtrer|Rechercher/ })
-    .first()
-    .click();
+  await page.getByRole('button', { name: 'Filtrer', exact: true }).click();
   await page.getByRole('button', { name: `Ouvrir ${reference}` }).click();
   await page.getByRole('tab', { name: /Mouvements/ }).click();
   const ledger = page.getByRole('table', {

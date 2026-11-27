@@ -140,7 +140,10 @@ describe('live dashboard', () => {
     expect(
       await screen.findByText('Données en direct · API LabSphere'),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('Indicateurs clés')).toBeInTheDocument();
+    // The badge renders before the figures load: wait for the figures.
+    expect(
+      await screen.findByLabelText('Indicateurs clés'),
+    ).toBeInTheDocument();
     expect(
       screen.queryByLabelText('Données fictives Tableau de bord'),
     ).not.toBeInTheDocument();

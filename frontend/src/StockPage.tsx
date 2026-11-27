@@ -44,6 +44,7 @@ import {
   formatDate,
   formatDateTime,
   formatNumber,
+  formatPerson,
   toneForLevel,
 } from './ui';
 
@@ -615,7 +616,7 @@ function ProductDetail({
                       ? `n° ${movement.interventionId}`
                       : '—'}
                   </td>
-                  <td>{movement.actor}</td>
+                  <td>{formatPerson(movement.actor)}</td>
                 </tr>
               ))}
             </DataTable>

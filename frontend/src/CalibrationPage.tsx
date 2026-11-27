@@ -62,6 +62,7 @@ import {
   formatDate,
   formatDateTime,
   formatNumber,
+  formatPerson,
   toneForCalibrationStatus,
   toneForGravity,
   toneForNcStatus,
@@ -483,7 +484,7 @@ function CalibrationDetail({
             </div>
             <div>
               <dt>Opérateur</dt>
-              <dd>{item.operator}</dd>
+              <dd>{formatPerson(item.operator)}</dd>
             </div>
             <div>
               <dt>Prochaine échéance</dt>
@@ -499,7 +500,7 @@ function CalibrationDetail({
             </div>
             <div>
               <dt>Décidé par</dt>
-              <dd>{item.decidedBy ?? '—'}</dd>
+              <dd>{formatPerson(item.decidedBy)}</dd>
             </div>
             <div>
               <dt>Décidé le</dt>
@@ -1181,7 +1182,7 @@ function NonConformityDetail({
             </div>
             <div>
               <dt>Ouverte par</dt>
-              <dd>{item.openedBy}</dd>
+              <dd>{formatPerson(item.openedBy)}</dd>
             </div>
             <div>
               <dt>Ouverte le</dt>
@@ -1201,7 +1202,7 @@ function NonConformityDetail({
             </div>
             <div>
               <dt>Clôturée par</dt>
-              <dd>{item.closedBy ?? '—'}</dd>
+              <dd>{formatPerson(item.closedBy)}</dd>
             </div>
             <div>
               <dt>Clôturée le</dt>

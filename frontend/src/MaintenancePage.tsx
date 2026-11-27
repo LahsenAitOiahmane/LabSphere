@@ -47,6 +47,7 @@ import {
   formatDate,
   formatDateTime,
   formatNumber,
+  formatPerson,
   toneForInterventionStatus,
 } from './ui';
 
@@ -557,11 +558,11 @@ function InterventionDetail({
             </div>
             <div>
               <dt>Déclarée par</dt>
-              <dd>{item.declaredBy}</dd>
+              <dd>{formatPerson(item.declaredBy)}</dd>
             </div>
             <div>
               <dt>Technicien</dt>
-              <dd>{item.technician ?? 'Non assigné'}</dd>
+              <dd>{formatPerson(item.technician, 'Non assigné')}</dd>
             </div>
             <div>
               <dt>Créée le</dt>
@@ -589,7 +590,7 @@ function InterventionDetail({
             </div>
             <div>
               <dt>Validée par</dt>
-              <dd>{item.validatedBy ?? '—'}</dd>
+              <dd>{formatPerson(item.validatedBy)}</dd>
             </div>
           </dl>
 
@@ -629,7 +630,7 @@ function InterventionDetail({
                       {statusLabels[change.to]}
                     </strong>
                     <small>
-                      {change.by} · {formatDateTime(change.at)}
+                      {formatPerson(change.by)} · {formatDateTime(change.at)}
                     </small>
                     {change.comment && <p>{change.comment}</p>}
                   </div>

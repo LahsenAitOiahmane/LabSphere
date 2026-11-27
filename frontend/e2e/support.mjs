@@ -5,6 +5,7 @@ import { chromium, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { URL } from 'node:url';
+import { Buffer } from 'node:buffer';
 import process from 'node:process';
 
 export const base = 'http://localhost:5173';
@@ -77,7 +78,13 @@ export async function session(browser, username) {
     return result.data;
   }
 
-  return { context, page, call, must };
+  // Keycloak subject of this person, read from the token payload (never printed).
+  // Maintenance assigns interventions to this identifier.
+  const subject = JSON.parse(
+    Buffer.from(authorization.split('.')[1], 'base64url').toString('utf8'),
+  ).sub;
+
+  return { context, page, call, must, subject };
 }
 
 export const ifMatch = (entity) => ({ 'If-Match': `"${entity.version}"` });

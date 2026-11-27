@@ -11,6 +11,7 @@ const journeys = [
   ['1. Équipement (fiche de vie, QR)', 'e2e/life-record.mjs'],
   ['2. Panne -> intervention -> stock', 'e2e/breakdown-stock.mjs'],
   ['3. Étalonnage -> certificat -> feux', 'e2e/calibration.mjs'],
+  ['3. Non-conformité -> actions correctives (CAPA)', 'e2e/capa.mjs'],
   ['4. Export du tableau de bord', 'e2e/dashboard-export.mjs'],
   ['Espace par rôle (5 rôles)', 'e2e/roles.mjs'],
 ];

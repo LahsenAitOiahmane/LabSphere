@@ -18,7 +18,7 @@ When la suite Playwright tourne Then 100 % des tests passent. »
 | 4   | Export du tableau de bord      | `e2e/dashboard-export.mjs` (nouveau)                   | bouton « Exporter (CSV) » ; fichier lisible dans Excel (UTF-8, `;`) dont la disponibilité correspond à l'écran ; technicien refusé                                                                                                 |
 | +   | Espace par rôle                | `e2e/roles.mjs` (existant)                             | menus des 5 rôles                                                                                                                                                                                                                  |
 
-Commande unique : `npm run test:e2e:all` (résumé `n/6 parcours réussis`).
+Commande unique : `npm run test:e2e:all` (résumé `n/7 parcours réussis`).
 
 ## Changements applicatifs nés du ticket
 
@@ -43,15 +43,56 @@ une API (module Administration, M8).
 
 ## Validation
 
-| Contrôle                                  | Résultat                                      |
-| ----------------------------------------- | --------------------------------------------- |
-| typecheck, lint, format, build            | OK                                            |
-| `vitest --coverage --testTimeout=30000`   | 31 fichiers, 229 tests OK ; couverture 94,3 % |
-| `npm run test:e2e:all` sur la pile locale | voir la section « Exécution » ci-dessous      |
+| Contrôle                                  | Résultat                         |
+| ----------------------------------------- | -------------------------------- |
+| typecheck, lint, format, build            | OK                               |
+| `vitest --coverage --testTimeout=30000`   | 231 tests OK ; couverture 94,3 % |
+| `npm run test:e2e:all` sur la pile locale | 7/7 (section « Exécution »)      |
 
-## Exécution
+## Exécution (2026-11-27, pile locale complète, Edge)
 
-En attente : sur ce poste, deux conteneurs d'autres projets
-(`webvulnscanner-web-1` sur 8080, `slsolutions-web-1` sur 8081) occupent les
-ports de la passerelle et de Keycloak. Ils doivent être arrêtés par leur
-propriétaire avant de lancer la pile LabSphere.
+`npm run test:e2e:all` : **7/7 parcours réussis** (`ALL_E2E_PASSED`).
+
+| Parcours                            | Résultat                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------ |
+| 1. Registre, droits, archivage      | `EQUIPMENT_BROWSER_PASSED`                                               |
+| 1. Fiche de vie, QR                 | `LIFE_RECORD_E2E_PASSED`                                                 |
+| 2. Panne → intervention → stock     | `BREAKDOWN_STOCK_E2E_PASSED` : stock 5 → 3, sortie liée à l'intervention |
+| 3. Étalonnage → certificat → feux   | `CALIBRATION_E2E_PASSED` : orange → décision signée → vert               |
+| 3. Non-conformité → CAPA (SCRUM-88) | `CAPA_E2E_PASSED` : NC-AAAA-NNN ouverte, action avec échéance, clôturée  |
+| 4. Export du tableau de bord        | `DASHBOARD_EXPORT_E2E_PASSED`                                            |
+| Espace par rôle (5 rôles)           | `ROLES_E2E_PASSED`                                                       |
+
+Corrections faites pendant l'exécution :
+
+- Le service maintenance assigne une intervention à **l'identifiant Keycloak**
+  (sujet) du technicien, comme l'écran le demande (« Technicien
+  (identifiant Keycloak) »). Le parcours lit ce sujet dans le jeton, sans
+  l'afficher. Amélioration conseillée : choisir le technicien dans une liste
+  par nom (nécessite une API d'annuaire).
+- Les écrans Stocks, Maintenance et Étalonnages affichaient l'identifiant brut
+  des personnes ; ils affichent maintenant « Vous » ou « Compte xxxxxxxx »
+  (`formatPerson`).
+- Un test du tableau de bord attendait le badge au lieu des indicateurs ; il
+  pouvait échouer sur un poste chargé. Corrigé.
+
+Avant de lancer la pile : arrêter les conteneurs d'autres projets qui occupent
+8080/8081 (`start-all.ps1` affiche la commande). Après un `npm run build`,
+redémarrer Vite avec `--force` (sinon « 504 Outdated Optimize Dep »).
+
+## SCRUM-88 — non-conformités et CAPA
+
+Critère : « Given un étalonnage non conforme When validé Then une fiche de
+non-conformité (NC-AAAA-NNN) avec plan d'action corrective et échéance est
+ouverte. » Vérifié de bout en bout par `e2e/capa.mjs` : décision « non
+conforme » par la Qualité dans l'interface, fiche NC ouverte automatiquement
+(origine Étalonnage, gravité Majeure), analyse, action corrective avec
+échéance, traitement, vérification et clôture, visibles dans la fiche de vie.
+
+## SCRUM-102 — guide utilisateur
+
+`docs/guide-utilisateur/README.md` (10 sections, 10 captures prises par
+`e2e/guide-screenshots.mjs` sur la pile locale), lié depuis le README.
+Restent pour clore SCRUM-102 : documentation OpenAPI consolidée et guide
+d'installation unique (aujourd'hui répartis entre README, `infra/local` et
+`docs/equipment-demo.md`).
