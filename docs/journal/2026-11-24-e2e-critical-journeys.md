@@ -91,12 +91,13 @@ conforme » par la Qualité dans l'interface, fiche NC ouverte automatiquement
 
 ## SCRUM-102 — documentation finale
 
-| Livrable              | Fichier                                                                                                        |
-| --------------------- | -------------------------------------------------------------------------------------------------------------- |
-| README                | `README.md` (liens vers les trois guides ci-dessous)                                                           |
-| Guide utilisateur     | `docs/guide-utilisateur/README.md` : 10 sections, 10 captures prises par `e2e/guide-screenshots.mjs`           |
-| Guide d'installation  | `docs/guide-installation.md` : prérequis, `start-all.ps1`/`stop-all.ps1`, comptes, démarrage manuel, dépannage |
-| Documentation OpenAPI | `docs/api/` : contrat consolidé `labsphere-openapi.yaml` (43 chemins, 63 opérations) et page `index.html`      |
+| Livrable              | Fichier                                                                                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| README                | `README.md` (liens vers les trois guides ci-dessous)                                                                                                            |
+| Guide utilisateur     | `docs/guide-utilisateur/README.md` : 10 sections, 10 captures prises par `e2e/guide-screenshots.mjs`                                                            |
+| Guide d'installation  | `docs/guide-installation.md` : prérequis, `start-all.ps1`/`stop-all.ps1`, comptes, démarrage manuel, dépannage                                                  |
+| Documentation OpenAPI | `docs/api/` : contrat consolidé `labsphere-openapi.yaml` (43 chemins, 63 opérations) et page `index.html`                                                       |
+| Architecture C4       | `docs/architecture-c4.md` : contexte, conteneurs, composants (maintenance-service), déploiement, écarts prévu/réalisé ; 3 diagrammes Mermaid rendus sans erreur |
 
 Le contrat consolidé est généré par `docs/api/build_openapi.py` à partir des
 fichiers OpenAPI des 4 services (déjà vérifiés par leurs tests de contrat) ;
