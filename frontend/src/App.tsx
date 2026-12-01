@@ -25,6 +25,7 @@ import { MaintenancePage } from './MaintenancePage';
 import { ModuleIcon, moduleIcons } from './ModuleIcon';
 import { StockPage } from './StockPage';
 import { UserMenu } from './UserMenu';
+import { LanguageSwitch } from './LanguageSwitch';
 import { fr } from './i18n/fr';
 import {
   ROLE_LABELS,
@@ -36,6 +37,7 @@ import {
 import { EmptyState, PageHeader, StatusBadge } from './ui';
 import { useSession } from './useSession';
 
+import { t } from './i18n';
 const MODULE_IDS = fr.modules
   .map((entry) => entry.id as string)
   .filter((id) => id !== 'overview');
@@ -60,12 +62,12 @@ function readDemo() {
 const COLLAPSED_KEY = 'labsphere.sidebar.collapsed';
 
 const navGroups = [
-  { label: 'Pilotage', ids: ['dashboard'] },
+  { label: t('Pilotage'), ids: ['dashboard'] },
   {
-    label: 'Laboratoire',
+    label: t('Laboratoire'),
     ids: ['equipment', 'maintenance', 'calibration', 'stock'],
   },
-  { label: 'Suivi', ids: ['document', 'notification'] },
+  { label: t('Suivi'), ids: ['document', 'notification'] },
 ];
 
 function readCollapsed() {
@@ -101,11 +103,11 @@ export function App() {
   const module = fr.modules.find((entry) => entry.id === current)!;
 
   const title = !workspaceOpen
-    ? 'Suivi des équipements du CAC'
+    ? t('Suivi des équipements du CAC')
     : healthPage
-      ? 'Santé de la plateforme'
+      ? t('Santé de la plateforme')
       : current === 'equipment' && record !== null
-        ? 'Fiche de vie'
+        ? t('Fiche de vie')
         : module.name;
 
   const closePalette = useCallback(() => setPaletteOpen(false), []);
@@ -200,7 +202,7 @@ export function App() {
           id: entry.id,
           label: entry.name,
           detail: entry.detail,
-          group: 'Module',
+          group: t('Module'),
           icon: moduleIcons[entry.id] ?? FlaskConical,
           run: () => navigate(entry.id),
         })),
@@ -208,9 +210,9 @@ export function App() {
         ? [
             {
               id: 'health',
-              label: 'Santé de la plateforme',
-              detail: 'Disponibilité des services et de la gateway',
-              group: 'Plateforme',
+              label: t('Santé de la plateforme'),
+              detail: t('Disponibilité des services et de la gateway'),
+              group: t('Plateforme'),
               icon: Activity,
               run: () => {
                 window.location.href = '/health';
@@ -220,17 +222,17 @@ export function App() {
         : []),
       {
         id: 'demo',
-        label: 'Exemples fictifs — équipements',
-        detail: 'Ouvrir la recherche de démonstration, sans API',
-        group: 'Démonstration',
+        label: t('Exemples fictifs — équipements'),
+        detail: t('Ouvrir la recherche de démonstration, sans API'),
+        group: t('Démonstration'),
         icon: FlaskConical,
         run: () => navigate('equipment', true),
       },
       {
         id: 'demo-record',
-        label: 'Exemple fictif — fiche de vie et étiquette QR',
-        detail: 'Ouvrir une fiche de vie de démonstration, sans API',
-        group: 'Démonstration',
+        label: t('Exemple fictif — fiche de vie et étiquette QR'),
+        detail: t('Ouvrir une fiche de vie de démonstration, sans API'),
+        group: t('Démonstration'),
         icon: FlaskConical,
         run: () => openRecord(1, true),
       },
@@ -248,7 +250,7 @@ export function App() {
             <FlaskConical size={20} strokeWidth={2} />
           </span>
           <LoaderCircle className="spin" size={18} aria-hidden="true" />
-          <span>Chargement de LabSphere…</span>
+          <span>{t('Chargement de LabSphere…')}</span>
         </div>
       );
     }
@@ -262,9 +264,10 @@ export function App() {
               </span>
               <span>
                 <strong>LabSphere</strong>
-                <small>CAC · Université Cadi Ayyad</small>
+                <small>{t('CAC · Université Cadi Ayyad')}</small>
               </span>
             </a>
+            <LanguageSwitch />
           </header>
           <main className="landing-main" id="content" tabIndex={-1}>
             <HealthPage />
@@ -285,8 +288,8 @@ export function App() {
 
   const profile = session.status === 'authenticated' ? session.profile : null;
   const displayName = demo
-    ? 'Visiteur démonstration'
-    : (profile?.name ?? 'Utilisateur LabSphere');
+    ? t('Visiteur démonstration')
+    : (profile?.name ?? t('Utilisateur LabSphere'));
   const signOut = () => {
     if (demo) window.location.assign('/');
     else session.signOut();
@@ -311,7 +314,7 @@ export function App() {
         <button
           className="icon-button mobile-menu"
           type="button"
-          aria-label="Ouvrir la navigation"
+          aria-label={t('Ouvrir la navigation')}
           aria-expanded={navOpen}
           aria-controls="primary-navigation"
           onClick={() => setNavOpen(true)}
@@ -334,7 +337,7 @@ export function App() {
         <button
           className="icon-button"
           type="button"
-          aria-label="Ouvrir la palette de commandes"
+          aria-label={t('Ouvrir la palette de commandes')}
           onClick={() => setPaletteOpen(true)}
         >
           <Search size={20} />
@@ -345,7 +348,7 @@ export function App() {
         <button
           className="nav-scrim"
           type="button"
-          aria-label="Fermer la navigation"
+          aria-label={t('Fermer la navigation')}
           onClick={() => setNavOpen(false)}
         />
       )}
@@ -366,13 +369,13 @@ export function App() {
             </span>
             <span className="brand-text">
               <strong>{fr.brand}</strong>
-              <small>CAC · Université Cadi Ayyad</small>
+              <small>{t('CAC · Université Cadi Ayyad')}</small>
             </span>
           </a>
           <button
             className="icon-button sidebar-close"
             type="button"
-            aria-label="Fermer la navigation"
+            aria-label={t('Fermer la navigation')}
             onClick={() => setNavOpen(false)}
           >
             <X size={18} />
@@ -407,15 +410,15 @@ export function App() {
           })}
           {canAccess('health', roles) && (
             <div className="nav-group">
-              <p className="nav-label">Plateforme</p>
+              <p className="nav-label">{t('Plateforme')}</p>
               <a
                 href="/health"
-                title={collapsed ? 'Santé de la plateforme' : undefined}
+                title={collapsed ? t('Santé de la plateforme') : undefined}
                 aria-current={healthPage ? 'page' : undefined}
                 onClick={() => setNavOpen(false)}
               >
                 <ModuleIcon name="health" size={17} />
-                <span className="nav-text">Santé de la plateforme</span>
+                <span className="nav-text">{t('Santé de la plateforme')}</span>
               </a>
             </div>
           )}
@@ -423,44 +426,49 @@ export function App() {
         <button
           className="sidebar-toggle"
           type="button"
-          aria-label={collapsed ? 'Déplier le menu' : 'Replier le menu'}
+          aria-label={collapsed ? t('Déplier le menu') : t('Replier le menu')}
           aria-expanded={!collapsed}
           aria-controls="primary-navigation"
-          title={`${collapsed ? 'Déplier' : 'Replier'} le menu (Ctrl+B)`}
+          title={
+            collapsed
+              ? t('Déplier le menu (Ctrl+B)')
+              : t('Replier le menu (Ctrl+B)')
+          }
           onClick={toggleCollapsed}
         >
           {collapsed ? (
-            <PanelLeftOpen size={17} />
+            <PanelLeftOpen className="flip-rtl" size={17} />
           ) : (
-            <PanelLeftClose size={17} />
+            <PanelLeftClose className="flip-rtl" size={17} />
           )}
-          <span className="nav-text">Replier le menu</span>
+          <span className="nav-text">{t('Replier le menu')}</span>
         </button>
       </aside>
 
       <main id="content" tabIndex={-1}>
         <header className="workspace-header">
-          <nav className="breadcrumb" aria-label="Fil d’Ariane">
+          <nav className="breadcrumb" aria-label={t('Fil d’Ariane')}>
             <span>{fr.brand}</span>
-            <ChevronRight size={14} aria-hidden="true" />
+            <ChevronRight className="flip-rtl" size={14} aria-hidden="true" />
             <strong aria-current="page">{title}</strong>
           </nav>
           <div className="topbar-actions">
             <button
               className="palette-trigger"
               type="button"
-              aria-label="Rechercher un module ou une action"
+              aria-label={t('Rechercher un module ou une action')}
               onClick={() => setPaletteOpen(true)}
             >
               <Search size={15} />
-              <span>Rechercher</span>
+              <span>{t('Rechercher')}</span>
               <kbd>Ctrl K</kbd>
             </button>
             {demo ? (
-              <StatusBadge tone="warning">Démonstration</StatusBadge>
+              <StatusBadge tone="warning">{t('Démonstration')}</StatusBadge>
             ) : (
-              <span className="environment">Développement</span>
+              <span className="environment">{t('Développement')}</span>
             )}
+            <LanguageSwitch />
             <UserMenu
               name={displayName}
               role={role}
@@ -478,11 +486,16 @@ export function App() {
           <div className="workspace" data-module={current}>
             <EmptyState
               icon={Lock}
-              title="Accès non autorisé"
+              title={t('Accès non autorisé')}
               description={
                 role
-                  ? `Le module ${module.name} n’est pas disponible pour le rôle ${ROLE_LABELS[role]}. Le serveur refuserait de toute façon ces données.`
-                  : 'Votre compte n’a pas encore de rôle LabSphere. Demandez à la Direction de vous en attribuer un.'
+                  ? t(
+                      'Le module {name} n’est pas disponible pour le rôle {role}. Le serveur refuserait de toute façon ces données.',
+                      { name: module.name, role: ROLE_LABELS[role] },
+                    )
+                  : t(
+                      'Votre compte n’a pas encore de rôle LabSphere. Demandez à la Direction de vous en attribuer un.',
+                    )
               }
               action={
                 role && (
@@ -491,7 +504,7 @@ export function App() {
                     type="button"
                     onClick={goHome}
                   >
-                    Revenir à mon espace
+                    {t('Revenir à mon espace')}
                   </button>
                 )
               }
@@ -530,18 +543,18 @@ export function App() {
                         type="button"
                         onClick={() => openRecord(1, true)}
                       >
-                        Voir une fiche de vie d’exemple
+                        {t('Voir une fiche de vie d’exemple')}
                       </button>
                     )
                   }
                   meta={
                     demo ? (
                       <StatusBadge tone="warning">
-                        Jeu d’exemples fictifs · aucune API appelée
+                        {t('Jeu d’exemples fictifs · aucune API appelée')}
                       </StatusBadge>
                     ) : (
                       <StatusBadge tone="success">
-                        Registre connecté à PostgreSQL
+                        {t('Registre connecté à PostgreSQL')}
                       </StatusBadge>
                     )
                   }

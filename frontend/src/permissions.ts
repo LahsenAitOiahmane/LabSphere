@@ -1,4 +1,4 @@
-/**
+import { t } from './i18n'; /**
  * Which screens each laboratory role sees in the interface.
  *
  * This mirrors the authorization already enforced by the services
@@ -28,25 +28,30 @@ export type AppModule =
   | 'health';
 
 export const ROLE_LABELS: Record<Role, string> = {
-  DIRECTEUR: 'Directeur',
-  QUALITE: 'Qualité',
-  RESPONSABLE_POLE: 'Responsable de pôle',
-  TECHNICIEN: 'Technicien',
-  UTILISATEUR: 'Utilisateur',
+  DIRECTEUR: t('Directeur'),
+  QUALITE: t('Qualité'),
+  RESPONSABLE_POLE: t('Responsable de pôle'),
+  TECHNICIEN: t('Technicien'),
+  UTILISATEUR: t('Utilisateur'),
 };
 
 /** Short, plain description used on the public page and in the user menu. */
 export const ROLE_SUMMARIES: Record<Role, string> = {
-  DIRECTEUR:
+  DIRECTEUR: t(
     'Pilote tout le centre : indicateurs, registre complet, archives et référentiels.',
-  QUALITE:
+  ),
+  QUALITE: t(
     'Consulte tous les pôles, décide de la conformité des étalonnages et suit les non-conformités.',
-  RESPONSABLE_POLE:
+  ),
+  RESPONSABLE_POLE: t(
     'Gère les équipements, les interventions et les plans de son pôle.',
-  TECHNICIEN:
+  ),
+  TECHNICIEN: t(
     'Déclare et réalise les interventions, saisit les mesures et les sorties de stock de son pôle.',
-  UTILISATEUR:
+  ),
+  UTILISATEUR: t(
     'Consulte les équipements de son pôle, les documents et les alertes.',
+  ),
 };
 
 const ALL: Role[] = [...ROLES];

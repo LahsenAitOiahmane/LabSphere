@@ -8,6 +8,7 @@ import {
   type Profile,
 } from './auth';
 
+import { t } from './i18n';
 export type SessionState =
   | { status: 'loading'; roles: string[]; profile: null }
   | { status: 'anonymous'; roles: string[]; profile: null }
@@ -45,8 +46,9 @@ export function useSession() {
             status: 'error',
             roles: [],
             profile: null,
-            error:
+            error: t(
               'Connexion indisponible. Vérifiez Keycloak puis réessayez dans quelques instants.',
+            ),
           },
         });
       });
@@ -67,7 +69,7 @@ export function useSession() {
             status: 'error',
             roles: [],
             profile: null,
-            error: 'Impossible de démarrer la connexion OIDC.',
+            error: t('Impossible de démarrer la connexion OIDC.'),
           },
         });
       });
@@ -80,7 +82,7 @@ export function useSession() {
             status: 'error',
             roles: [],
             profile: null,
-            error: 'Déconnexion indisponible. Réessayez.',
+            error: t('Déconnexion indisponible. Réessayez.'),
           },
         });
       });

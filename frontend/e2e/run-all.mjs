@@ -1,5 +1,6 @@
 // Runs every local end-to-end journey in sequence and prints one summary.
-// The four critical journeys of SCRUM-100, plus the role-based workspace.
+// The four critical journeys of SCRUM-100, the role-based workspace and the
+// Arabic right-to-left interface (SCRUM-108).
 //   LABSPHERE_LOCAL_PROJECT=labsphere-local-uca E2E_BROWSER_CHANNEL=msedge \
 //     npm run test:e2e:all
 import { spawnSync } from 'node:child_process';
@@ -14,6 +15,7 @@ const journeys = [
   ['3. Non-conformité -> actions correctives (CAPA)', 'e2e/capa.mjs'],
   ['4. Export du tableau de bord', 'e2e/dashboard-export.mjs'],
   ['Espace par rôle (5 rôles)', 'e2e/roles.mjs'],
+  ['Interface arabe, de droite à gauche (SCRUM-108)', 'e2e/arabic.mjs'],
 ];
 
 const results = [];

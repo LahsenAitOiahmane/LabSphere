@@ -1,5 +1,6 @@
 import Keycloak from 'keycloak-js';
 
+import { t } from './i18n';
 // The adapter keeps access/refresh tokens in memory, never in web storage.
 let identity: Keycloak | undefined;
 let adapter: Promise<Keycloak> | undefined;
@@ -20,7 +21,8 @@ async function getIdentity() {
           cache: 'no-store',
           credentials: 'same-origin',
         }).then(async (response) => {
-          if (!response.ok) throw new Error('Configuration OIDC indisponible.');
+          if (!response.ok)
+            throw new Error(t('Configuration OIDC indisponible.'));
           return (await response.json()) as {
             url?: string;
             realm?: string;
@@ -28,14 +30,14 @@ async function getIdentity() {
           };
         });
     if (!config.url || !config.realm || !config.clientId)
-      throw new Error('Configuration OIDC incomplète.');
+      throw new Error(t('Configuration OIDC incomplète.'));
     const url = new URL(config.url);
     if (
       !local &&
       (url.protocol !== 'https:' ||
         ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))
     ) {
-      throw new Error('OIDC déployé exige une URL HTTPS publique.');
+      throw new Error(t('OIDC déployé exige une URL HTTPS publique.'));
     }
     if (url.username || url.password || url.search || url.hash)
       throw new Error('URL OIDC invalide.');
@@ -100,7 +102,7 @@ export function profile(): Profile | null {
   const poles = claims.pole_codes;
   return {
     username,
-    name: fullName || username || 'Utilisateur LabSphere',
+    name: fullName || username || t('Utilisateur LabSphere'),
     poles: (Array.isArray(poles) ? poles : poles ? [poles] : []).filter(
       (pole): pole is string => typeof pole === 'string' && pole.length > 0,
     ),
@@ -113,9 +115,9 @@ export async function accessToken() {
     await identity.updateToken(30);
   } catch {
     identity.clearToken();
-    throw new Error('Session expirée. Reconnectez-vous.');
+    throw new Error(t('Session expirée. Reconnectez-vous.'));
   }
   if (!identity.token)
-    throw new Error('Connectez-vous pour accéder aux équipements.');
+    throw new Error(t('Connectez-vous pour accéder aux équipements.'));
   return identity.token;
 }

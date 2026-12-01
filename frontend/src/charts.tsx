@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { cx, formatNumber } from './ui';
 
+import { t } from './i18n';
 /**
  * Dependency-free SVG/HTML charts for the dashboard.
  *
@@ -113,8 +114,9 @@ export function TrendChart({
       onBlur={() => setActive(null)}
     >
       <span className="visually-hidden" id={hintId}>
-        Utilisez les flèches gauche et droite pour lire les valeurs mois par
-        mois.
+        {t(
+          'Utilisez les flèches gauche et droite pour lire les valeurs mois par mois.',
+        )}
       </span>
       <svg
         width={width}
@@ -249,7 +251,7 @@ export function TrendChart({
 
 export function ChartLegend({ series }: { series: TrendSeries[] }) {
   return (
-    <ul className="chart-legend" aria-label="Légende">
+    <ul className="chart-legend" aria-label={t('Légende')}>
       {series.map((entry) => (
         <li key={entry.id}>
           <i style={{ background: entry.color }} aria-hidden="true" />

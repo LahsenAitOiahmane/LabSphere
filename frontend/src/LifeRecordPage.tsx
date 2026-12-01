@@ -49,11 +49,12 @@ import {
 } from './ui';
 import { useApiQuery } from './useApiQuery';
 
+import { t } from './i18n';
 const stateMeta: Record<EquipmentState, { label: string; tone: Tone }> = {
-  FONCTIONNEL: { label: 'Fonctionnel', tone: 'success' },
-  EN_MAINTENANCE: { label: 'En maintenance', tone: 'warning' },
-  HORS_SERVICE: { label: 'Hors service', tone: 'danger' },
-  REFORME: { label: 'Réformé', tone: 'neutral' },
+  FONCTIONNEL: { label: t('Fonctionnel'), tone: 'success' },
+  EN_MAINTENANCE: { label: t('En maintenance'), tone: 'warning' },
+  HORS_SERVICE: { label: t('Hors service'), tone: 'danger' },
+  REFORME: { label: t('Réformé'), tone: 'neutral' },
 };
 
 const kindIcons: Record<LifeEventKind, LucideIcon> = {
@@ -64,16 +65,16 @@ const kindIcons: Record<LifeEventKind, LucideIcon> = {
 };
 
 const sourceLabels: Record<LifeSource, string> = {
-  maintenance: 'maintenance',
-  calibration: 'étalonnages',
-  quality: 'non-conformités',
+  maintenance: t('maintenance'),
+  calibration: t('étalonnages'),
+  quality: t('non-conformités'),
 };
 
 const dueMeta: Record<DueLight, { label: string; tone: Tone }> = {
-  green: { label: 'Vert · à jour', tone: 'success' },
-  orange: { label: 'Orange · sous 30 jours', tone: 'warning' },
-  red: { label: 'Rouge · dépassé', tone: 'danger' },
-  none: { label: 'Aucune échéance connue', tone: 'neutral' },
+  green: { label: t('Vert · à jour'), tone: 'success' },
+  orange: { label: t('Orange · sous 30 jours'), tone: 'warning' },
+  red: { label: t('Rouge · dépassé'), tone: 'danger' },
+  none: { label: t('Aucune échéance connue'), tone: 'neutral' },
 };
 
 type Filter = 'all' | LifeSource;
@@ -94,12 +95,13 @@ export function LifeRecordPage({
         type="button"
         onClick={onBack}
       >
-        <ArrowLeft size={14} aria-hidden="true" /> Retour au registre
+        <ArrowLeft className="flip-rtl" size={14} aria-hidden="true" />{' '}
+        {t('Retour au registre')}
       </button>
       {demo ? (
         <LifeRecordLoader id={id} demo />
       ) : (
-        <AuthGate moduleName="Équipements">
+        <AuthGate moduleName={t('Équipements')}>
           {() => <LifeRecordLoader id={id} demo={false} />}
         </AuthGate>
       )}
@@ -112,12 +114,14 @@ function LifeRecordLoader({ id, demo }: { id: number; demo: boolean }) {
     demo ? Promise.resolve(demoLifeRecord(id)) : loadLifeRecord(id, signal),
   );
   if (query.status === 'loading')
-    return <SkeletonTable columns={4} label="Chargement de la fiche de vie…" />;
+    return (
+      <SkeletonTable columns={4} label={t('Chargement de la fiche de vie…')} />
+    );
   if (query.status === 'error')
     return (
       <ProblemPanel
         error={query.error}
-        title="Fiche de vie indisponible"
+        title={t('Fiche de vie indisponible')}
         onRetry={query.retry}
       />
     );
@@ -178,36 +182,38 @@ export function LifeRecordView({
   }
 
   const identity: Array<[string, string | null]> = [
-    ['Code', equipment.code],
-    ['Pôle', equipment.pole],
-    ['Type', equipment.type],
-    ['Fabricant', equipment.manufacturer],
-    ['Modèle', equipment.model],
-    ['Numéro de série', equipment.serialNumber],
-    ['Localisation', equipment.location],
-    ['Mise en service', equipment.commissionedOn],
-    ['Fin de garantie', equipment.warrantyUntil],
-    ['Responsable scientifique', equipment.scientificOwner],
-    ['Responsable technique', equipment.technicalOwner],
+    [t('Code'), equipment.code],
+    [t('Pôle'), equipment.pole],
+    [t('Type'), equipment.type],
+    [t('Fabricant'), equipment.manufacturer],
+    [t('Modèle'), equipment.model],
+    [t('Numéro de série'), equipment.serialNumber],
+    [t('Localisation'), equipment.location],
+    [t('Mise en service'), equipment.commissionedOn],
+    [t('Fin de garantie'), equipment.warrantyUntil],
+    [t('Responsable scientifique'), equipment.scientificOwner],
+    [t('Responsable technique'), equipment.technicalOwner],
   ];
 
   return (
     <>
       <PageHeader
-        eyebrow={`FICHE DE VIE · ${equipment.code}`}
+        eyebrow={t('FICHE DE VIE · {code}', { code: equipment.code })}
         title={equipment.name}
-        description="Chronologie complète de l’appareil : mise en service, pannes, maintenances, étalonnages et non-conformités."
+        description={t(
+          'Chronologie complète de l’appareil : mise en service, pannes, maintenances, étalonnages et non-conformités.',
+        )}
         icon={ClipboardList}
         meta={
           <>
             <code className="code page-code">{equipment.code}</code>
             <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
             {equipment.archived && (
-              <StatusBadge tone="neutral">Archivé</StatusBadge>
+              <StatusBadge tone="neutral">{t('Archivé')}</StatusBadge>
             )}
             {demo && (
               <StatusBadge tone="warning">
-                Exemple fictif · aucune API appelée
+                {t('Exemple fictif · aucune API appelée')}
               </StatusBadge>
             )}
           </>
@@ -219,14 +225,15 @@ export function LifeRecordView({
               type="button"
               onClick={() => print('record')}
             >
-              <Printer size={15} aria-hidden="true" /> Imprimer la fiche
+              <Printer size={15} aria-hidden="true" /> {t('Imprimer la fiche')}
             </button>
             <button
               className="button button-primary"
               type="button"
               onClick={() => print('label')}
             >
-              <QrIcon size={15} aria-hidden="true" /> Imprimer l’étiquette QR
+              <QrIcon size={15} aria-hidden="true" />{' '}
+              {t('Imprimer l’étiquette QR')}
             </button>
           </>
         }
@@ -234,45 +241,57 @@ export function LifeRecordView({
 
       {demo && (
         <MockBanner
-          module="Fiche de vie"
-          detail="Cet appareil et son historique sont inventés pour la démonstration ; ils reprennent la structure de la fiche de vie papier du CAC. Connectez-vous et ouvrez un équipement du registre pour lire les données réelles."
+          module={t('Fiche de vie')}
+          detail={t(
+            'Cet appareil et son historique sont inventés pour la démonstration ; ils reprennent la structure de la fiche de vie papier du CAC. Connectez-vous et ouvrez un équipement du registre pour lire les données réelles.',
+          )}
         />
       )}
       {record.unavailable.length > 0 && (
         <InlineNotice tone="warning">
-          Historique incomplet : les données{' '}
-          {record.unavailable.map((source) => sourceLabels[source]).join(', ')}{' '}
-          ne sont pas accessibles avec votre compte ou le service ne répond pas.
+          {t(
+            'Historique incomplet : les données {sources} ne sont pas accessibles avec votre compte ou le service ne répond pas.',
+            {
+              sources: record.unavailable
+                .map((source) => sourceLabels[source])
+                .join(', '),
+            },
+          )}
         </InlineNotice>
       )}
       {record.truncated && (
         <InlineNotice tone="info">
-          Seuls les 100 enregistrements les plus récents de chaque module sont
-          affichés.
+          {t(
+            'Seuls les 100 enregistrements les plus récents de chaque module sont affichés.',
+          )}
         </InlineNotice>
       )}
 
-      <ol className="status-rail" aria-label="Situation actuelle">
+      <ol className="status-rail" aria-label={t('Situation actuelle')}>
         <li>
-          <small>État actuel</small>
+          <small>{t('État actuel')}</small>
           <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
         </li>
         <li>
-          <small>Cause</small>
+          <small>{t('Cause')}</small>
           <strong>
             {stats.openIntervention
-              ? `Intervention ${stats.openIntervention.code} ouverte`
+              ? t('Intervention {code} ouverte', {
+                  code: stats.openIntervention.code,
+                })
               : stats.openNonConformities > 0
-                ? `${formatNumber(stats.openNonConformities)} non-conformité(s) ouverte(s)`
-                : 'Aucune intervention ni non-conformité ouverte'}
+                ? t('{formatNumber} non-conformité(s) ouverte(s)', {
+                    formatNumber: formatNumber(stats.openNonConformities),
+                  })
+                : t('Aucune intervention ni non-conformité ouverte')}
           </strong>
         </li>
         <li>
-          <small>Prochaine échéance d’étalonnage</small>
+          <small>{t('Prochaine échéance d’étalonnage')}</small>
           <strong>
             {stats.nextCalibrationDue
               ? formatDate(stats.nextCalibrationDue)
-              : 'Non planifiée'}
+              : t('Non planifiée')}
           </strong>
           <StatusBadge tone={due.tone}>{due.label}</StatusBadge>
         </li>
@@ -282,36 +301,41 @@ export function LifeRecordView({
         <div className="life-main">
           <div className="metrics-grid">
             <MetricCard
-              label="Interventions"
+              label={t('Interventions')}
               value={formatNumber(stats.interventions)}
-              detail={`dont ${formatNumber(stats.corrective)} corrective(s)`}
+              detail={t('dont {count} corrective(s)', {
+                count: formatNumber(stats.corrective),
+              })}
               icon={Wrench}
               tone="info"
             />
             <MetricCard
-              label="Coût cumulé"
+              label={t('Coût cumulé')}
               value={`${formatNumber(stats.totalCost)} MAD`}
-              detail="Somme des interventions chiffrées"
+              detail={t('Somme des interventions chiffrées')}
               icon={Wallet}
               tone="neutral"
             />
             <MetricCard
-              label="Indisponibilité"
+              label={t('Indisponibilité')}
               value={`${formatNumber(stats.downtimeHours, 1)} h`}
               detail={
                 stats.mttrHours === null
-                  ? 'MTTR non mesurable'
-                  : `MTTR ${formatNumber(stats.mttrHours, 1)} h · MTBF ${
-                      stats.mtbfDays === null
-                        ? '—'
-                        : `${formatNumber(stats.mtbfDays)} j`
-                    }`
+                  ? t('MTTR non mesurable')
+                  : stats.mtbfDays === null
+                    ? t('MTTR {mttr} h · MTBF —', {
+                        mttr: formatNumber(stats.mttrHours, 1),
+                      })
+                    : t('MTTR {mttr} h · MTBF {mtbf} j', {
+                        mttr: formatNumber(stats.mttrHours, 1),
+                        mtbf: formatNumber(stats.mtbfDays),
+                      })
               }
               icon={Timer}
               tone={stats.corrective > 0 ? 'warning' : 'success'}
             />
             <MetricCard
-              label="Dernier étalonnage"
+              label={t('Dernier étalonnage')}
               value={
                 stats.lastCalibration
                   ? formatDate(stats.lastCalibration.calibrationDate)
@@ -320,11 +344,11 @@ export function LifeRecordView({
               detail={
                 stats.lastCalibration
                   ? stats.lastCalibration.conformity === 'CONFORME'
-                    ? 'Conforme'
+                    ? t('Conforme')
                     : stats.lastCalibration.conformity === 'NON_CONFORME'
-                      ? 'Non conforme'
-                      : 'Non évalué'
-                  : 'Aucun étalonnage enregistré'
+                      ? t('Non conforme')
+                      : t('Non évalué')
+                  : t('Aucun étalonnage enregistré')
               }
               icon={CalendarClock}
               tone={
@@ -341,13 +365,22 @@ export function LifeRecordView({
             <header className="lifeline-header">
               <div>
                 <h2 id="lifeline-title">
-                  <History size={17} aria-hidden="true" /> Chronologie
+                  <History size={17} aria-hidden="true" /> {t('Chronologie')}
                 </h2>
                 <p aria-live="polite">
-                  {formatNumber(visible.length)} événement(s) ·{' '}
                   {newestFirst
-                    ? 'du plus récent au plus ancien'
-                    : 'du plus ancien au plus récent'}
+                    ? t(
+                        '{count} événement(s) · du plus récent au plus ancien',
+                        {
+                          count: formatNumber(visible.length),
+                        },
+                      )
+                    : t(
+                        '{count} événement(s) · du plus ancien au plus récent',
+                        {
+                          count: formatNumber(visible.length),
+                        },
+                      )}
                 </p>
               </div>
               <button
@@ -356,36 +389,40 @@ export function LifeRecordView({
                 aria-pressed={newestFirst}
                 onClick={() => setNewestFirst((value) => !value)}
               >
-                Plus récent d’abord
+                {t('Plus récent d’abord')}
               </button>
             </header>
             <Tabs
-              label="Filtrer la chronologie"
+              label={t('Filtrer la chronologie')}
               active={filter}
               onChange={(value) => setFilter(value as Filter)}
               tabs={[
-                { id: 'all', label: 'Tout', count: events.length },
+                { id: 'all', label: t('Tout'), count: events.length },
                 {
                   id: 'maintenance',
-                  label: 'Maintenance',
+                  label: t('Maintenance'),
                   count: count('maintenance'),
                 },
                 {
                   id: 'calibration',
-                  label: 'Étalonnage',
+                  label: t('Étalonnage'),
                   count: count('calibration'),
                 },
-                { id: 'quality', label: 'Qualité', count: count('quality') },
+                { id: 'quality', label: t('Qualité'), count: count('quality') },
               ]}
             />
             {years.length === 0 ? (
               <EmptyState
                 icon={History}
-                title="Aucun événement à afficher"
+                title={t('Aucun événement à afficher')}
                 description={
                   filter === 'all'
-                    ? 'Aucune date de mise en service, intervention ni étalonnage n’est encore enregistré pour cet appareil.'
-                    : 'Aucun événement de ce type pour cet appareil. Choisissez « Tout » pour revoir la chronologie complète.'
+                    ? t(
+                        'Aucune date de mise en service, intervention ni étalonnage n’est encore enregistré pour cet appareil.',
+                      )
+                    : t(
+                        'Aucun événement de ce type pour cet appareil. Choisissez « Tout » pour revoir la chronologie complète.',
+                      )
                 }
               />
             ) : (
@@ -443,7 +480,7 @@ export function LifeRecordView({
 
         <aside className="life-aside">
           <section className="identity-card" aria-labelledby="identity-title">
-            <h2 id="identity-title">Identité de l’appareil</h2>
+            <h2 id="identity-title">{t('Identité de l’appareil')}</h2>
             <dl>
               {identity.map(([label, value]) => (
                 <div key={label}>
@@ -461,35 +498,44 @@ export function LifeRecordView({
           </section>
 
           <section className="qr-panel" aria-labelledby="qr-title">
-            <h2 id="qr-title">Étiquette QR</h2>
+            <h2 id="qr-title">{t('Étiquette QR')}</h2>
             <div className="qr-label">
               <QrCode
                 value={url}
-                label={`QR code vers la fiche de vie ${equipment.code}`}
+                label={t('QR code vers la fiche de vie {code}', {
+                  code: equipment.code,
+                })}
               />
               <div className="qr-label-copy">
-                <span className="qr-brand">LabSphere · CAC-UCA</span>
+                <span className="qr-brand">{t('LabSphere · CAC-UCA')}</span>
                 <strong>{equipment.code}</strong>
                 <span>{equipment.name}</span>
                 <small>
-                  Scanner pour ouvrir la fiche de vie{' '}
-                  <ArrowRight size={11} aria-hidden="true" />
+                  {t('Scanner pour ouvrir la fiche de vie')}{' '}
+                  <ArrowRight
+                    className="flip-rtl"
+                    size={11}
+                    aria-hidden="true"
+                  />
                 </small>
               </div>
             </div>
             <p className="qr-url">
               <code>{url}</code>
-              <CopyButton value={url} label="Copier le lien" />
+              <CopyButton value={url} label={t('Copier le lien')} />
             </p>
             {local && (
               <InlineNotice tone="warning">
-                Ce QR pointe vers votre poste ({window.location.host}). Générez
-                l’étiquette à coller depuis la plateforme déployée.
+                {t(
+                  'Ce QR pointe vers votre poste ({host}). Générez l’étiquette à coller depuis la plateforme déployée.',
+                  { host: window.location.host },
+                )}
               </InlineNotice>
             )}
             <p className="qr-hint">
-              La fiche reste protégée : après le scan, une connexion LabSphere
-              est demandée.
+              {t(
+                'La fiche reste protégée : après le scan, une connexion LabSphere est demandée.',
+              )}
             </p>
           </section>
         </aside>

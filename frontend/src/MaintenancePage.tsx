@@ -51,25 +51,26 @@ import {
   toneForInterventionStatus,
 } from './ui';
 
+import { t } from './i18n';
 const statusLabels: Record<InterventionStatus, string> = {
-  DECLAREE: 'Déclarée',
-  PRISE_EN_CHARGE: 'Prise en charge',
-  EN_COURS: 'En cours',
-  RESOLUE: 'Résolue',
-  VALIDEE: 'Validée',
-  ANNULEE: 'Annulée',
+  DECLAREE: t('Déclarée'),
+  PRISE_EN_CHARGE: t('Prise en charge'),
+  EN_COURS: t('En cours'),
+  RESOLUE: t('Résolue'),
+  VALIDEE: t('Validée'),
+  ANNULEE: t('Annulée'),
 };
 
 const typeLabels = {
-  PREVENTIVE: 'Préventive',
-  CORRECTIVE: 'Corrective',
+  PREVENTIVE: t('Préventive'),
+  CORRECTIVE: t('Corrective'),
 };
 
 const criticalityLabels: Record<Criticality, string> = {
-  CRITIQUE: 'Critique',
-  ELEVEE: 'Élevée',
-  MOYENNE: 'Moyenne',
-  FAIBLE: 'Faible',
+  CRITIQUE: t('Critique'),
+  ELEVEE: t('Élevée'),
+  MOYENNE: t('Moyenne'),
+  FAIBLE: t('Faible'),
 };
 
 const criticalityTone: Record<
@@ -94,20 +95,22 @@ export function MaintenancePage() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow="MODULE · MAINTENANCE"
-        title="Maintenance"
-        description="Déclarer, assigner, résoudre et valider les interventions correctives et préventives de votre périmètre."
+        eyebrow={t('MODULE · MAINTENANCE')}
+        title={t('Maintenance')}
+        description={t(
+          'Déclarer, assigner, résoudre et valider les interventions correctives et préventives de votre périmètre.',
+        )}
         icon={Wrench}
         meta={
           <>
-            <StatusBadge tone="success">Workflow connecté</StatusBadge>
+            <StatusBadge tone="success">{t('Workflow connecté')}</StatusBadge>
             <span className="page-meta-item">
-              <CalendarClock size={14} /> Plans préventifs disponibles
+              <CalendarClock size={14} /> {t('Plans préventifs disponibles')}
             </span>
           </>
         }
       />
-      <AuthGate moduleName="Maintenance">
+      <AuthGate moduleName={t('Maintenance')}>
         {(roles) => <MaintenanceWorkspace roles={roles} />}
       </AuthGate>
     </div>
@@ -119,12 +122,12 @@ function MaintenanceWorkspace({ roles }: { roles: string[] }) {
   return (
     <section className="module-workspace">
       <Tabs
-        label="Vues du module maintenance"
+        label={t('Vues du module maintenance')}
         active={tab}
         onChange={setTab}
         tabs={[
-          { id: 'interventions', label: 'Interventions' },
-          { id: 'plans', label: 'Plans préventifs' },
+          { id: 'interventions', label: t('Interventions') },
+          { id: 'plans', label: t('Plans préventifs') },
         ]}
       />
       {tab === 'interventions' ? (
@@ -161,25 +164,25 @@ function InterventionsPanel({ roles }: { roles: string[] }) {
     <>
       <div className="metrics-grid">
         <MetricCard
-          label="Interventions accessibles"
+          label={t('Interventions accessibles')}
           value={
             result.status === 'ready' ? formatNumber(result.data.total) : '—'
           }
-          detail="Selon vos pôles et rôles"
+          detail={t('Selon vos pôles et rôles')}
           icon={ClipboardList}
           tone="info"
         />
         <MetricCard
-          label="Ouvertes sur cette page"
+          label={t('Ouvertes sur cette page')}
           value={result.status === 'ready' ? open : '—'}
-          detail="Hors validées et annulées"
+          detail={t('Hors validées et annulées')}
           icon={Wrench}
           tone="warning"
         />
         <MetricCard
-          label="Critiques sur cette page"
+          label={t('Critiques sur cette page')}
           value={result.status === 'ready' ? critical : '—'}
-          detail="À traiter en priorité"
+          detail={t('À traiter en priorité')}
           icon={CalendarClock}
           tone="danger"
         />
@@ -194,12 +197,12 @@ function InterventionsPanel({ roles }: { roles: string[] }) {
               onClick={result.retry}
               disabled={result.status === 'loading'}
             >
-              <RefreshCw size={16} /> Actualiser
+              <RefreshCw size={16} /> {t('Actualiser')}
             </button>
           </>
         }
       >
-        <Field label="Statut">
+        <Field label={t('Statut')}>
           <select
             value={draft.status}
             onChange={(event) =>
@@ -209,7 +212,7 @@ function InterventionsPanel({ roles }: { roles: string[] }) {
               })
             }
           >
-            <option value="">Tous les statuts</option>
+            <option value="">{t('Tous les statuts')}</option>
             {Object.entries(statusLabels).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -217,11 +220,11 @@ function InterventionsPanel({ roles }: { roles: string[] }) {
             ))}
           </select>
         </Field>
-        <Field label="Pôle">
+        <Field label={t('Pôle')}>
           <input
             value={draft.pole}
             maxLength={20}
-            placeholder="Ex. CHIM"
+            placeholder={t('Ex. CHIM')}
             onChange={(event) =>
               setDraft({ ...draft, pole: event.target.value })
             }
@@ -235,9 +238,9 @@ function InterventionsPanel({ roles }: { roles: string[] }) {
               setDraft({ ...draft, mine: event.target.checked })
             }
           />
-          Mes interventions assignées
+          {t('Mes interventions assignées')}
         </label>
-        <Field label="Par page">
+        <Field label={t('Par page')}>
           <select
             value={draft.size}
             onChange={(event) =>
@@ -252,12 +255,12 @@ function InterventionsPanel({ roles }: { roles: string[] }) {
           </select>
         </Field>
         <button className="button button-primary" type="button" onClick={apply}>
-          Filtrer
+          {t('Filtrer')}
         </button>
       </Toolbar>
 
       {result.status === 'loading' && (
-        <SkeletonTable columns={6} label="Chargement des interventions…" />
+        <SkeletonTable columns={6} label={t('Chargement des interventions…')} />
       )}
       {result.status === 'error' && (
         <ProblemPanel error={result.error} onRetry={result.retry} />
@@ -265,8 +268,10 @@ function InterventionsPanel({ roles }: { roles: string[] }) {
       {result.status === 'ready' && result.data.total === 0 && (
         <EmptyState
           icon={ClipboardList}
-          title="Aucune intervention pour ces filtres"
-          description="Élargissez le statut ou le pôle, ou déclarez une nouvelle intervention depuis le registre équipements."
+          title={t('Aucune intervention pour ces filtres')}
+          description={t(
+            'Élargissez le statut ou le pôle, ou déclarez une nouvelle intervention depuis le registre équipements.',
+          )}
           action={
             <button
               className="button button-secondary"
@@ -276,7 +281,7 @@ function InterventionsPanel({ roles }: { roles: string[] }) {
                 setFilters(initialFilters);
               }}
             >
-              Réinitialiser les filtres
+              {t('Réinitialiser les filtres')}
             </button>
           }
         />
@@ -284,16 +289,16 @@ function InterventionsPanel({ roles }: { roles: string[] }) {
       {result.status === 'ready' && result.data.total > 0 && (
         <>
           <DataTable
-            caption="Interventions accessibles à votre compte"
+            caption={t('Interventions accessibles à votre compte')}
             head={
               <tr>
-                <th scope="col">Code</th>
-                <th scope="col">Équipement</th>
-                <th scope="col">Type</th>
-                <th scope="col">Criticité</th>
-                <th scope="col">Statut</th>
-                <th scope="col">Déclarée le</th>
-                <th scope="col">Action</th>
+                <th scope="col">{t('Code')}</th>
+                <th scope="col">{t('Équipement')}</th>
+                <th scope="col">{t('Type')}</th>
+                <th scope="col">{t('Criticité')}</th>
+                <th scope="col">{t('Statut')}</th>
+                <th scope="col">{t('Déclarée le')}</th>
+                <th scope="col">{t('Action')}</th>
               </tr>
             }
           >
@@ -324,7 +329,7 @@ function InterventionsPanel({ roles }: { roles: string[] }) {
                     type="button"
                     onClick={() => setSelected(item.id)}
                   >
-                    Ouvrir {item.code}
+                    {t('Ouvrir')} {item.code}
                   </button>
                 </td>
               </tr>
@@ -373,20 +378,20 @@ function PlansPanel() {
             onClick={result.retry}
             disabled={result.status === 'loading'}
           >
-            <RefreshCw size={16} /> Actualiser
+            <RefreshCw size={16} /> {t('Actualiser')}
           </button>
         }
       >
-        <Field label="Pôle">
+        <Field label={t('Pôle')}>
           <input
             value={draft.pole}
-            placeholder="Ex. CHIM"
+            placeholder={t('Ex. CHIM')}
             onChange={(event) =>
               setDraft({ ...draft, pole: event.target.value })
             }
           />
         </Field>
-        <Field label="Échéance">
+        <Field label={t('Échéance')}>
           <select
             value={draft.dueWithinDays}
             onChange={(event) =>
@@ -395,7 +400,7 @@ function PlansPanel() {
           >
             {[7, 30, 90, 365].map((days) => (
               <option key={days} value={days}>
-                Sous {days} jours
+                {t('Sous {days} jours', { days })}
               </option>
             ))}
           </select>
@@ -405,11 +410,14 @@ function PlansPanel() {
           type="button"
           onClick={() => setFilters({ ...draft, page: 1 })}
         >
-          Filtrer
+          {t('Filtrer')}
         </button>
       </Toolbar>
       {result.status === 'loading' && (
-        <SkeletonTable columns={6} label="Chargement des plans préventifs…" />
+        <SkeletonTable
+          columns={6}
+          label={t('Chargement des plans préventifs…')}
+        />
       )}
       {result.status === 'error' && (
         <ProblemPanel error={result.error} onRetry={result.retry} />
@@ -417,22 +425,24 @@ function PlansPanel() {
       {result.status === 'ready' && result.data.total === 0 && (
         <EmptyState
           icon={CalendarClock}
-          title="Aucun plan préventif sur cette échéance"
-          description="Les plans actifs apparaissent ici avec leur prochaine date de maintenance."
+          title={t('Aucun plan préventif sur cette échéance')}
+          description={t(
+            'Les plans actifs apparaissent ici avec leur prochaine date de maintenance.',
+          )}
         />
       )}
       {result.status === 'ready' && result.data.total > 0 && (
         <>
           <DataTable
-            caption="Plans de maintenance préventive"
+            caption={t('Plans de maintenance préventive')}
             head={
               <tr>
-                <th scope="col">Code</th>
-                <th scope="col">Équipement</th>
-                <th scope="col">Libellé</th>
-                <th scope="col">Fréquence</th>
-                <th scope="col">Prochaine échéance</th>
-                <th scope="col">État</th>
+                <th scope="col">{t('Code')}</th>
+                <th scope="col">{t('Équipement')}</th>
+                <th scope="col">{t('Libellé')}</th>
+                <th scope="col">{t('Fréquence')}</th>
+                <th scope="col">{t('Prochaine échéance')}</th>
+                <th scope="col">{t('État')}</th>
               </tr>
             }
           >
@@ -446,11 +456,13 @@ function PlansPanel() {
                   <small className="cell-detail">{plan.pole}</small>
                 </td>
                 <td>{plan.label}</td>
-                <td>Tous les {plan.frequencyDays} jours</td>
+                <td>
+                  {t('Tous les {days} jours', { days: plan.frequencyDays })}
+                </td>
                 <td>{formatDate(plan.nextDate)}</td>
                 <td>
                   <StatusBadge tone={plan.active ? 'success' : 'neutral'}>
-                    {plan.active ? 'Actif' : 'Inactif'}
+                    {plan.active ? t('Actif') : t('Inactif')}
                   </StatusBadge>
                 </td>
               </tr>
@@ -526,13 +538,19 @@ function InterventionDetail({
 
   return (
     <Drawer
-      title={item ? item.code : 'Intervention'}
-      subtitle={item ? `${item.equipmentCode} · ${item.pole}` : 'Chargement…'}
+      title={item ? item.code : t('Intervention')}
+      subtitle={
+        item ? `${item.equipmentCode} · ${item.pole}` : t('Chargement…')
+      }
       onClose={onClose}
       wide
     >
       {detail.status === 'loading' && (
-        <SkeletonTable columns={3} rows={4} label="Chargement de la fiche…" />
+        <SkeletonTable
+          columns={3}
+          rows={4}
+          label={t('Chargement de la fiche…')}
+        />
       )}
       {detail.status === 'error' && (
         <ProblemPanel error={detail.error} onRetry={detail.retry} />
@@ -546,42 +564,44 @@ function InterventionDetail({
             <StatusBadge tone={criticalityTone[item.criticality]}>
               {criticalityLabels[item.criticality]}
             </StatusBadge>
-            <span className="detail-version">Version {item.version}</span>
+            <span className="detail-version">
+              {t('Version')} {item.version}
+            </span>
           </div>
 
           <p className="detail-description">{item.description}</p>
 
           <dl className="detail-grid">
             <div>
-              <dt>Type</dt>
+              <dt>{t('Type')}</dt>
               <dd>{typeLabels[item.type]}</dd>
             </div>
             <div>
-              <dt>Déclarée par</dt>
+              <dt>{t('Déclarée par')}</dt>
               <dd>{formatPerson(item.declaredBy)}</dd>
             </div>
             <div>
-              <dt>Technicien</dt>
-              <dd>{formatPerson(item.technician, 'Non assigné')}</dd>
+              <dt>{t('Technicien')}</dt>
+              <dd>{formatPerson(item.technician, t('Non assigné'))}</dd>
             </div>
             <div>
-              <dt>Créée le</dt>
+              <dt>{t('Créée le')}</dt>
               <dd>{formatDateTime(item.createdAt)}</dd>
             </div>
             <div>
-              <dt>Démarrée le</dt>
+              <dt>{t('Démarrée le')}</dt>
               <dd>{formatDateTime(item.startedAt)}</dd>
             </div>
             <div>
-              <dt>Coût</dt>
+              <dt>{t('Coût')}</dt>
               <dd>
                 {item.cost === null
-                  ? 'Masqué'
+                  ? t('Masqué')
                   : `${formatNumber(item.cost, 2)} €`}
               </dd>
             </div>
             <div>
-              <dt>Immobilisation</dt>
+              <dt>{t('Immobilisation')}</dt>
               <dd>
                 {item.downtimeHours === null
                   ? '—'
@@ -589,26 +609,29 @@ function InterventionDetail({
               </dd>
             </div>
             <div>
-              <dt>Validée par</dt>
+              <dt>{t('Validée par')}</dt>
               <dd>{formatPerson(item.validatedBy)}</dd>
             </div>
           </dl>
 
           {item.actionTaken && (
             <section className="detail-section">
-              <h3>Action réalisée</h3>
+              <h3>{t('Action réalisée')}</h3>
               <p>{item.actionTaken}</p>
             </section>
           )}
 
           {detail.data.parts.length > 0 && (
             <section className="detail-section">
-              <h3>Pièces consommées</h3>
+              <h3>{t('Pièces consommées')}</h3>
               <ul className="plain-list">
                 {detail.data.parts.map((part) => (
                   <li key={part.eventId}>
                     <strong>
-                      {part.reference || `Produit #${part.productId}`}
+                      {part.reference ||
+                        t('Produit #{productId}', {
+                          productId: part.productId,
+                        })}
                     </strong>
                     <span>{formatNumber(part.quantity, 3)}</span>
                     <small>{formatDateTime(part.createdAt)}</small>
@@ -619,7 +642,7 @@ function InterventionDetail({
           )}
 
           <section className="detail-section">
-            <h3>Chronologie</h3>
+            <h3>{t('Chronologie')}</h3>
             <ol className="timeline">
               {detail.data.history.map((change: StatusChange, index) => (
                 <li key={`${change.at}-${index}`}>
@@ -643,7 +666,7 @@ function InterventionDetail({
           {error && <InlineNotice tone="danger">{error}</InlineNotice>}
 
           <section className="detail-section action-zone">
-            <h3>Actions autorisées</h3>
+            <h3>{t('Actions autorisées')}</h3>
             <div className="button-row">
               {item.status === 'DECLAREE' && canManage && (
                 <>
@@ -652,14 +675,14 @@ function InterventionDetail({
                     type="button"
                     onClick={() => setMode('assign')}
                   >
-                    Prendre en charge
+                    {t('Prendre en charge')}
                   </button>
                   <button
                     className="button button-danger-ghost"
                     type="button"
                     onClick={() => setMode('cancel')}
                   >
-                    Annuler la déclaration
+                    {t('Annuler la déclaration')}
                   </button>
                 </>
               )}
@@ -670,12 +693,12 @@ function InterventionDetail({
                   onClick={() =>
                     run(
                       () => startIntervention(item.id, item.version),
-                      'Intervention démarrée.',
+                      t('Intervention démarrée.'),
                     )
                   }
                   disabled={busy}
                 >
-                  Démarrer l’intervention
+                  {t('Démarrer l’intervention')}
                 </button>
               )}
               {item.status === 'EN_COURS' && canWork && (
@@ -684,7 +707,7 @@ function InterventionDetail({
                   type="button"
                   onClick={() => setMode('resolve')}
                 >
-                  Enregistrer la résolution
+                  {t('Enregistrer la résolution')}
                 </button>
               )}
               {item.status === 'RESOLUE' && canManage && (
@@ -695,19 +718,19 @@ function InterventionDetail({
                     onClick={() =>
                       run(
                         () => validateIntervention(item.id, item.version),
-                        'Intervention validée.',
+                        t('Intervention validée.'),
                       )
                     }
                     disabled={busy}
                   >
-                    <CheckCircle2 size={16} /> Valider
+                    <CheckCircle2 size={16} /> {t('Valider')}
                   </button>
                   <button
                     className="button button-danger-ghost"
                     type="button"
                     onClick={() => setMode('reject')}
                   >
-                    <XCircle size={16} /> Refuser la validation
+                    <XCircle size={16} /> {t('Refuser la validation')}
                   </button>
                 </>
               )}
@@ -715,7 +738,7 @@ function InterventionDetail({
                 item.status,
               ) && (
                 <p className="muted">
-                  Aucune transition disponible pour ce statut.
+                  {t('Aucune transition disponible pour ce statut.')}
                 </p>
               )}
             </div>
@@ -733,22 +756,24 @@ function InterventionDetail({
                         technician,
                         providerId ? Number(providerId) : null,
                       ),
-                    'Intervention assignée.',
+                    t('Intervention assignée.'),
                   );
                 }}
               >
                 <Field
-                  label="Technicien (identifiant Keycloak)"
-                  hint="Le sujet du compte, transmis au service maintenance."
+                  label={t('Technicien (identifiant Keycloak)')}
+                  hint={t(
+                    'Le sujet du compte, transmis au service maintenance.',
+                  )}
                 >
                   <input
                     required
                     value={technician}
                     onChange={(event) => setTechnician(event.target.value)}
-                    placeholder="sub Keycloak"
+                    placeholder={t('Identifiant Keycloak (sub)')}
                   />
                 </Field>
-                <Field label="Prestataire (optionnel)">
+                <Field label={t('Prestataire (optionnel)')}>
                   <input
                     type="number"
                     min="1"
@@ -762,14 +787,14 @@ function InterventionDetail({
                     type="submit"
                     disabled={busy}
                   >
-                    Assigner
+                    {t('Assigner')}
                   </button>
                   <button
                     className="button button-secondary"
                     type="button"
                     onClick={() => setMode(null)}
                   >
-                    Annuler
+                    {t('Annuler')}
                   </button>
                 </div>
               </form>
@@ -794,11 +819,11 @@ function InterventionDetail({
                             quantity: Number(part.quantity),
                           })),
                       }),
-                    'Résolution enregistrée.',
+                    t('Résolution enregistrée.'),
                   );
                 }}
               >
-                <Field label="Action réalisée">
+                <Field label={t('Action réalisée')}>
                   <textarea
                     required
                     rows={4}
@@ -808,7 +833,7 @@ function InterventionDetail({
                   />
                 </Field>
                 <div className="field-row">
-                  <Field label="Coût (€)">
+                  <Field label={t('Coût (€)')}>
                     <input
                       type="number"
                       min="0"
@@ -817,7 +842,7 @@ function InterventionDetail({
                       onChange={(event) => setCost(event.target.value)}
                     />
                   </Field>
-                  <Field label="Immobilisation (h)">
+                  <Field label={t('Immobilisation (h)')}>
                     <input
                       type="number"
                       min="0"
@@ -828,14 +853,16 @@ function InterventionDetail({
                   </Field>
                 </div>
                 <fieldset className="parts-fieldset">
-                  <legend>Pièces utilisées (optionnel)</legend>
+                  <legend>{t('Pièces utilisées (optionnel)')}</legend>
                   {parts.map((part, index) => (
                     <div className="part-row" key={index}>
                       <input
-                        aria-label={`Identifiant produit ${index + 1}`}
+                        aria-label={t('Identifiant produit {index1}', {
+                          index1: index + 1,
+                        })}
                         type="number"
                         min="1"
-                        placeholder="Produit #"
+                        placeholder={t('Produit #')}
                         value={part.productId}
                         onChange={(event) =>
                           setParts(
@@ -848,8 +875,10 @@ function InterventionDetail({
                         }
                       />
                       <input
-                        aria-label={`Référence ${index + 1}`}
-                        placeholder="Référence"
+                        aria-label={t('Référence {index1}', {
+                          index1: index + 1,
+                        })}
+                        placeholder={t('Référence')}
                         maxLength={80}
                         value={part.reference}
                         onChange={(event) =>
@@ -863,11 +892,13 @@ function InterventionDetail({
                         }
                       />
                       <input
-                        aria-label={`Quantité ${index + 1}`}
+                        aria-label={t('Quantité {index1}', {
+                          index1: index + 1,
+                        })}
                         type="number"
                         min="0.001"
                         step="0.001"
-                        placeholder="Qté"
+                        placeholder={t('Qté')}
                         value={part.quantity}
                         onChange={(event) =>
                           setParts(
@@ -882,7 +913,9 @@ function InterventionDetail({
                       <button
                         className="icon-button"
                         type="button"
-                        aria-label={`Supprimer la pièce ${index + 1}`}
+                        aria-label={t('Supprimer la pièce {index1}', {
+                          index1: index + 1,
+                        })}
                         onClick={() =>
                           setParts(
                             parts.filter((_, position) => position !== index),
@@ -903,7 +936,7 @@ function InterventionDetail({
                       ])
                     }
                   >
-                    <Plus size={14} /> Ajouter une pièce
+                    <Plus size={14} /> {t('Ajouter une pièce')}
                   </button>
                 </fieldset>
                 <div className="button-row">
@@ -912,14 +945,14 @@ function InterventionDetail({
                     type="submit"
                     disabled={busy}
                   >
-                    Enregistrer la résolution
+                    {t('Enregistrer la résolution')}
                   </button>
                   <button
                     className="button button-secondary"
                     type="button"
                     onClick={() => setMode(null)}
                   >
-                    Annuler
+                    {t('Annuler')}
                   </button>
                 </div>
               </form>
@@ -936,12 +969,12 @@ function InterventionDetail({
                         ? rejectIntervention(item.id, item.version, comment)
                         : cancelIntervention(item.id, item.version, comment),
                     mode === 'reject'
-                      ? 'Validation refusée.'
-                      : 'Déclaration annulée.',
+                      ? t('Validation refusée.')
+                      : t('Déclaration annulée.'),
                   );
                 }}
               >
-                <Field label="Commentaire obligatoire">
+                <Field label={t('Commentaire obligatoire')}>
                   <textarea
                     required
                     rows={3}
@@ -956,14 +989,16 @@ function InterventionDetail({
                     type="submit"
                     disabled={busy}
                   >
-                    {mode === 'reject' ? 'Refuser' : 'Annuler la déclaration'}
+                    {mode === 'reject'
+                      ? t('Refuser')
+                      : t('Annuler la déclaration')}
                   </button>
                   <button
                     className="button button-secondary"
                     type="button"
                     onClick={() => setMode(null)}
                   >
-                    Retour
+                    {t('Retour')}
                   </button>
                 </div>
               </form>

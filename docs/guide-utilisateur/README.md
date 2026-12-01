@@ -72,6 +72,12 @@ droite.
 - **Fil d'Ariane** en haut : vous indique où vous êtes.
 - Chaque page a sa **couleur et sa photo** : vert pour les équipements, orange
   pour la maintenance, violet pour les étalonnages, bleu pour les stocks.
+- **Langue** : le sélecteur **FR / ع** en haut à droite (aussi sur la page
+  publique) passe toute l'interface en **arabe**, écrite de droite à gauche.
+  La page se recharge, vous restez connecté, et le choix est mémorisé sur ce
+  navigateur. Les données saisies (noms d'appareils, descriptions) restent
+  dans la langue où elles ont été écrites ; les codes et les nombres restent en
+  chiffres latins.
 - **Code couleur des états** partout : **vert** = conforme, **orange** = à
   surveiller, **rouge** = action requise. Le texte accompagne toujours la
   couleur.
