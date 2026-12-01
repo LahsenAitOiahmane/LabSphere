@@ -8,13 +8,15 @@ The development foundation is running on Azure. Most business features are still
 to be implemented: running containers and a green health page do not mean the
 laboratory workflows, persistence adapters or user login are finished.
 
-| Entry point                                                                                  | Purpose                                                                    |
-| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| [Development interface](https://172.208.106.244/)                                            | Shared Azure development preview, not production                           |
-| [Platform health](https://172.208.106.244/health)                                            | Sanitized health of the 12 containers; not business/E2E validation         |
-| [Jira project](https://lahsenaitoihmane.atlassian.net/jira/software/projects/SCRUM/boards/1) | Work assignments, acceptance criteria and evidence                         |
-| [Team readiness report](https://lahsenaitoihmane.atlassian.net/wiki/spaces/SD/pages/425986)  | Dated Confluence checkpoints; latest section supersedes older observations |
-| [Guide utilisateur (français)](docs/guide-utilisateur/README.md)                             | Everyday use of each module and role, with screenshots                     |
+| Entry point                                                                                  | Purpose                                                                        |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [Development interface](https://172.208.106.244/)                                            | Shared Azure development preview, not production                               |
+| [Platform health](https://172.208.106.244/health)                                            | Sanitized health of the 12 containers; not business/E2E validation             |
+| [Jira project](https://lahsenaitoihmane.atlassian.net/jira/software/projects/SCRUM/boards/1) | Work assignments, acceptance criteria and evidence                             |
+| [Team readiness report](https://lahsenaitoihmane.atlassian.net/wiki/spaces/SD/pages/425986)  | Dated Confluence checkpoints; latest section supersedes older observations     |
+| [Guide utilisateur (français)](docs/guide-utilisateur/README.md)                             | Everyday use of each module and role, with screenshots                         |
+| [Guide d'installation (français)](docs/guide-installation.md)                                | Whole application on one PC: start-all/stop-all, accounts, manual steps, fixes |
+| [API documentation](docs/api/README.md)                                                      | Consolidated OpenAPI 3.1 contract behind the gateway, readable in a browser    |
 
 ## Contents
 

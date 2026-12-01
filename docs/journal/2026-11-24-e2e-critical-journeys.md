@@ -89,10 +89,18 @@ conforme » par la Qualité dans l'interface, fiche NC ouverte automatiquement
 (origine Étalonnage, gravité Majeure), analyse, action corrective avec
 échéance, traitement, vérification et clôture, visibles dans la fiche de vie.
 
-## SCRUM-102 — guide utilisateur
+## SCRUM-102 — documentation finale
 
-`docs/guide-utilisateur/README.md` (10 sections, 10 captures prises par
-`e2e/guide-screenshots.mjs` sur la pile locale), lié depuis le README.
-Restent pour clore SCRUM-102 : documentation OpenAPI consolidée et guide
-d'installation unique (aujourd'hui répartis entre README, `infra/local` et
-`docs/equipment-demo.md`).
+| Livrable              | Fichier                                                                                                        |
+| --------------------- | -------------------------------------------------------------------------------------------------------------- |
+| README                | `README.md` (liens vers les trois guides ci-dessous)                                                           |
+| Guide utilisateur     | `docs/guide-utilisateur/README.md` : 10 sections, 10 captures prises par `e2e/guide-screenshots.mjs`           |
+| Guide d'installation  | `docs/guide-installation.md` : prérequis, `start-all.ps1`/`stop-all.ps1`, comptes, démarrage manuel, dépannage |
+| Documentation OpenAPI | `docs/api/` : contrat consolidé `labsphere-openapi.yaml` (43 chemins, 63 opérations) et page `index.html`      |
+
+Le contrat consolidé est généré par `docs/api/build_openapi.py` à partir des
+fichiers OpenAPI des 4 services (déjà vérifiés par leurs tests de contrat) ;
+`--check` signale un fichier périmé. Toutes les références `$ref` se
+résolvent ; la page Swagger UI a été ouverte dans Edge (4 groupes affichés).
+Écart relevé : `GET /api/v1/maintenance-providers/{id}` est implémenté et
+relayé par la gateway mais absent du fichier OpenAPI de la maintenance.
