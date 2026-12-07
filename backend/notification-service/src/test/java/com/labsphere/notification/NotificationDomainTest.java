@@ -154,6 +154,14 @@ class NotificationDomainTest {
   }
 
   @Test
+  void breakdownMessagesUseProperFrenchWords() {
+    assertThat(breakdown("ELEVEE").orElseThrow().message())
+        .isEqualTo("Panne de criticité élevée déclarée : intervention INT-1 (équipement 4).");
+    assertThat(breakdown("CRITIQUE").orElseThrow().message())
+        .isEqualTo("Panne critique déclarée : intervention INT-1 (équipement 4).");
+  }
+
+  @Test
   void retriesBackOffThenGiveUp() {
     Instant now = Instant.parse("2026-11-10T10:00:00Z");
     assertThat(RetryPolicy.nextAttempt(1, now)).contains(now.plusSeconds(60));

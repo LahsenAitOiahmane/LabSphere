@@ -146,7 +146,7 @@ public final class AlertRules {
             interventionId,
             "Panne %s déclarée : intervention %s (équipement %d)."
                 .formatted(
-                    text(p, "criticality").toLowerCase(Locale.ROOT),
+                    level == AlertLevel.ROUGE ? "critique" : "de criticité élevée",
                     text(p, "code"),
                     id(p, "equipmentId")),
             AlertType.PANNE + ":" + interventionId));
