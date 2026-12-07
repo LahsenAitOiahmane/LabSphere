@@ -20,7 +20,8 @@ class FrontendRuntimeTest(unittest.TestCase):
         self.assertIn("RUN apk add --no-cache --upgrade", runtime)
         for package in ("brotli-libs>=1.2.1-r0", "curl>=8.23.0-r0", "libcurl>=8.23.0-r0",
                         "libexpat>=2.10.0-r0", "libx11>=1.8.14-r0", "libcrypto3>=3.5.9-r2",
-                        "libssl3>=3.5.9-r2", "libxml2>=2.13.9-r5"):
+                        "libssl3>=3.5.9-r2", "libxml2>=2.13.9-r5", "busybox>=1.37.0-r32",
+                        "busybox-binsh>=1.37.0-r32", "ssl_client>=1.37.0-r32"):
             self.assertIn("'" + package + "'", runtime)
         for unsafe in ("--allow-untrusted", "/edge/", "|| true", "--no-check-certificate"):
             self.assertNotIn(unsafe, runtime)
