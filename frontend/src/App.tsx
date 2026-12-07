@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { CalibrationPage } from './CalibrationPage';
+import { AuditPage } from './AuditPage';
 import { CommandPalette, type CommandItem } from './CommandPalette';
 import { DashboardPage } from './DashboardPage';
 import { DocumentsPage, NotificationsPage } from './DocumentsPage';
@@ -67,7 +68,7 @@ const navGroups = [
     label: t('Laboratoire'),
     ids: ['equipment', 'maintenance', 'calibration', 'stock'],
   },
-  { label: t('Suivi'), ids: ['document', 'notification'] },
+  { label: t('Suivi'), ids: ['document', 'notification', 'audit'] },
 ];
 
 function readCollapsed() {
@@ -569,8 +570,11 @@ export function App() {
             {current === 'maintenance' && <MaintenancePage />}
             {current === 'calibration' && <CalibrationPage />}
             {current === 'stock' && <StockPage />}
-            {current === 'document' && <DocumentsPage />}
-            {current === 'notification' && <NotificationsPage />}
+            {current === 'document' && <DocumentsPage demo={demo} />}
+            {current === 'notification' && <NotificationsPage demo={demo} />}
+            {current === 'audit' && (demo ? (
+              <EmptyState icon={Activity} title={t('Journal d’audit')} description={t('Connectez-vous pour consulter les preuves réelles.')} />
+            ) : <AuditPage />)}
           </motion.div>
         )}
       </main>

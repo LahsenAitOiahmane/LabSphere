@@ -14,7 +14,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
-class NotificationApplicationTest {
+class NotificationApplicationTest extends PostgresFixture {
   @Autowired private TestRestTemplate client;
   @MockitoBean private JwtDecoder decoder;
 
@@ -28,7 +28,9 @@ class NotificationApplicationTest {
           .contains("\"status\":\"UP\"")
           .doesNotContain("components", "details");
     }
-    assertThat(client.getForEntity("/api/v1/not-implemented", String.class).getStatusCode())
-        .isEqualTo(HttpStatus.UNAUTHORIZED);
+    for (String path : List.of("/api/v1/alerts", "/api/v1/notification-preferences")) {
+      assertThat(client.getForEntity(path, String.class).getStatusCode())
+          .isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
   }
 }

@@ -30,6 +30,7 @@ public class CalibrationService {
   private final TransactionTemplate transactions;
   private final StatusService status;
   private final Clock clock;
+  private final CertificateRegistry certificates;
 
   /** Result of re-hashing a decided calibration against its stored signature. */
   public record SignatureCheck(String code, String signatureHash, boolean valid) {}
@@ -42,12 +43,13 @@ public class CalibrationService {
       EquipmentDirectory equipment,
       TransactionTemplate transactions,
       StatusService status,
-      Clock clock) {
+      Clock clock, CertificateRegistry certificates) {
     this.store = store;
     this.equipment = equipment;
     this.transactions = transactions;
     this.status = status;
     this.clock = clock;
+    this.certificates = certificates;
   }
 
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -122,7 +124,9 @@ public class CalibrationService {
   public Calibration submit(long id, long certificateId, long version, CalibrationActor actor) {
     Calibration current = get(id, actor);
     actor.requireOperate(current.pole());
-    return store.transition(current, current.submit(certificateId, version), actor.subject());
+    var submitted = current.submit(certificateId, version);
+    certificates.bind(current, certificateId);
+    return store.transition(current, submitted, actor.subject());
   }
 
   /**
@@ -181,7 +185,13 @@ public class CalibrationService {
       throw new CalibrationException(
           CalibrationException.Kind.INVALID_TRANSITION, "L’étalonnage n’est pas encore signé.");
     return new SignatureCheck(
-        item.code(), item.signatureHash(), item.signatureMatches(store.measures(id)));
+        item.code(), item.signatureHash(), item.signatureMatches(store.measures(id)) && certificates.find(id).isPresent());
+  }
+
+  @Transactional(readOnly=true)
+  public CertificateDocuments.Proof certificate(long id, CalibrationActor actor) {
+    get(id,actor);
+    return certificates.find(id).orElseThrow(() -> CalibrationException.invalid("Aucun certificat vérifié n’est lié."));
   }
 
   private static CalibrationException notFound() {

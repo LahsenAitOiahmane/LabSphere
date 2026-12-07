@@ -197,7 +197,7 @@ describe('loadDashboard', () => {
     );
   });
 
-  it('reports failed and truncated sources instead of hiding them', async () => {
+  it('reports failed or inconsistent sources instead of showing incomplete totals', async () => {
     vi.mocked(api).mockRejectedValue(new Error('403'));
     vi.mocked(listCalibrationPlans).mockRejectedValue(new Error('503'));
     vi.mocked(expiringLots).mockRejectedValue(new Error('503'));
@@ -205,7 +205,7 @@ describe('loadDashboard', () => {
     const data = await loadDashboard(now);
     expect(data.unavailable).toEqual(['équipements', 'étalonnages', 'stocks']);
     expect(data.globalStock).toBeNull();
-    expect(data.truncated).toBe(true);
+    expect(data.truncated).toBe(false);
     expect(data.records.CHIM.equipment.functional).toBe(0);
   });
 
@@ -224,7 +224,7 @@ describe('loadDashboard', () => {
     });
   });
 
-  it('caps the number of poles it aggregates', async () => {
+  it('aggregates all poles without the old twelve-pole limit', async () => {
     vi.mocked(references).mockResolvedValue(
       Array.from({ length: 14 }, (_, index) => ({
         id: index,
@@ -233,8 +233,8 @@ describe('loadDashboard', () => {
       })),
     );
     const data = await loadDashboard(now);
-    expect(data.poles).toHaveLength(12);
-    expect(data.truncated).toBe(true);
+    expect(data.poles).toHaveLength(14);
+    expect(data.truncated).toBe(false);
   });
 });
 

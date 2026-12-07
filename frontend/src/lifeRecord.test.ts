@@ -230,9 +230,9 @@ describe('loadLifeRecord', () => {
       page(demo.interventions, 240),
     );
     const record = await loadLifeRecord(1);
-    expect(record.unavailable).toEqual(['calibration', 'quality']);
+    expect(record.unavailable).toEqual(['maintenance', 'calibration', 'quality']);
     expect(record.calibrations).toEqual([]);
-    expect(record.truncated).toBe(true);
+    expect(record.truncated).toBe(false);
   });
 
   it('reports maintenance as unavailable and fails without the equipment', async () => {

@@ -1,4 +1,22 @@
 spring:
+  config:
+    import: optional:configtree:${DOCUMENT_SECRETS_DIR:./.labsphere-local/labsphere-local/secrets/}
+  datasource:
+    url: ${DOCUMENT_DB_URL:jdbc:postgresql://localhost:15432/cac?currentSchema=document}
+    username: ${DOCUMENT_DB_USER:svc_document}
+    password: ${DOCUMENT_DB_PASSWORD:${document_db_password:}}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 5000
+  flyway:
+    default-schema: document
+    schemas: document
+    create-schemas: false
+    clean-disabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
   application:
     name: document-service
   web:

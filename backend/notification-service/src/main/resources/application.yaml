@@ -1,4 +1,43 @@
 spring:
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:15673}
+    virtual-host: labsphere
+    username: svc_notification
+    password: ${notification_rabbitmq_password:}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 10
+        missing-queues-fatal: true
+  config:
+    import: optional:configtree:${NOTIFICATION_SECRETS_DIR:./.labsphere-local/labsphere-local/secrets/}
+  datasource:
+    url: ${NOTIFICATION_DB_URL:jdbc:postgresql://localhost:15432/cac?currentSchema=notification}
+    username: ${NOTIFICATION_DB_USER:svc_notification}
+    password: ${NOTIFICATION_DB_PASSWORD:${notification_db_password:}}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 5000
+  flyway:
+    default-schema: notification
+    schemas: notification
+    create-schemas: false
+    clean-disabled: true
+  # SMTP is configured only where e-mail is enabled (SPRING_MAIL_HOST, SPRING_MAIL_PORT,
+  # SPRING_MAIL_USERNAME, and the password from the notification_smtp_password secret file).
+  mail:
+    password: ${notification_smtp_password:}
+    properties:
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
   application:
     name: notification-service
   web:
@@ -14,6 +53,9 @@ server:
   port: ${PORT:8087}
   shutdown: graceful
 management:
+  health:
+    rabbit:
+      enabled: ${NOTIFICATION_DELIVERY_ENABLED:false}
   endpoints:
     web:
       exposure:
@@ -23,9 +65,19 @@ management:
       show-details: never
       probes:
         enabled: true
+  health:
+    mail:
+      enabled: false
 labsphere:
+  messaging:
+    notifications-enabled: ${NOTIFICATION_DELIVERY_ENABLED:false}
   security:
     audience: ${OIDC_AUDIENCE:labsphere-api}
+  notification:
+    delivery-delay-ms: 60000
+    mail:
+      enabled: ${NOTIFICATION_MAIL_ENABLED:false}
+      from: ${NOTIFICATION_MAIL_FROM:}
 logging:
   structured:
     format:

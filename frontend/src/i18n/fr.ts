@@ -63,5 +63,10 @@ export const fr = {
       name: t('Alertes'),
       detail: t('Retrouver les échéances et actions à traiter.'),
     },
+    {
+      id: 'audit',
+      name: t('Journal d’audit'),
+      detail: t('Consulter les traces immuables et exporter les preuves.'),
+    },
   ],
 } as const;

@@ -1,3 +1,4 @@
+import { allPages } from './pagination';
 import {
   listCalibrations,
   listNonConformities,
@@ -24,7 +25,7 @@ export type LifeRecord = {
   nonConformities: NonConformity[];
   /** Sources that could not be read (role, pole or service unavailable). */
   unavailable: LifeSource[];
-  /** True when a source holds more entries than the 100 loaded. */
+  /** True if a source cannot be loaded completely; failed sources are separately named. */
   truncated: boolean;
 };
 
@@ -37,9 +38,9 @@ export async function loadLifeRecord(
   const [equipment, interventions, calibrations, nonConformities] =
     await Promise.all([
       api<Equipment>(`equipments/${id}`, { signal }),
-      settle(listInterventions({ equipmentId: id, size: PAGE_SIZE }, signal)),
-      settle(listCalibrations({ equipmentId: id, size: PAGE_SIZE }, signal)),
-      settle(listNonConformities({ equipmentId: id, size: PAGE_SIZE }, signal)),
+      settle(allPages((page) => listInterventions({ page, equipmentId: id, size: PAGE_SIZE }, signal), signal)),
+      settle(allPages((page) => listCalibrations({ page, equipmentId: id, size: PAGE_SIZE }, signal), signal)),
+      settle(allPages((page) => listNonConformities({ page, equipmentId: id, size: PAGE_SIZE }, signal), signal)),
     ]);
   const unavailable: LifeSource[] = [];
   if (!interventions) unavailable.push('maintenance');

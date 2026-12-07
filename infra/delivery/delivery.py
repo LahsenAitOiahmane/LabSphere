@@ -30,7 +30,7 @@ MODULES = {
     "calibration-service": 8084, "stock-service": 8085, "document-service": 8086,
     "notification-service": 8087,
 }
-TRIVY = "aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222"
+TRIVY = "aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
 
 
 class DeliveryError(Exception):

@@ -14,7 +14,9 @@ function Stop-Port($port, $label) {
   foreach ($c in $conns) {
     $p = Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue
     # N'arrête que les programmes de LabSphere (Java / Node), jamais autre chose.
-    if ($p -and $p.ProcessName -in 'java', 'node') {
+    $processInfo = if ($p) { Get-CimInstance Win32_Process -Filter "ProcessId=$($p.Id)" -ErrorAction SilentlyContinue }
+    $owned = $processInfo -and $processInfo.CommandLine -and $processInfo.CommandLine.IndexOf($repo, [StringComparison]::OrdinalIgnoreCase) -ge 0
+    if ($p -and $owned -and $p.ProcessName -in 'java', 'node', 'python') {
       Stop-Process -Id $p.Id -Force
       Write-Host "    $label (port $port) : arrêté" -ForegroundColor Green
     } elseif ($p) {
@@ -30,6 +32,10 @@ Stop-Port 8082 'equipment-service'
 Stop-Port 8083 'maintenance-service'
 Stop-Port 8084 'calibration-service'
 Stop-Port 8085 'stock-service'
+Stop-Port 8086 'document-service'
+Stop-Port 8087 'notification-service'
+Stop-Port 1025 'capture SMTP'
+Stop-Port 8025 'inbox de test'
 
 Write-Host '==> Conteneurs Docker (données conservées)'
 cmd /c 'docker info >nul 2>&1'

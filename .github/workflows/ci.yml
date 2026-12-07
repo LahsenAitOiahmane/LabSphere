@@ -50,7 +50,7 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '1'
           ignore-unfixed: false
-          version: v0.76.0
+          version: v0.77.0
           format: json
           output: backend-pom-trivy.json
           list-all-pkgs: true
@@ -65,7 +65,7 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '1'
           ignore-unfixed: false
-          version: v0.76.0
+          version: v0.77.0
           format: json
           output: backend-runtime-trivy.json
           list-all-pkgs: true
@@ -83,7 +83,7 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '1'
           ignore-unfixed: false
-          version: v0.76.0
+          version: v0.77.0
           format: json
           output: backend-base-trivy.json
           list-all-pkgs: true
@@ -149,7 +149,7 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '1'
           ignore-unfixed: false
-          version: v0.76.0
+          version: v0.77.0
           format: json
           output: ${{ github.workspace }}/frontend-image-trivy.json
           list-all-pkgs: true

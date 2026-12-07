@@ -18,6 +18,7 @@ describe('role permissions', () => {
       'stock',
       'document',
       'notification',
+      'audit',
       'health',
     ]);
     expect(allowedModules(['QUALITE'])).toEqual([
@@ -28,6 +29,7 @@ describe('role permissions', () => {
       'stock',
       'document',
       'notification',
+      'audit',
     ]);
     for (const role of ['RESPONSABLE_POLE', 'TECHNICIEN']) {
       expect(allowedModules([role])).toEqual([

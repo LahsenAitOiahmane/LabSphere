@@ -1,3 +1,6 @@
+import { CertificatePicker } from './CertificatePicker';
+import { api as certificateApi } from './gateway';
+import { downloadDocument } from './documentApi';
 import { useState } from 'react';
 import {
   BadgeCheck,
@@ -525,9 +528,10 @@ function CalibrationDetail({
               <dt>{t('Certificat')}</dt>
               <dd>
                 {item.certificateDocumentId
-                  ? t('Document #{certificateDocumentId}', {
-                      certificateDocumentId: item.certificateDocumentId,
-                    })
+                  ? <button className="button button-secondary" type="button" onClick={() => run(async () => {
+                      const proof=await certificateApi<{documentId:number;version:number}>('calibrations/'+item.id+'/certificate');
+                      await downloadDocument({id:proof.documentId,name:'certificat-'+item.code+'.pdf'},proof.version);
+                    },t('Téléchargement préparé.'))}>{t('Télécharger le certificat')}</button>
                   : t('Non rattaché')}
               </dd>
             </div>
@@ -887,20 +891,7 @@ function CalibrationDetail({
                   );
                 }}
               >
-                <Field
-                  label={t('Identifiant du certificat (service Documents)')}
-                  hint={t(
-                    'Le contrat Documents n’est pas encore publié : saisissez l’identifiant d’un document existant.',
-                  )}
-                >
-                  <input
-                    required
-                    type="number"
-                    min="1"
-                    value={certificate}
-                    onChange={(event) => setCertificate(event.target.value)}
-                  />
-                </Field>
+                <CertificatePicker equipmentId={item.equipmentId} pole={item.pole} value={certificate} onChange={setCertificate}/>
                 <div className="button-row">
                   <button
                     className="button button-primary"

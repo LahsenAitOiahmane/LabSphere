@@ -270,7 +270,9 @@ class EquipmentProxyTest {
                       origin,
                       "http://localhost:8083",
                       "http://localhost:8084",
-                      "http://localhost:8085"))
+                      "http://localhost:8085",
+                      "http://localhost:8086",
+                      "http://localhost:8087"))
           .isInstanceOf(IllegalArgumentException.class);
     }
     var proxy =
@@ -278,7 +280,9 @@ class EquipmentProxyTest {
             "http://127.0.0.1:1/",
             "http://localhost:8083",
             "http://localhost:8084",
-            "http://localhost:8085");
+            "http://localhost:8085",
+            "http://localhost:8086",
+            "http://localhost:8087");
     var request =
         new org.springframework.mock.web.MockHttpServletRequest("GET", "/api/v1/equipments");
     assertThat(proxy.relay(request).getStatusCode().value()).isEqualTo(502);

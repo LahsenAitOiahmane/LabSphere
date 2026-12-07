@@ -42,7 +42,7 @@ server:
 management:
   health:
     rabbit:
-      enabled: ${PIECE_USED_DELIVERY_ENABLED:false}
+      enabled: ${NOTIFICATION_DELIVERY_ENABLED:${PIECE_USED_DELIVERY_ENABLED:false}}
   endpoints:
     web:
       exposure:
@@ -57,6 +57,7 @@ management:
           include: readinessState,db
 labsphere:
   messaging:
+    notifications-enabled: ${NOTIFICATION_DELIVERY_ENABLED:false}
     piece-used-enabled: ${PIECE_USED_DELIVERY_ENABLED:false}
   security:
     audience: ${OIDC_AUDIENCE:labsphere-api}

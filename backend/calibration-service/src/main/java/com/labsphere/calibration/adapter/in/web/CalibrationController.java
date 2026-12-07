@@ -135,4 +135,10 @@ public class CalibrationController {
         .eTag(Long.toString(item.version()))
         .body(CalibrationResponse.from(item));
   }
+  @GetMapping("/{id}/certificate")
+  public com.labsphere.calibration.application.CertificateDocuments.Proof certificate(
+      @PathVariable long id, JwtAuthenticationToken authentication) {
+    return service.certificate(id, actor(authentication));
+  }
+
 }
