@@ -152,7 +152,7 @@ async function loaded() {
   await screen.findByRole('button', { name: `Ouvrir ${item.code}` });
 }
 
-it('shows login, handles identity failures and offers reconnect/logout', async () => {
+it('shows login and handles identity failures', async () => {
   const view = render(<EquipmentWorkspace />);
   fireEvent.click(await screen.findByRole('button', { name: 'Se connecter' }));
   expect(login).toHaveBeenCalled();
@@ -167,10 +167,10 @@ it('shows login, handles identity failures and offers reconnect/logout', async (
   vi.mocked(initializeIdentity).mockResolvedValue(true);
   render(<EquipmentWorkspace />);
   await loaded();
-  fireEvent.click(screen.getByRole('button', { name: 'Se reconnecter' }));
-  vi.mocked(logout).mockRejectedValueOnce(new Error());
-  fireEvent.click(screen.getByRole('button', { name: 'Se déconnecter' }));
-  await screen.findByText('Déconnexion indisponible. Réessayez.');
+  // Signing out now lives in the shared user menu, not in the register.
+  expect(
+    screen.queryByRole('button', { name: 'Se déconnecter' }),
+  ).not.toBeInTheDocument();
 });
 
 it('creates an equipment and keeps the same idempotency key for an unchanged retry', async () => {

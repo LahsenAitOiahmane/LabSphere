@@ -21,6 +21,8 @@ WORKFLOW_ID = 385551417
 CHECKS = {"Backend quality", "Frontend quality", "Platform safety", "Secret scan"}
 STATE = Path("/srv/labsphere/delivery")
 TOKEN = Path("/etc/labsphere-delivery/github-token")
+PIECE_USED_ENABLED = Path("/etc/labsphere-delivery/piece-used-enabled")
+SERVICE_SECRETS = Path("/srv/labsphere/config/secrets")
 RUNTIME = Path("/etc/labsphere-delivery/runtime.json")
 PROJECT = "labsphere-app"
 MODULES = {
@@ -117,6 +119,7 @@ def manifest(images):
     if any(not re.fullmatch(r"sha256:[0-9a-f]{64}", value) for value in images.values()):
         raise DeliveryError("mutable or invalid image identity")
     services = {}
+    database_secrets = {}
     for name, image in images.items():
         frontend = name == "frontend"
         service = {
@@ -137,15 +140,27 @@ def manifest(images):
                 "OIDC_JWK_SET_URI": "http://keycloak:8080/realms/cac/protocol/openid-connect/certs",
                 "OIDC_AUDIENCE": "labsphere-api",
             }
-            if name == "equipment-service":
+            if name in {"equipment-service", "maintenance-service", "calibration-service",
+                        "stock-service"}:
+                schema = name.removesuffix("-service")
+                prefix = schema.upper()
+                secret = f"{schema}_db_password"
                 service["environment"].update({
-                    "EQUIPMENT_DB_URL": "jdbc:postgresql://postgres:5432/cac?currentSchema=equipment",
-                    "EQUIPMENT_DB_USER": "svc_equipment",
-                    "EQUIPMENT_SECRETS_DIR": "/run/secrets/",
+                    f"{prefix}_DB_URL": f"jdbc:postgresql://postgres:5432/cac?currentSchema={schema}",
+                    f"{prefix}_DB_USER": f"svc_{schema}",
+                    f"{prefix}_SECRETS_DIR": "/run/secrets/",
                 })
-                service["secrets"] = ["equipment_db_password"]
-            if name == "api-gateway":
+                service["secrets"] = [secret]
+                database_secrets[secret] = {"file": f"/srv/labsphere/config/secrets/{secret}"}
+            if name in {"maintenance-service", "calibration-service"}:
                 service["environment"]["EQUIPMENT_SERVICE_URL"] = "http://equipment-service:8080"
+            if name == "api-gateway":
+                service["environment"].update({
+                    "EQUIPMENT_SERVICE_URL": "http://equipment-service:8080",
+                    "MAINTENANCE_SERVICE_URL": "http://maintenance-service:8080",
+                    "CALIBRATION_SERVICE_URL": "http://calibration-service:8080",
+                    "STOCK_SERVICE_URL": "http://stock-service:8080",
+                })
             probe = ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080; "
                      "printf 'GET /actuator/health/readiness HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3; "
                      "head -n 1 <&3 | grep -q ' 200 '"]
@@ -154,7 +169,7 @@ def manifest(images):
         }
         services[name] = service
     return {"name": PROJECT, "services": services,
-            "secrets": {"equipment_db_password": {"file": "/srv/labsphere/config/secrets/equipment_db_password"}},
+            "secrets": database_secrets,
             "networks": {
         "data": {"external": True, "name": "labsphere-dev-data"},
         # Internal-only endpoints do not publish host ports on the prepared VM.
@@ -175,14 +190,30 @@ def operator_manifest(images):
                 "OIDC_ISSUER_URI": "https://172.208.106.244/auth/realms/cac",
                 "OIDC_JWK_SET_URI": "http://keycloak:8080/auth/realms/cac/protocol/openid-connect/certs",
             })
-        services["equipment-service"]["environment"].update({
-            "EQUIPMENT_DB_URL": "jdbc:postgresql://postgres:5432/cac?currentSchema=equipment",
-            "EQUIPMENT_DB_USER": "svc_equipment", "EQUIPMENT_SECRETS_DIR": "/run/secrets/",
-        })
-        services["equipment-service"]["secrets"] = ["equipment_db_password"]
-        services["api-gateway"]["environment"]["EQUIPMENT_SERVICE_URL"] = "http://equipment-service:8080"
-        result["secrets"] = {"equipment_db_password": {"file": "/srv/labsphere/config/secrets/equipment_db_password"}}
+        configure_piece_used(result)
     return result
+
+
+def configure_piece_used(result):
+    marker = PIECE_USED_ENABLED
+    if not marker.exists() and not marker.is_symlink():
+        return
+    protected(marker)
+    if not marker.is_file() or marker.read_bytes() != b"enabled\n":
+        raise DeliveryError("invalid part-use delivery marker")
+    for domain in ("maintenance", "stock"):
+        secret = f"{domain}_rabbitmq_password"
+        path = SERVICE_SECRETS / secret
+        if path.is_symlink() or not path.is_file() or path.stat().st_uid != 0 or path.stat().st_mode & 0o022:
+            raise DeliveryError("missing or unsafe part-use broker secret")
+        service = result["services"][f"{domain}-service"]
+        service["environment"].update({
+            "PIECE_USED_DELIVERY_ENABLED": "true",
+            "RABBITMQ_HOST": "rabbitmq",
+            "RABBITMQ_PORT": "5672",
+        })
+        service["secrets"].append(secret)
+        result["secrets"][secret] = {"file": str(path)}
 
 
 def command(arguments, *, environment=None, output=None, timeout=180):

@@ -1,0 +1,128 @@
+/*
+ * Arabic interface, right to left (SCRUM-108).
+ *
+ * Most layout rules already use logical properties (inline-start/end), so the
+ * page mirrors by itself when <html dir="rtl">. This file only covers what
+ * does not: the Arabic font, transforms, directional icons and charts.
+ */
+
+:root[lang='ar'] {
+  --font-ui:
+    'Segoe UI', 'Noto Sans Arabic', 'Geeza Pro', Tahoma, 'IBM Plex Sans',
+    system-ui, sans-serif;
+  --font-display: var(--font-ui);
+}
+
+:root[lang='ar'] body {
+  line-height: 1.6;
+}
+
+/* Uppercase spacing suits Latin labels, not Arabic letters that join. */
+:root[lang='ar'] :is(.nav-label, .eyebrow, .kicker, th) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Arrows, chevrons, sign-in and collapse icons point the other way. */
+[dir='rtl'] .flip-rtl {
+  transform: scaleX(-1);
+}
+
+/* Codes, numbers, e-mails and identifiers stay left to right inside Arabic. */
+[dir='rtl'] :is(code, kbd, .mono, input[type='email'], input[type='number']) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* A number stays with its unit: "12 h", "1.500 MAD", "100 %". */
+[dir='rtl'] :is(.metric-card strong, .kpi-value, .life-stat strong) {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: end;
+}
+
+/* Time runs left to right on charts, as on printed laboratory reports. */
+[dir='rtl'] :is(.chart, .chart-frame, .trend-chart, svg[role='img']) {
+  direction: ltr;
+}
+
+/* Mobile menu slides in from the right. */
+@media (max-width: 900px) {
+  [dir='rtl'] .sidebar {
+    transform: translateX(105%);
+  }
+  [dir='rtl'] .nav-open .sidebar {
+    transform: translateX(0);
+  }
+}
+
+/* Side panels open from the left edge. */
+[dir='rtl'] .drawer {
+  box-shadow: 24px 0 80px rgba(3, 18, 16, 0.25);
+  animation-name: drawer-in-rtl;
+}
+
+@keyframes drawer-in-rtl {
+  from {
+    opacity: 0.6;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Language selector */
+.language-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 8px 2px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface, #fff);
+}
+
+.language-switch svg {
+  margin-inline-end: 4px;
+}
+
+.language-switch button {
+  min-inline-size: 30px;
+  min-block-size: 28px;
+  padding: 0 8px;
+  color: var(--muted-strong, #44524f);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.language-switch button[lang='ar'] {
+  font-family: 'Segoe UI', 'Noto Sans Arabic', Tahoma, sans-serif;
+  font-size: 15px;
+}
+
+.language-switch button:hover {
+  color: var(--ink, #10201d);
+  background: var(--surface-2, #f3f6f5);
+}
+
+.language-switch button[aria-pressed='true'] {
+  color: #fff;
+  background: var(--teal, #0f7a6b);
+}
+
+.language-switch button:focus-visible {
+  outline: 2px solid var(--teal, #0f7a6b);
+  outline-offset: 1px;
+}
+
+.landing-bar .language-switch {
+  margin-inline-start: 8px;
+}

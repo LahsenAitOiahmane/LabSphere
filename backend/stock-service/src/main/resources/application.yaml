@@ -1,6 +1,32 @@
 spring:
+  config:
+    import: optional:configtree:${STOCK_SECRETS_DIR:./.labsphere-local/labsphere-local/secrets/}
+  datasource:
+    url: ${STOCK_DB_URL:jdbc:postgresql://localhost:15432/cac?currentSchema=stock}
+    username: ${STOCK_DB_USER:svc_stock}
+    password: ${STOCK_DB_PASSWORD:${stock_db_password:}}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 5000
+  flyway:
+    default-schema: stock
+    schemas: stock
+    create-schemas: false
+    clean-disabled: true
   application:
     name: stock-service
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:15673}
+    virtual-host: labsphere
+    username: svc_stock
+    password: ${stock_rabbitmq_password:}
+    connection-timeout: 3s
+    dynamic: false
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 1
   web:
     error:
       include-message: never
@@ -14,6 +40,9 @@ server:
   port: ${PORT:8085}
   shutdown: graceful
 management:
+  health:
+    rabbit:
+      enabled: ${PIECE_USED_DELIVERY_ENABLED:false}
   endpoints:
     web:
       exposure:
@@ -23,9 +52,18 @@ management:
       show-details: never
       probes:
         enabled: true
+      group:
+        readiness:
+          include: readinessState,db
 labsphere:
+  messaging:
+    piece-used-enabled: ${PIECE_USED_DELIVERY_ENABLED:false}
   security:
     audience: ${OIDC_AUDIENCE:labsphere-api}
+  stock:
+    expiry-window-days: 30
+    expiry-cron: ${STOCK_EXPIRY_CRON:0 45 5 * * *}
+    zone: Africa/Casablanca
 logging:
   structured:
     format:

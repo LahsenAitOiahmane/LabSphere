@@ -1,6 +1,32 @@
 spring:
+  config:
+    import: optional:configtree:${MAINTENANCE_SECRETS_DIR:./.labsphere-local/labsphere-local/secrets/}
+  datasource:
+    url: ${MAINTENANCE_DB_URL:jdbc:postgresql://localhost:15432/cac?currentSchema=maintenance}
+    username: ${MAINTENANCE_DB_USER:svc_maintenance}
+    password: ${MAINTENANCE_DB_PASSWORD:${maintenance_db_password:}}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 5000
+  flyway:
+    default-schema: maintenance
+    schemas: maintenance
+    create-schemas: false
+    clean-disabled: true
   application:
     name: maintenance-service
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:15673}
+    virtual-host: labsphere
+    username: svc_maintenance
+    password: ${maintenance_rabbitmq_password:}
+    connection-timeout: 3s
+    dynamic: false
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
   web:
     error:
       include-message: never
@@ -14,6 +40,9 @@ server:
   port: ${PORT:8083}
   shutdown: graceful
 management:
+  health:
+    rabbit:
+      enabled: ${PIECE_USED_DELIVERY_ENABLED:false}
   endpoints:
     web:
       exposure:
@@ -23,9 +52,21 @@ management:
       show-details: never
       probes:
         enabled: true
+      group:
+        readiness:
+          include: readinessState,db
 labsphere:
+  messaging:
+    piece-used-enabled: ${PIECE_USED_DELIVERY_ENABLED:false}
   security:
     audience: ${OIDC_AUDIENCE:labsphere-api}
+  maintenance:
+    # Fixed internal upstream; never caller-controlled.
+    equipment-base-url: ${EQUIPMENT_SERVICE_URL:http://localhost:8082}
+    equipment-timeout: ${EQUIPMENT_SERVICE_TIMEOUT:3s}
+    deadline-window-days: 30
+    deadline-cron: ${MAINTENANCE_DEADLINE_CRON:0 15 6 * * *}
+    zone: Africa/Casablanca
 logging:
   structured:
     format:

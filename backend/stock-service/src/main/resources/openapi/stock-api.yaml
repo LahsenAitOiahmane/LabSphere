@@ -1,0 +1,140 @@
+openapi: 3.1.0
+info:
+  title: LabSphere stock API
+  version: 1.0.0
+  description: >
+    Products, lots and the immutable stock ledger (SCRUM-90/91). Every endpoint requires a
+    Keycloak JWT. Stock is laboratory-wide: all roles read; TECHNICIEN, RESPONSABLE_POLE and
+    DIRECTEUR receive and consume; RESPONSABLE_POLE and DIRECTEUR manage the catalogue and
+    adjustments. Movements lock the product row, allocate FEFO over non-expired lots, never
+    drive a balance negative (422) and keep currentStock = sum of lots = sum of the ledger.
+    Commands require an Idempotency-Key; a replay returns the original outcome with
+    applied=false. Maintenance PieceUsed.v1 events are not part of this public API: they are
+    applied once per eventId by an internal consumer, never through the gateway.
+    Errors are application/problem+json (RFC 7807).
+security:
+  - bearer: []
+paths:
+  /api/v1/stock-products:
+    get:
+      parameters:
+        - {name: q, in: query, schema: {type: string, maxLength: 100}}
+        - {name: type, in: query, schema: {$ref: '#/components/schemas/ProductType'}}
+        - {name: belowMinimum, in: query, schema: {type: boolean, default: false}}
+        - {name: page, in: query, schema: {type: integer, default: 1}}
+        - {name: size, in: query, schema: {type: integer, default: 20, maximum: 100}}
+      responses: {'200': {description: Page of active products}}
+    post:
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/ProductRequest'}}}}
+      responses: {'201': {description: Created}, '409': {$ref: '#/components/responses/Problem'}}
+  /api/v1/stock-products/{id}:
+    get: {parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: Product}}}
+    put:
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/ProductRequest'}}}}
+      responses: {'200': {description: Updated}, '409': {$ref: '#/components/responses/Problem'}}
+    delete:
+      summary: Deactivate (only when the balance is zero)
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      responses: {'204': {description: Deactivated}, '422': {$ref: '#/components/responses/Problem'}}
+  /api/v1/stock-products/{id}/lots:
+    get: {parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: Lots in FEFO order}}}
+  /api/v1/stock-products/{id}/movements:
+    get: {parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {description: Ledger, newest first}}}
+  /api/v1/stock-products/{id}/receipts:
+    post:
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/ReceiptRequest'}}}}
+      responses: {'200': {description: Movement result}}
+  /api/v1/stock-products/{id}/consumptions:
+    post:
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/ConsumptionRequest'}}}}
+      responses: {'200': {description: Movement result}, '422': {$ref: '#/components/responses/Problem'}}
+  /api/v1/stock-products/{id}/adjustments:
+    post:
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/AdjustmentRequest'}}}}
+      responses: {'200': {description: Movement result}, '422': {$ref: '#/components/responses/Problem'}}
+  /api/v1/stock-lots/expiring:
+    get:
+      parameters: [{name: withinDays, in: query, schema: {type: integer, minimum: 0, maximum: 366, default: 30}}]
+      responses: {'200': {description: Lots with stock expiring or expired}}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    Id: {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+    IfMatch: {name: If-Match, in: header, required: true, schema: {type: string, example: '"0"'}}
+    IdempotencyKey: {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+  responses:
+    Problem:
+      description: RFC 7807 problem
+      content: {application/problem+json: {schema: {type: object}}}
+  schemas:
+    ProductType: {type: string, enum: [CHIMIQUE, CONSOMMABLE, PIECE_DETACHEE]}
+    StockLevel: {type: string, enum: [NORMAL, FAIBLE, CRITIQUE]}
+    MovementType: {type: string, enum: [ENTREE, SORTIE, AJUSTEMENT]}
+    Chemical:
+      type: [object, 'null']
+      description: Only for CHIMIQUE products; CAS checksum is verified
+      properties:
+        formula: {type: [string, 'null']}
+        casNumber: {type: [string, 'null'], pattern: '^[0-9]{2,7}-[0-9]{2}-[0-9]$'}
+        hazardPictograms: {type: [string, 'null']}
+        storageClass: {type: [string, 'null']}
+        incompatibilities: {type: [string, 'null']}
+        safetyDataSheetId: {type: [integer, 'null'], description: document-service id}
+    ProductRequest:
+      type: object
+      required: [reference, name, type]
+      properties:
+        reference: {type: string, maxLength: 60}
+        name: {type: string, maxLength: 200}
+        type: {$ref: '#/components/schemas/ProductType'}
+        unit: {type: [string, 'null'], maxLength: 20}
+        manufacturerReference: {type: [string, 'null']}
+        location: {type: [string, 'null']}
+        minimumStock: {type: [number, 'null'], minimum: 0}
+        chemical: {$ref: '#/components/schemas/Chemical'}
+    Product:
+      type: object
+      properties:
+        id: {type: integer}
+        reference: {type: string}
+        name: {type: string}
+        type: {$ref: '#/components/schemas/ProductType'}
+        unit: {type: string}
+        manufacturerReference: {type: [string, 'null']}
+        location: {type: [string, 'null']}
+        minimumStock: {type: number}
+        currentStock: {type: number}
+        level: {$ref: '#/components/schemas/StockLevel'}
+        chemical: {$ref: '#/components/schemas/Chemical'}
+        active: {type: boolean}
+        version: {type: integer}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+    ReceiptRequest:
+      type: object
+      required: [lotNumber, quantity, receivedOn]
+      properties:
+        lotNumber: {type: string, maxLength: 60}
+        quantity: {type: number, exclusiveMinimum: 0}
+        receivedOn: {type: string, format: date}
+        expiresOn: {type: [string, 'null'], format: date}
+        location: {type: [string, 'null']}
+    ConsumptionRequest:
+      type: object
+      required: [quantity, reason]
+      properties:
+        quantity: {type: number, exclusiveMinimum: 0}
+        reason: {type: string, maxLength: 255}
+        interventionId: {type: [integer, 'null']}
+    AdjustmentRequest:
+      type: object
+      required: [lotId, delta, reason]
+      properties:
+        lotId: {type: integer}
+        delta: {type: number, description: 'Signed, non-zero; the lot stays between 0 and the quantity received'}
+        reason: {type: string, maxLength: 255}

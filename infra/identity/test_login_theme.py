@@ -22,7 +22,7 @@ class LoginThemeTest(unittest.TestCase):
         root=t.validate_bundle()
         props=(root/'login/theme.properties').read_text()
         self.assertIn('parent=keycloak.v2',props)
-        self.assertIn('styles=css/styles.css css/labsphere-v3.css',props)
+        self.assertIn('styles=css/styles.css css/labsphere-v4.css',props)
         self.assertNotIn('scripts=',props)
         self.assertFalse((root/'login/login.ftl').exists())
         self.assertFalse((root/'login/template.ftl').exists())

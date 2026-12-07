@@ -1,5 +1,6 @@
 import Keycloak from 'keycloak-js';
 
+import { t } from './i18n';
 // The adapter keeps access/refresh tokens in memory, never in web storage.
 let identity: Keycloak | undefined;
 let adapter: Promise<Keycloak> | undefined;
@@ -20,7 +21,8 @@ async function getIdentity() {
           cache: 'no-store',
           credentials: 'same-origin',
         }).then(async (response) => {
-          if (!response.ok) throw new Error('Configuration OIDC indisponible.');
+          if (!response.ok)
+            throw new Error(t('Configuration OIDC indisponible.'));
           return (await response.json()) as {
             url?: string;
             realm?: string;
@@ -28,14 +30,14 @@ async function getIdentity() {
           };
         });
     if (!config.url || !config.realm || !config.clientId)
-      throw new Error('Configuration OIDC incomplète.');
+      throw new Error(t('Configuration OIDC incomplète.'));
     const url = new URL(config.url);
     if (
       !local &&
       (url.protocol !== 'https:' ||
         ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))
     ) {
-      throw new Error('OIDC déployé exige une URL HTTPS publique.');
+      throw new Error(t('OIDC déployé exige une URL HTTPS publique.'));
     }
     if (url.username || url.password || url.search || url.hash)
       throw new Error('URL OIDC invalide.');
@@ -73,15 +75,49 @@ export function roles(): string[] {
   return identity?.realmAccess?.roles ?? [];
 }
 
+/** Keycloak subject of the signed-in person, or null before sign-in. */
+export function subject(): string | null {
+  const value = (identity?.tokenParsed as { sub?: unknown } | undefined)?.sub;
+  return typeof value === 'string' ? value : null;
+}
+
+export type Profile = {
+  username: string;
+  name: string;
+  poles: string[];
+};
+
+/** Display identity from the verified token; never used for authorization. */
+export function profile(): Profile | null {
+  const claims = identity?.tokenParsed as Record<string, unknown> | undefined;
+  if (!claims) return null;
+  const text = (value: unknown) =>
+    typeof value === 'string' && value.trim() ? value.trim() : '';
+  const username = text(claims.preferred_username);
+  const fullName =
+    text(claims.name) ||
+    [text(claims.given_name), text(claims.family_name)]
+      .filter(Boolean)
+      .join(' ');
+  const poles = claims.pole_codes;
+  return {
+    username,
+    name: fullName || username || t('Utilisateur LabSphere'),
+    poles: (Array.isArray(poles) ? poles : poles ? [poles] : []).filter(
+      (pole): pole is string => typeof pole === 'string' && pole.length > 0,
+    ),
+  };
+}
+
 export async function accessToken() {
   const identity = await getIdentity();
   try {
     await identity.updateToken(30);
   } catch {
     identity.clearToken();
-    throw new Error('Session expirée. Reconnectez-vous.');
+    throw new Error(t('Session expirée. Reconnectez-vous.'));
   }
   if (!identity.token)
-    throw new Error('Connectez-vous pour accéder aux équipements.');
+    throw new Error(t('Connectez-vous pour accéder aux équipements.'));
   return identity.token;
 }

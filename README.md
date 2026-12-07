@@ -8,12 +8,16 @@ The development foundation is running on Azure. Most business features are still
 to be implemented: running containers and a green health page do not mean the
 laboratory workflows, persistence adapters or user login are finished.
 
-| Entry point                                                                                  | Purpose                                                                    |
-| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| [Development interface](https://172.208.106.244/)                                            | Shared Azure development preview, not production                           |
-| [Platform health](https://172.208.106.244/health)                                            | Sanitized health of the 12 containers; not business/E2E validation         |
-| [Jira project](https://lahsenaitoihmane.atlassian.net/jira/software/projects/SCRUM/boards/1) | Work assignments, acceptance criteria and evidence                         |
-| [Team readiness report](https://lahsenaitoihmane.atlassian.net/wiki/spaces/SD/pages/425986)  | Dated Confluence checkpoints; latest section supersedes older observations |
+| Entry point                                                                                  | Purpose                                                                        |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [Development interface](https://172.208.106.244/)                                            | Shared Azure development preview, not production                               |
+| [Platform health](https://172.208.106.244/health)                                            | Sanitized health of the 12 containers; not business/E2E validation             |
+| [Jira project](https://lahsenaitoihmane.atlassian.net/jira/software/projects/SCRUM/boards/1) | Work assignments, acceptance criteria and evidence                             |
+| [Team readiness report](https://lahsenaitoihmane.atlassian.net/wiki/spaces/SD/pages/425986)  | Dated Confluence checkpoints; latest section supersedes older observations     |
+| [Guide utilisateur (français)](docs/guide-utilisateur/README.md)                             | Everyday use of each module and role, with screenshots                         |
+| [Guide d'installation (français)](docs/guide-installation.md)                                | Whole application on one PC: start-all/stop-all, accounts, manual steps, fixes |
+| [API documentation](docs/api/README.md)                                                      | Consolidated OpenAPI 3.1 contract behind the gateway, readable in a browser    |
+| [Dossier d'architecture C4](docs/architecture-c4.md)                                         | Context, containers and components, with known gaps between plan and code      |
 
 ## Contents
 
@@ -67,7 +71,8 @@ services. The host Nginx HTTPS edge is **not another Docker container**. Azure B
 Storage is a managed Azure service, **not a thirteenth container**.
 
 Current source: **Java 21 / Spring Boot 4.1.2**, Maven wrapper; **React 19 /
-TypeScript / Vite**, CSS and IBM Plex Sans; Docker Compose on Ubuntu 24.04 Azure VM.
+TypeScript / Vite**, CSS, IBM Plex Sans and Satoshi display headings; Docker
+Compose on Ubuntu 24.04 Azure VM.
 Exact dependency versions and security overrides live in [pom.xml](pom.xml),
 [frontend/package.json](frontend/package.json) and the committed lockfile.
 Azure/Blob and Boot 4 supersede older OCI/MinIO/Boot3 proposals:
@@ -400,6 +405,9 @@ Exact-source Linux CI passes; each teammate must validate their own laptop.
 
 1. Read requirements, [page/service inventory](docs/strategy/01-pages-and-microservices.md)
    and [visual design](docs/strategy/05-frontend-design.md); check your Jira criteria.
+   The 2026-11-10 increment is documented in the [UI redesign](docs/frontend/ui-redesign.md),
+   [free component audit](docs/frontend/component-library-audit.md) and
+   [Documents/Notifications mock scope](docs/frontend/documents-notifications-mocks.md).
 2. Start local dependencies/backend only when the task needs real integration.
    For isolated UI work, use explicit test fixtures; never present fixtures as
    real laboratory data, live KPIs or successful backend integration.
@@ -428,14 +436,18 @@ npm.cmd audit --audit-level=high
 ```
 
 Use `npm.cmd run format` to fix formatting and `npm.cmd run test:watch` for local
-iteration. Current coverage measures `App.tsx`, `HealthPage.tsx` and `health.ts`,
-with 80% lines/branches/functions/statements required. Extend coverage scope for
-new production components instead of leaving them unmeasured. This is not a
+iteration. Current coverage measures the shell, equipment register,
+gateway/query/session layers, shared UI and motion primitives, and the maintenance,
+calibration, stock, documents and notification screens, with 80%
+lines/branches/functions/statements required. Extend coverage scope for new
+production components instead of leaving them unmeasured. This is not a
 whole-product E2E or accessibility certification.
 
-React Router, Tailwind, TanStack Query, React Hook Form, Zod, charts, Playwright
-and Storybook in strategy documents are proposals, not currently installed tools.
-Choose additions with compatibility, purpose, tests and owner review.
+The overview motion layer uses installed free libraries: GSAP, Motion, Anime.js,
+Lenis and Lucide. React Router, Tailwind, shadcn/ui, TanStack Query, React Hook
+Form, Zod, charts, Storybook and a Playwright test suite in strategy documents are
+still proposals, not installed application dependencies. Choose additions with
+compatibility, purpose, tests and owner review.
 
 ## Backend and microservice developer guide
 
@@ -594,11 +606,11 @@ source tests alone does not demonstrate a deployed release.
 
 ### Workflow files versus the VM pipeline
 
-| Name                            | Source                                                                         | Trigger and purpose                                                                                                                                |
-| ------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **CI**                          | [.github/workflows/ci.yml](.github/workflows/ci.yml)                           | Push to main/personal branches, PR to main, merge group or manual dispatch; four quality/security jobs                                             |
-| **PR metadata**                 | [.github/workflows/pr-metadata.yml](.github/workflows/pr-metadata.yml)         | PR lifecycle/title updates; `Jira linkage` job validates SCRUM title syntax, with scoped verified Dependabot exception                             |
-| **Main-only Azure VM delivery** | [infra/delivery/delivery.py](infra/delivery/delivery.py) and its systemd units | VM polls accepted main and successful exact-main push CI, builds/tests/scans 8 images, deploys and health-checks/rolls back                        |
+| Name                            | Source                                                                         | Trigger and purpose                                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| **CI**                          | [.github/workflows/ci.yml](.github/workflows/ci.yml)                           | Push to main/personal branches, PR to main, merge group or manual dispatch; four quality/security jobs                      |
+| **PR metadata**                 | [.github/workflows/pr-metadata.yml](.github/workflows/pr-metadata.yml)         | PR lifecycle/title updates; `Jira linkage` job validates SCRUM title syntax, with scoped verified Dependabot exception      |
+| **Main-only Azure VM delivery** | [infra/delivery/delivery.py](infra/delivery/delivery.py) and its systemd units | VM polls accepted main and successful exact-main push CI, builds/tests/scans 8 images, deploys and health-checks/rolls back |
 
 Thus **2 Actions workflow definitions +1 separate delivery pipeline**. Both
 Actions definitions execute active validation. The previously conditional CodeQL
@@ -637,20 +649,21 @@ Read all repository-owned Markdown for context, but distinguish **requirements**
 An old journal's successful observation is not a live status check; a proposal's
 planned feature is not implemented because the Markdown exists.
 
-| Order / question                       | Read here                                                                                                                                                           |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. What are we building?               | [Requirements](docs/RESUME_CAHIER_DES_CHARGES.md), [data model/UML](docs/CAC-UCA_Base_de_donnees_et_UML.md)                                                         |
-| 2. What decisions supersede old plans? | [ADR-002 Azure/Blob](docs/adr/0002-azure-and-blob-storage.md), [ADR-003 Boot 4/Java 21](docs/adr/0003-spring-boot-4-java-21.md)                                     |
-| 3. Where are the design documents?     | [Strategy index](docs/strategy/README.md) and all eight documents below                                                                                             |
-| 4. How do I run my own PC?             | [Local guide](infra/local/README.md), [safe port examples](infra/local/.env.example)                                                                                |
-| How do we test application roles?      | [Development accounts, role matrix and private first-login handoff](docs/development-accounts.md); these are provisional testing assignments, not final CAC identities |
-| How is the login screen customized?   | [Native LabSphere login theme](infra/identity/LOGIN-THEME.md), including local setup, Azure operator installation, tests and rollback |
-| 5. How do I collaborate safely?        | [Branch ownership](docs/github/branch-access-policy.md), [Jira integration](docs/github/jira-github-automation.md), [PR template](.github/pull_request_template.md) |
-| 6. What must pass?                     | [Build/coverage policy](build-config/README.md), [SAST policy](build-config/security/README.md), actual [.github/workflows](.github/workflows/)                     |
-| How do maintenance and calibration work? | [PR #48 backend review](docs/reviews/2026-11-08-pr48-backend-review.md), including service contracts, local verification and Azure integration gaps |
-| 7. How does Azure run?                 | [VM dependencies](infra/compose/README.md), [delivery](infra/delivery/README.md), [HTTPS/health](infra/edge/README.md)                                              |
-| 8. How are data/operations handled?    | [Blob](docs/azure/blob-storage-setup.md), [backups](docs/azure/postgres-backup-runbook.md), [budget alerts](docs/azure/budget-alerts-setup.md)                      |
-| 9. What was actually done?             | [Task journals](docs/journal/), [reports](docs/reports/), [Jira evidence index](docs/reports/2026-10-16-jira-evidence-index.md), latest Jira/Confluence checkpoint  |
+| Order / question                         | Read here                                                                                                                                                                                                                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. What are we building?                 | [Requirements](docs/RESUME_CAHIER_DES_CHARGES.md), [data model/UML](docs/CAC-UCA_Base_de_donnees_et_UML.md)                                                                                                                                                                     |
+| 2. What decisions supersede old plans?   | [ADR-002 Azure/Blob](docs/adr/0002-azure-and-blob-storage.md), [ADR-003 Boot 4/Java 21](docs/adr/0003-spring-boot-4-java-21.md)                                                                                                                                                 |
+| 3. Where are the design documents?       | [Strategy index](docs/strategy/README.md) and all eight documents below                                                                                                                                                                                                         |
+| 4. How do I run my own PC?               | [Local guide](infra/local/README.md), [safe port examples](infra/local/.env.example)                                                                                                                                                                                            |
+| How do we test application roles?        | [Development accounts, role matrix and private first-login handoff](docs/development-accounts.md); these are provisional testing assignments, not final CAC identities                                                                                                          |
+| How is the login screen customized?      | [Native LabSphere login theme](infra/identity/LOGIN-THEME.md), including local setup, Azure operator installation, tests and rollback                                                                                                                                           |
+| 5. How do I collaborate safely?          | [Branch ownership](docs/github/branch-access-policy.md), [Jira integration](docs/github/jira-github-automation.md), [PR template](.github/pull_request_template.md)                                                                                                             |
+| 6. What must pass?                       | [Build/coverage policy](build-config/README.md), [SAST policy](build-config/security/README.md), actual [.github/workflows](.github/workflows/)                                                                                                                                 |
+| How do maintenance and calibration work? | [PR #48 backend review](docs/reviews/2026-11-08-pr48-backend-review.md), including service contracts, local verification and Azure integration gaps                                                                                                                             |
+| How was the frontend redesigned?         | [UI redesign](docs/frontend/ui-redesign.md), [free component audit](docs/frontend/component-library-audit.md), [Documents/Notifications mock scope](docs/frontend/documents-notifications-mocks.md), [journal](docs/journal/2026-11-10-frontend-redesign-and-module-screens.md) |
+| 7. How does Azure run?                   | [VM dependencies](infra/compose/README.md), [delivery](infra/delivery/README.md), [HTTPS/health](infra/edge/README.md)                                                                                                                                                          |
+| 8. How are data/operations handled?      | [Blob](docs/azure/blob-storage-setup.md), [backups](docs/azure/postgres-backup-runbook.md), [budget alerts](docs/azure/budget-alerts-setup.md)                                                                                                                                  |
+| 9. What was actually done?               | [Task journals](docs/journal/), [reports](docs/reports/), [Jira evidence index](docs/reports/2026-10-16-jira-evidence-index.md), latest Jira/Confluence checkpoint                                                                                                              |
 
 The eight detailed strategies are:
 
