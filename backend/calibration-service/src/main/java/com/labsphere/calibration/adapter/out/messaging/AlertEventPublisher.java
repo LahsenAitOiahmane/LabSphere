@@ -37,7 +37,7 @@ public class AlertEventPublisher {
 
   @Scheduled(
       fixedDelayString = "${labsphere.messaging.notification-poll-delay:2s}",
-      initialDelayString = "10s")
+      initialDelayString = "${labsphere.messaging.notification-initial-delay:10s}")
   @Transactional
   public void publishNext() {
     var rows =
