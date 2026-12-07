@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   calibrationByPole,
+  dashboardCsv,
   dashboardKpis,
   demoDashboard,
   emptyRecord,
@@ -162,5 +163,63 @@ describe('traffic-light rules', () => {
     expect(lights.cost(95)).toBe('orange');
     expect(lights.cost(60)).toBe('green');
     expect(lights.cost(null)).toBe('none');
+  });
+});
+
+describe('dashboardCsv', () => {
+  const now = new Date(2026, 10, 11, 9, 30);
+
+  it('exports what the dashboard shows, ready for a French spreadsheet', () => {
+    const csv = dashboardCsv(demo, '', 6, now);
+    expect(csv.charCodeAt(0)).toBe(0xfeff);
+    const lines = csv.slice(1).split('\r\n');
+    expect(lines[0]).toBe('LabSphere — tableau de bord');
+    expect(lines).toContain('Période;6 derniers mois');
+    expect(lines).toContain('Périmètre;Tous les pôles');
+    expect(lines).toContain('Source;Jeu de démonstration fictif');
+    expect(lines).toContain('Indicateur;Valeur;Détail;Feu');
+    expect(lines).toContain(
+      'Disponibilité du parc (%);86,7;104 fonctionnel(s) sur 120;Orange',
+    );
+    expect(lines).toContain('Mois;Préventives;Correctives;Coût (MAD)');
+    expect(lines).toContain('novembre 2026;12;4;36000');
+    expect(
+      lines.filter((line) => line.includes(';Rouge;')).length,
+    ).toBeGreaterThan(0);
+    expect(csv.endsWith('\r\n')).toBe(true);
+  });
+
+  it('quotes text that contains separators and keeps unknown values empty', () => {
+    const csv = dashboardCsv(
+      {
+        ...demo,
+        source: 'live',
+        poles: [{ code: 'CHIM', name: 'Chimie' }],
+        records: { CHIM: emptyRecord(12) },
+        globalStock: null,
+        priorities: [
+          {
+            id: 'x',
+            pole: null,
+            module: 'stock',
+            light: 'orange',
+            title: 'Lot "A"; à surveiller',
+            detail: 'ligne 1\nligne 2',
+            reference: 'LOT-A',
+            dueAt: null,
+          },
+        ],
+      },
+      'CHIM',
+      3,
+      now,
+    );
+    expect(csv).toContain('Périmètre;Pôle Chimie');
+    expect(csv).toContain('Source;Données en direct (API LabSphere)');
+    expect(csv).toContain('Disponibilité du parc (%);;0 fonctionnel(s) sur 0;');
+    expect(csv).toContain('Coût de maintenance (MAD);0;Aucun budget défini;');
+    expect(csv).toContain(
+      '"Lot ""A""; à surveiller";Orange;LOT-A;Tous pôles;;"ligne 1\nligne 2"',
+    );
   });
 });

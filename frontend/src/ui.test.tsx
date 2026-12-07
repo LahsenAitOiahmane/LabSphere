@@ -28,6 +28,7 @@ import {
   toneForInterventionStatus,
   toneForLevel,
   toneForNcStatus,
+  formatPerson,
 } from './ui';
 
 describe('formatters and tone maps', () => {
@@ -256,5 +257,21 @@ describe('shared UI primitives', () => {
     );
     fireEvent.mouseDown(document.querySelector('.drawer-backdrop')!);
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('formatPerson', () => {
+  it('never shows a raw account identifier', async () => {
+    const auth = await import('./auth');
+    const me = vi.spyOn(auth, 'subject');
+    me.mockReturnValue('8d704ab4-ccbf-41c6-bdae-48f64ba954d9');
+    expect(formatPerson('8d704ab4-ccbf-41c6-bdae-48f64ba954d9')).toBe('Vous');
+    expect(formatPerson('9d6880d9-6ad1-442f-803c-760eaeb1ec21')).toBe(
+      'Compte 9d6880d9',
+    );
+    expect(formatPerson('Responsable Chimie')).toBe('Responsable Chimie');
+    expect(formatPerson(null)).toBe('—');
+    expect(formatPerson(undefined, 'Non assigné')).toBe('Non assigné');
+    me.mockRestore();
   });
 });

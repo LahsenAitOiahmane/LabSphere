@@ -159,3 +159,13 @@ it('reads a display profile from the token without trusting it for access', asyn
   identity.tokenParsed = {};
   expect(auth.profile()?.name).toBe('Utilisateur LabSphere');
 });
+
+it('exposes the signed-in subject only after initialization', async () => {
+  const auth = await import('./auth');
+  expect(auth.subject()).toBeNull();
+  await auth.initializeIdentity();
+  identity.tokenParsed = { sub: 'abc-123' };
+  expect(auth.subject()).toBe('abc-123');
+  identity.tokenParsed = { sub: 42 };
+  expect(auth.subject()).toBeNull();
+});

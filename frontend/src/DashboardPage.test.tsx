@@ -104,6 +104,29 @@ describe('demo dashboard', () => {
   });
 });
 
+describe('dashboard export', () => {
+  it('downloads the displayed indicators as a CSV file', () => {
+    const createObjectURL = vi.fn(() => 'blob:labsphere');
+    const revokeObjectURL = vi.fn();
+    Object.assign(URL, { createObjectURL, revokeObjectURL });
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {});
+    demo();
+    fireEvent.click(screen.getByRole('button', { name: 'Exporter (CSV)' }));
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    const blob = (createObjectURL.mock.calls[0] as unknown as [Blob])[0];
+    expect(blob.type).toBe('text/csv;charset=utf-8');
+    const link = click.mock.contexts[0] as HTMLAnchorElement;
+    expect(link.download).toMatch(
+      /^labsphere-tableau-de-bord-\d{4}-\d{2}-\d{2}\.csv$/,
+    );
+    expect(link.isConnected).toBe(false);
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:labsphere');
+    click.mockRestore();
+  });
+});
+
 describe('live dashboard', () => {
   it('loads real indicators for the Direction and refreshes on demand', async () => {
     vi.mocked(loadDashboard).mockResolvedValue({
@@ -117,7 +140,10 @@ describe('live dashboard', () => {
     expect(
       await screen.findByText('Données en direct · API LabSphere'),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('Indicateurs clés')).toBeInTheDocument();
+    // The badge renders before the figures load: wait for the figures.
+    expect(
+      await screen.findByLabelText('Indicateurs clés'),
+    ).toBeInTheDocument();
     expect(
       screen.queryByLabelText('Données fictives Tableau de bord'),
     ).not.toBeInTheDocument();

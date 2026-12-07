@@ -1,4 +1,4 @@
-<#
+﻿<#
   Arrête toute l'application LabSphere sur ce PC. Les données sont conservées.
 
   Usage, depuis la racine du dépôt :

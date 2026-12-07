@@ -13,23 +13,24 @@ import {
   type Reference,
 } from './equipmentApi';
 
+import { t } from './i18n';
 const labels = {
-  FONCTIONNEL: 'Fonctionnel',
-  EN_MAINTENANCE: 'En maintenance',
-  HORS_SERVICE: 'Hors service',
-  REFORME: 'Réformé',
+  FONCTIONNEL: t('Fonctionnel'),
+  EN_MAINTENANCE: t('En maintenance'),
+  HORS_SERVICE: t('Hors service'),
+  REFORME: t('Réformé'),
 };
 const optionalFields = [
-  ['manufacturer', 'Fabricant', 'text'],
-  ['model', 'Modèle', 'text'],
-  ['serialNumber', 'Numéro de série', 'text'],
-  ['location', 'Localisation', 'text'],
-  ['supplier', 'Fournisseur', 'text'],
-  ['scientificOwner', 'Responsable scientifique', 'text'],
-  ['technicalOwner', 'Responsable technique', 'text'],
-  ['acquisitionDate', 'Date d’acquisition', 'date'],
-  ['commissionedOn', 'Date de mise en service', 'date'],
-  ['warrantyUntil', 'Fin de garantie', 'date'],
+  ['manufacturer', t('Fabricant'), 'text'],
+  ['model', t('Modèle'), 'text'],
+  ['serialNumber', t('Numéro de série'), 'text'],
+  ['location', t('Localisation'), 'text'],
+  ['supplier', t('Fournisseur'), 'text'],
+  ['scientificOwner', t('Responsable scientifique'), 'text'],
+  ['technicalOwner', t('Responsable technique'), 'text'],
+  ['acquisitionDate', t('Date d’acquisition'), 'date'],
+  ['commissionedOn', t('Date de mise en service'), 'date'],
+  ['warrantyUntil', t('Fin de garantie'), 'date'],
 ] as const;
 
 export function EquipmentWorkspace({
@@ -48,7 +49,9 @@ export function EquipmentWorkspace({
       .catch(() => {
         if (active)
           setError(
-            'Connexion indisponible. Réessayez dans quelques instants puis rechargez la page.',
+            t(
+              'Connexion indisponible. Réessayez dans quelques instants puis rechargez la page.',
+            ),
           );
       });
     return () => {
@@ -56,33 +59,36 @@ export function EquipmentWorkspace({
     };
   }, []);
   function signIn() {
-    void login().catch(() => setError('Impossible de démarrer la connexion.'));
+    void login().catch(() =>
+      setError(t('Impossible de démarrer la connexion.')),
+    );
   }
   return (
     <section
       className="work-area live-equipment"
-      aria-label="Registre connecté"
+      aria-label={t('Registre connecté')}
     >
       {error && <p role="alert">{error}</p>}
       {authenticated === null && !error && (
-        <p role="status">Vérification de la connexion…</p>
+        <p role="status">{t('Vérification de la connexion…')}</p>
       )}
       {authenticated === false && (
         <div className="auth-gate">
           <span className="auth-icon" aria-hidden="true">
             <Icon name="shield" />
           </span>
-          <h3>Connexion requise</h3>
+          <h3>{t('Connexion requise')}</h3>
           <p>
-            Connectez-vous pour consulter le registre. Vous ne verrez que les
-            équipements de votre pôle et de votre rôle.
+            {t(
+              'Connectez-vous pour consulter le registre. Vous ne verrez que les équipements de votre pôle et de votre rôle.',
+            )}
           </p>
           <button
             className="button button-primary"
             type="button"
             onClick={signIn}
           >
-            Se connecter
+            {t('Se connecter')}
           </button>
         </div>
       )}{' '}
@@ -91,7 +97,7 @@ export function EquipmentWorkspace({
       )}
       <p className="demo-link">
         <a href="/?module=equipment&demo=true">
-          Voir uniquement les exemples fictifs
+          {t('Voir uniquement les exemples fictifs')}
         </a>
       </p>
     </section>
@@ -177,7 +183,9 @@ export function Register({
         if (!abort.signal.aborted) {
           setResult(null);
           setError(
-            reason instanceof Error ? reason.message : 'Chargement impossible.',
+            reason instanceof Error
+              ? reason.message
+              : t('Chargement impossible.'),
           );
         }
       })
@@ -216,7 +224,7 @@ export function Register({
         method: 'DELETE',
         headers: { 'If-Match': `"${item.version}"` },
       });
-      setNotice('Équipement archivé.');
+      setNotice(t('Équipement archivé.'));
       refresh();
     } catch (reason) {
       setError((reason as Error).message);
@@ -227,13 +235,13 @@ export function Register({
 
   return (
     <>
-      <div className="register-overview" aria-label="Vue du registre">
+      <div className="register-overview" aria-label={t('Vue du registre')}>
         <div>
           <span className="overview-icon">
             <Icon name="equipment" />
           </span>
           <span>
-            <small>Équipements filtrés</small>
+            <small>{t('Équipements filtrés')}</small>
             <strong>{loading || !result ? '—' : result.total}</strong>
           </span>
         </div>
@@ -242,7 +250,7 @@ export function Register({
             <Icon name="stock" />
           </span>
           <span>
-            <small>Pôles accessibles</small>
+            <small>{t('Pôles accessibles')}</small>
             <strong>{loading ? '—' : catalogs.poles.length}</strong>
           </span>
         </div>
@@ -251,13 +259,13 @@ export function Register({
             <Icon name="shield" />
           </span>
           <span>
-            <small>Votre accès au registre</small>
+            <small>{t('Votre accès au registre')}</small>
             <strong className="access-level">
               {director
-                ? 'Direction'
+                ? t('Direction')
                 : canWrite
-                  ? 'Responsable de pôle'
-                  : 'Lecture seule'}
+                  ? t('Responsable de pôle')
+                  : t('Lecture seule')}
             </strong>
           </span>
         </div>
@@ -273,7 +281,7 @@ export function Register({
         }}
       >
         <label>
-          Nom ou code
+          {t('Nom ou code')}
           <input
             name="q"
             maxLength={150}
@@ -282,7 +290,7 @@ export function Register({
           />
         </label>
         <label>
-          Pôle
+          {t('Pôle')}
           <select
             name="pole"
             value={draft.pole}
@@ -290,11 +298,11 @@ export function Register({
               setDraft({ ...draft, pole: event.target.value })
             }
           >
-            <option value="">Tous les pôles autorisés</option>
+            <option value="">{t('Tous les pôles autorisés')}</option>
             {draft.pole &&
               !catalogs.poles.some((entry) => entry.code === draft.pole) && (
                 <option value={draft.pole}>
-                  {draft.pole} (non disponible)
+                  {draft.pole} {t('(non disponible)')}
                 </option>
               )}
             {catalogs.poles.map((entry) => (
@@ -305,7 +313,7 @@ export function Register({
           </select>
         </label>
         <label>
-          Type
+          {t('Type')}
           <select
             name="type"
             value={draft.type}
@@ -313,11 +321,11 @@ export function Register({
               setDraft({ ...draft, type: event.target.value })
             }
           >
-            <option value="">Tous les types</option>
+            <option value="">{t('Tous les types')}</option>
             {draft.type &&
               !catalogs.types.some((entry) => entry.code === draft.type) && (
                 <option value={draft.type}>
-                  {draft.type} (non disponible)
+                  {draft.type} {t('(non disponible)')}
                 </option>
               )}
             {catalogs.types.map((entry) => (
@@ -328,7 +336,7 @@ export function Register({
           </select>
         </label>
         <label>
-          État
+          {t('État')}
           <select
             name="status"
             value={draft.status}
@@ -336,10 +344,12 @@ export function Register({
               setDraft({ ...draft, status: event.target.value })
             }
           >
-            <option value="">Tous les états</option>
+            <option value="">{t('Tous les états')}</option>
             {draft.status &&
               !states.some((state) => state === draft.status) && (
-                <option value={draft.status}>{draft.status} (inconnu)</option>
+                <option value={draft.status}>
+                  {draft.status} {t('(inconnu)')}
+                </option>
               )}
             {states.map((state) => (
               <option key={state} value={state}>
@@ -358,11 +368,11 @@ export function Register({
                 setDraft({ ...draft, archived: event.target.checked })
               }
             />{' '}
-            Archives uniquement
+            {t('Archives uniquement')}
           </label>
         )}
         <label>
-          Résultats par page
+          {t('Résultats par page')}
           <select
             name="size"
             value={draft.size}
@@ -378,40 +388,43 @@ export function Register({
           </select>
         </label>
         <button type="submit" disabled={loading}>
-          Rechercher
+          {t('Rechercher')}
         </button>
       </form>
       <div className="equipment-actions register-actions">
         <button type="button" onClick={refresh} disabled={loading}>
-          Actualiser
+          {t('Actualiser')}
         </button>
         {canWrite && (
           <button
             type="button"
             onClick={() => setEditor({ key: crypto.randomUUID() })}
           >
-            <span aria-hidden="true">＋</span> Créer un équipement
+            <span aria-hidden="true">＋</span> {t('Créer un équipement')}
           </button>
         )}
       </div>
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
-      {loading && <p role="status">Chargement des équipements…</p>}
+      {loading && <p role="status">{t('Chargement des équipements…')}</p>}
       {!loading && result && (
         <>
           <p>
-            {result.total} équipement(s) — page {result.page}
+            {t('{total} équipement(s) — page {page}', {
+              total: result.total,
+              page: result.page,
+            })}
           </p>
           <div className="table-scroll">
             <table>
-              <caption>Équipements accessibles à votre compte</caption>
+              <caption>{t('Équipements accessibles à votre compte')}</caption>
               <thead>
                 <tr>
-                  <th>Code</th>
-                  <th>Nom</th>
-                  <th>Pôle</th>
-                  <th>État</th>
-                  <th>Actions</th>
+                  <th>{t('Code')}</th>
+                  <th>{t('Nom')}</th>
+                  <th>{t('Pôle')}</th>
+                  <th>{t('État')}</th>
+                  <th>{t('Actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -441,14 +454,14 @@ export function Register({
                           void edit(item.id);
                         }}
                       >
-                        Ouvrir {item.code}
+                        {t('Ouvrir')} {item.code}
                       </button>
                       {onOpenRecord && (
                         <button
                           type="button"
                           onClick={() => onOpenRecord(item.id)}
                         >
-                          Fiche de vie {item.code}
+                          {t('Fiche de vie')} {item.code}
                         </button>
                       )}
                       {director &&
@@ -461,7 +474,7 @@ export function Register({
                               void archive(item);
                             }}
                           >
-                            Archiver {item.code}
+                            {t('Archiver')} {item.code}
                           </button>
                         )}
                     </td>
@@ -470,21 +483,23 @@ export function Register({
               </tbody>
             </table>
           </div>
-          {result.total === 0 && <p>Aucun équipement pour ces filtres.</p>}
+          {result.total === 0 && (
+            <p>{t('Aucun équipement pour ces filtres.')}</p>
+          )}
           <div className="equipment-actions">
             <button
               type="button"
               disabled={result.page <= 1}
               onClick={() => search({ ...filters, page: result.page - 1 })}
             >
-              Précédent
+              {t('Précédent')}
             </button>
             <button
               type="button"
               disabled={result.page * result.size >= result.total}
               onClick={() => search({ ...filters, page: result.page + 1 })}
             >
-              Suivant
+              {t('Suivant')}
             </button>
           </div>
         </>
@@ -499,7 +514,7 @@ export function Register({
           onClose={() => setEditor(null)}
           onSaved={() => {
             setEditor(null);
-            setNotice('Fiche enregistrée dans PostgreSQL.');
+            setNotice(t('Fiche enregistrée dans PostgreSQL.'));
             refresh();
           }}
         />
@@ -552,16 +567,19 @@ function EquipmentForm({
           .finally(() => setBusy(false));
       }}
     >
-      <h3>{item ? `Fiche ${item.code}` : 'Nouvel équipement'}</h3>
+      <h3>
+        {item ? t('Fiche {code}', { code: item.code }) : t('Nouvel équipement')}
+      </h3>
       {item && (
         <p>
-          Version {item.version} — {item.archived ? 'Archivé' : 'Actif'}
+          {t('Version')} {item.version} —{' '}
+          {item.archived ? t('Archivé') : t('Actif')}
         </p>
       )}
       <fieldset disabled={!writable || busy}>
-        <legend>Informations de l’équipement</legend>
+        <legend>{t('Informations de l’équipement')}</legend>
         <label>
-          Nom
+          {t('Nom')}
           <input
             required
             maxLength={150}
@@ -570,14 +588,14 @@ function EquipmentForm({
           />
         </label>
         <label>
-          Pôle de la fiche
+          {t('Pôle de la fiche')}
           <select
             required
             disabled={!!item}
             value={form.pole}
             onChange={(event) => update({ pole: event.target.value })}
           >
-            <option value="">Choisir un pôle</option>
+            <option value="">{t('Choisir un pôle')}</option>
             {catalogs.poles.map((entry) => (
               <option key={entry.id} value={entry.code}>
                 {entry.name}
@@ -586,14 +604,14 @@ function EquipmentForm({
           </select>
         </label>
         <label>
-          Type de la fiche
+          {t('Type de la fiche')}
           <select
             required
             disabled={!!item}
             value={form.type}
             onChange={(event) => update({ type: event.target.value })}
           >
-            <option value="">Choisir un type</option>
+            <option value="">{t('Choisir un type')}</option>
             {catalogs.types.map((entry) => (
               <option key={entry.id} value={entry.code}>
                 {entry.name}
@@ -602,7 +620,7 @@ function EquipmentForm({
           </select>
         </label>
         <label>
-          État de la fiche
+          {t('État de la fiche')}
           <select
             value={form.status}
             onChange={(event) =>
@@ -634,7 +652,7 @@ function EquipmentForm({
           </label>
         ))}
         <label>
-          Prix d’achat (vide si masqué)
+          {t('Prix d’achat (vide si masqué)')}
           <input
             type="number"
             min="0"
@@ -651,18 +669,19 @@ function EquipmentForm({
         </label>
       </fieldset>
       <p>
-        Le code, le pôle et le type restent fixes après création. Pour réformer
-        : passer d’abord par « Hors service ».
+        {t(
+          'Le code, le pôle et le type restent fixes après création. Pour réformer : passer d’abord par « Hors service ».',
+        )}
       </p>
       {error && <p role="alert">{error}</p>}
       <div className="equipment-actions">
         {writable && (
           <button disabled={busy} type="submit">
-            Enregistrer
+            {t('Enregistrer')}
           </button>
         )}
         <button type="button" disabled={busy} onClick={onClose}>
-          Fermer la fiche
+          {t('Fermer la fiche')}
         </button>
       </div>
     </form>
@@ -674,7 +693,7 @@ function ReferenceForm({ onSaved }: { onSaved: () => void }) {
   const [busy, setBusy] = useState(false);
   return (
     <details>
-      <summary>Administrer les pôles et types (Direction)</summary>
+      <summary>{t('Administrer les pôles et types (Direction)')}</summary>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -690,7 +709,7 @@ function ReferenceForm({ onSaved }: { onSaved: () => void }) {
             }),
           })
             .then(() => {
-              setMessage('Référentiel créé.');
+              setMessage(t('Référentiel créé.'));
               form.reset();
               onSaved();
             })
@@ -699,22 +718,22 @@ function ReferenceForm({ onSaved }: { onSaved: () => void }) {
         }}
       >
         <label>
-          Catalogue
+          {t('Catalogue')}
           <select name="catalog">
-            <option value="poles">Pôles</option>
-            <option value="types">Types</option>
+            <option value="poles">{t('Pôles')}</option>
+            <option value="types">{t('Types')}</option>
           </select>
         </label>
         <label>
-          Code du référentiel
+          {t('Code du référentiel')}
           <input name="code" required pattern="[A-Z0-9]{1,10}" maxLength={10} />
         </label>
         <label>
-          Nom du référentiel
+          {t('Nom du référentiel')}
           <input name="name" required maxLength={120} />
         </label>
         <button disabled={busy} type="submit">
-          Ajouter au référentiel
+          {t('Ajouter au référentiel')}
         </button>
         {message && <p role="status">{message}</p>}
       </form>

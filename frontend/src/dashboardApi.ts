@@ -15,6 +15,7 @@ import { api, references, type Page as EquipmentPage } from './equipmentApi';
 import { listInterventions, type Intervention } from './maintenanceApi';
 import { expiringLots, listProducts, type Lot, type Product } from './stockApi';
 
+import { t } from './i18n';
 /**
  * Live dashboard figures (SCRUM-95), computed in the browser from the list
  * contracts the gateway already exposes. There is no aggregation endpoint yet,
@@ -176,9 +177,21 @@ export function buildPriorities(
       light: days < 0 ? 'red' : 'orange',
       title:
         days < 0
-          ? `Étalonnage dépassé de ${-days} jour(s) — ${plan.parameter}`
-          : `Étalonnage à échéance dans ${days} jour(s) — ${plan.parameter}`,
-      detail: `Plan ${plan.calibrationType}, périodicité ${plan.periodicityDays} jours.`,
+          ? t('Étalonnage dépassé de {days} jour(s) — {parameter}', {
+              days: -days,
+              parameter: plan.parameter,
+            })
+          : t('Étalonnage à échéance dans {days} jour(s) — {parameter}', {
+              days: days,
+              parameter: plan.parameter,
+            }),
+      detail: t(
+        'Plan {calibrationType}, périodicité {periodicityDays} jours.',
+        {
+          calibrationType: plan.calibrationType,
+          periodicityDays: plan.periodicityDays,
+        },
+      ),
       reference: plan.equipmentCode,
       dueAt: plan.nextDueDate,
     });
@@ -194,7 +207,9 @@ export function buildPriorities(
       light: ['CRITIQUE', 'ELEVEE'].includes(entry.criticality)
         ? 'red'
         : 'orange',
-      title: `Panne ouverte — ${entry.equipmentCode}`,
+      title: t('Panne ouverte — {equipmentCode}', {
+        equipmentCode: entry.equipmentCode,
+      }),
       detail: entry.description,
       reference: entry.code,
       dueAt: since,
@@ -206,8 +221,16 @@ export function buildPriorities(
       pole: null,
       module: 'stock',
       light: product.level === 'CRITIQUE' ? 'red' : 'orange',
-      title: `Stock sous le seuil — ${product.name}`,
-      detail: `${product.currentStock} ${product.unit} en stock pour un minimum de ${product.minimumStock} ${product.unit}.`,
+      title: t('Stock sous le seuil — {name}', { name: product.name }),
+      detail: t(
+        '{currentStock} {unit} en stock pour un minimum de {minimumStock} {unit2}.',
+        {
+          currentStock: product.currentStock,
+          unit: product.unit,
+          minimumStock: product.minimumStock,
+          unit2: product.unit,
+        },
+      ),
       reference: product.reference,
       dueAt: null,
     });
@@ -218,8 +241,13 @@ export function buildPriorities(
       pole: null,
       module: 'stock',
       light: 'orange',
-      title: `Lot proche de la péremption — ${lot.lotNumber}`,
-      detail: `${lot.available} unité(s) disponible(s) ; à consommer en priorité (FEFO).`,
+      title: t('Lot proche de la péremption — {lotNumber}', {
+        lotNumber: lot.lotNumber,
+      }),
+      detail: t(
+        '{available} unité(s) disponible(s) ; à consommer en priorité (FEFO).',
+        { available: lot.available },
+      ),
       reference: lot.lotNumber,
       dueAt: lot.expiresOn,
     });

@@ -1,0 +1,2186 @@
+# Généré par docs/api/build_openapi.py — ne pas modifier à la main.
+openapi: 3.1.0
+info:
+  title: LabSphere API
+  version: 1.0.0
+  description: 'Contrat consolidé des services métier de LabSphere, tel qu''exposé par l''API gateway.
+    Généré par docs/api/build_openapi.py à partir des fichiers OpenAPI de chaque service : ne pas modifier
+    à la main.
+
+
+    Chaque appel exige un jeton Keycloak (realm cac) dans l''en-tête Authorization: Bearer. Le serveur
+    applique les droits par rôle et par pôle. Les modifications d''une fiche existante exigent If-Match
+    (ETag) ; les erreurs suivent RFC 7807 (application/problem+json).'
+servers:
+- url: http://localhost:8080
+  description: API gateway (local)
+security:
+- bearer: []
+tags:
+- name: Équipements
+  description: Initial register API. JWT issuer and audience are validated by platform-security. DIRECTEUR/QUALITE
+    read globally; other recognized roles require trusted pole_codes. DIRECTEUR and scoped RESPONSABLE_POLE
+    may create/update. Only DIRECTEUR archives and creates catalog entries. State is operational, not
+    calculated traffic-light status.
+- name: Maintenance
+  description: 'Preventive plans (SCRUM-82) and corrective/preventive interventions (SCRUM-83). Every
+    endpoint requires a Keycloak JWT; visibility is limited to the caller''s poles unless the caller is
+    DIRECTEUR or QUALITE. Mutations of an existing record require If-Match with the numeric ETag. Errors
+    are application/problem+json (RFC 7807). Workflow: DECLAREE -> PRISE_EN_CHARGE -> EN_COURS -> RESOLUE
+    -> VALIDEE; RESOLUE -> EN_COURS on rejection; DECLAREE -> ANNULEE. Validation is independent: neither
+    the assigned technician nor whoever resolved the work (resolvedBy) may validate it. Parts sent with
+    a resolution are additional consumption: each one creates exactly one PieceUsed.v1 event for stock-service.'
+- name: Étalonnages et qualité
+  description: 'Calibration plans and records (SCRUM-85), Quality''s signed conformity decision and non-conformity/CAPA
+    workflow (SCRUM-86), unified equipment traffic light (SCRUM-87). Every endpoint requires a Keycloak
+    JWT; visibility is limited to the caller''s poles unless the caller is DIRECTEUR or QUALITE. Mutations
+    of an existing record require If-Match with the numeric ETag. Errors are application/problem+json
+    (RFC 7807). Calibration: BROUILLON -> SAISI -> EN_VALIDATION -> VALIDE | NON_CONFORME. Deviation is
+    |measured - reference| at scale 6 (HALF_UP); a point conforms when deviation <= tolerance. Only QUALITE
+    decides, never the operator; a CONFORME decision is refused when a point is out of tolerance; NON_CONFORME
+    opens a MAJEURE non-conformity automatically. Non-conformity: OUVERTE -> EN_ANALYSE -> ACTIONS_EN_COURS
+    -> VERIFICATION -> CLOTUREE (VERIFICATION -> ACTIONS_EN_COURS when ineffective).'
+- name: Stocks
+  description: 'Products, lots and the immutable stock ledger (SCRUM-90/91). Every endpoint requires a
+    Keycloak JWT. Stock is laboratory-wide: all roles read; TECHNICIEN, RESPONSABLE_POLE and DIRECTEUR
+    receive and consume; RESPONSABLE_POLE and DIRECTEUR manage the catalogue and adjustments. Movements
+    lock the product row, allocate FEFO over non-expired lots, never drive a balance negative (422) and
+    keep currentStock = sum of lots = sum of the ledger. Commands require an Idempotency-Key; a replay
+    returns the original outcome with applied=false. Maintenance PieceUsed.v1 events are not part of this
+    public API: they are applied once per eventId by an internal consumer, never through the gateway.
+    Errors are application/problem+json (RFC 7807).'
+paths:
+  /api/v1/equipments:
+    get:
+      operationId: searchEquipments
+      parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+          maxLength: 150
+      - name: pole
+        in: query
+        schema:
+          type: string
+          pattern: ^[A-Z0-9]{1,10}$
+      - name: type
+        in: query
+        schema:
+          type: string
+          pattern: ^[A-Z0-9]{1,20}$
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/EquipmentStatus'
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+          default: 1
+      - name: size
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 10
+      - name: archived
+        in: query
+        description: false selects active entries; true selects archived entries, DIRECTEUR only.
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: Filtered and authorized BEFORE pagination; id ascending; excessive page clamped
+            to last page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EquipmentPage'
+        '400':
+          $ref: '#/components/responses/EquipmentProblem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      tags:
+      - Équipements
+    post:
+      operationId: createEquipment
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: UUID scoped to JWT subject; same normalized payload replays original result, changed
+          payload conflicts.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EquipmentRequest'
+      responses:
+        '201':
+          description: Created or idempotent replay. Code is generated transactionally and is immutable.
+          headers:
+            Location:
+              schema:
+                type: string
+            ETag:
+              schema:
+                type: string
+              description: Strong quoted numeric version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Equipment'
+        '400':
+          $ref: '#/components/responses/EquipmentProblem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/EquipmentProblem'
+      tags:
+      - Équipements
+  /api/v1/equipments/{id}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    get:
+      operationId: getEquipment
+      responses:
+        '200':
+          description: Accessible equipment. Archived entries are visible to DIRECTEUR only.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Equipment'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/EquipmentProblem'
+      tags:
+      - Équipements
+    put:
+      operationId: replaceEquipment
+      parameters:
+      - $ref: '#/components/parameters/EquipmentIfMatch'
+      requestBody:
+        required: true
+        description: Full replacement; omitted optional fields become null. Pole/type cannot change.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EquipmentRequest'
+      responses:
+        '200':
+          description: Updated, version incremented.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Equipment'
+        '400':
+          $ref: '#/components/responses/EquipmentProblem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/EquipmentProblem'
+        '409':
+          $ref: '#/components/responses/EquipmentProblem'
+        '422':
+          $ref: '#/components/responses/EquipmentProblem'
+      tags:
+      - Équipements
+    delete:
+      operationId: archiveEquipment
+      description: Logical archive of REFORME equipment; DIRECTEUR only. No physical deletion.
+      parameters:
+      - $ref: '#/components/parameters/EquipmentIfMatch'
+      responses:
+        '204':
+          description: Archived.
+        '400':
+          $ref: '#/components/responses/EquipmentProblem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/EquipmentProblem'
+        '409':
+          $ref: '#/components/responses/EquipmentProblem'
+        '422':
+          $ref: '#/components/responses/EquipmentProblem'
+      tags:
+      - Équipements
+  /api/v1/equipment-references/{catalog}:
+    parameters:
+    - name: catalog
+      in: path
+      required: true
+      schema:
+        type: string
+        enum:
+        - poles
+        - types
+    get:
+      operationId: listEquipmentReferences
+      description: Pole options respect the caller's scope. Type catalog is shared.
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+          default: 1
+      - name: size
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 100
+      responses:
+        '200':
+          description: Reference entries ordered by unique code. Request subsequent pages until a short/empty
+            page.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reference'
+        '400':
+          $ref: '#/components/responses/EquipmentProblem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      tags:
+      - Équipements
+    post:
+      operationId: createEquipmentReference
+      description: DIRECTEUR only. Immutable codes, duplicate code returns 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - code
+              - name
+              properties:
+                code:
+                  type: string
+                  pattern: ^[A-Z0-9]+$
+                  maxLength: 20
+                  description: Maximum 10 for poles and 20 for types.
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+      responses:
+        '201':
+          description: Created in catalog; Location points to catalog.
+          headers:
+            Location:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reference'
+        '400':
+          $ref: '#/components/responses/EquipmentProblem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/EquipmentProblem'
+      tags:
+      - Équipements
+  /api/v1/interventions:
+    get:
+      summary: Search interventions in the caller's scope
+      parameters:
+      - name: pole
+        in: query
+        schema:
+          type: string
+      - name: equipmentId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/InterventionStatus'
+      - name: mine
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Page of interventions
+        '401':
+          $ref: '#/components/responses/MaintenanceProblem'
+        '403':
+          $ref: '#/components/responses/MaintenanceProblem'
+      tags:
+      - Maintenance
+    post:
+      summary: Declare a failure or preventive work
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InterventionRequest'
+      responses:
+        '201':
+          description: Declared
+        '400':
+          $ref: '#/components/responses/MaintenanceProblem'
+        '403':
+          $ref: '#/components/responses/MaintenanceProblem'
+        '409':
+          $ref: '#/components/responses/MaintenanceProblem'
+        '503':
+          $ref: '#/components/responses/MaintenanceProblem'
+      tags:
+      - Maintenance
+  /api/v1/interventions/{id}:
+    get:
+      summary: Intervention detail (ETag = version)
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Intervention
+        '404':
+          $ref: '#/components/responses/MaintenanceProblem'
+      tags:
+      - Maintenance
+  /api/v1/interventions/{id}/assignment:
+    post:
+      summary: Assign a technician (pole manager or director)
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/MaintenanceIfMatch'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentRequest'
+      responses:
+        '200':
+          description: PRISE_EN_CHARGE
+        '409':
+          $ref: '#/components/responses/MaintenanceProblem'
+        '422':
+          $ref: '#/components/responses/MaintenanceProblem'
+      tags:
+      - Maintenance
+  /api/v1/interventions/{id}/start:
+    post:
+      summary: Start work (assigned technician or manager)
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/MaintenanceIfMatch'
+      responses:
+        '200':
+          description: EN_COURS
+        '422':
+          $ref: '#/components/responses/MaintenanceProblem'
+      tags:
+      - Maintenance
+  /api/v1/interventions/{id}/resolution:
+    post:
+      summary: Record action, cost, downtime and parts (assigned technician or manager)
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/MaintenanceIfMatch'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolutionRequest'
+      responses:
+        '200':
+          description: RESOLUE
+        '422':
+          $ref: '#/components/responses/MaintenanceProblem'
+      tags:
+      - Maintenance
+  /api/v1/interventions/{id}/validation:
+    post:
+      summary: Validate (manager; never the assigned technician)
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/MaintenanceIfMatch'
+      responses:
+        '200':
+          description: VALIDEE
+        '403':
+          $ref: '#/components/responses/MaintenanceProblem'
+      tags:
+      - Maintenance
+  /api/v1/interventions/{id}/rejection:
+    post:
+      summary: Refuse validation with a mandatory comment
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/MaintenanceIfMatch'
+      responses:
+        '200':
+          description: EN_COURS
+      tags:
+      - Maintenance
+  /api/v1/interventions/{id}/cancellation:
+    post:
+      summary: Cancel an erroneous declaration (declarant or manager)
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/MaintenanceIfMatch'
+      responses:
+        '200':
+          description: ANNULEE
+      tags:
+      - Maintenance
+  /api/v1/interventions/{id}/history:
+    get:
+      summary: Immutable status history
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Status changes
+      tags:
+      - Maintenance
+  /api/v1/interventions/{id}/parts:
+    get:
+      summary: Parts declared on the intervention
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Parts
+      tags:
+      - Maintenance
+  /api/v1/maintenance-plans:
+    get:
+      summary: Active preventive plans, optionally due within N days
+      parameters:
+      - name: pole
+        in: query
+        schema:
+          type: string
+      - name: equipmentId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: dueWithinDays
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 366
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: size
+        in: query
+        schema:
+          type: integer
+          default: 20
+      responses:
+        '200':
+          description: Page of plans
+      tags:
+      - Maintenance
+    post:
+      summary: Create a plan (manager of the equipment's pole or director)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenancePlanRequest'
+      responses:
+        '201':
+          description: Created
+        '403':
+          $ref: '#/components/responses/MaintenanceProblem'
+      tags:
+      - Maintenance
+  /api/v1/maintenance-plans/{id}:
+    get:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Plan
+      tags:
+      - Maintenance
+    put:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/MaintenanceIfMatch'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenancePlanUpdateRequest'
+      responses:
+        '200':
+          description: Updated
+        '409':
+          $ref: '#/components/responses/MaintenanceProblem'
+      tags:
+      - Maintenance
+    delete:
+      summary: Deactivate (never deleted)
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/MaintenanceIfMatch'
+      responses:
+        '204':
+          description: Deactivated
+      tags:
+      - Maintenance
+  /api/v1/maintenance-providers:
+    get:
+      responses:
+        '200':
+          description: Providers
+      tags:
+      - Maintenance
+    post:
+      responses:
+        '201':
+          description: Created
+      tags:
+      - Maintenance
+  /api/v1/calibration-standards:
+    get:
+      summary: Reference standards
+      responses:
+        '200':
+          description: Standards
+      tags:
+      - Étalonnages et qualité
+    post:
+      summary: Create a standard (QUALITE or DIRECTEUR)
+      responses:
+        '201':
+          description: Created
+      tags:
+      - Étalonnages et qualité
+  /api/v1/calibration-standards/{id}:
+    get:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Standard
+      tags:
+      - Étalonnages et qualité
+  /api/v1/calibration-plans:
+    get:
+      parameters:
+      - name: pole
+        in: query
+        schema:
+          type: string
+      - name: equipmentId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: dueWithinDays
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 366
+      responses:
+        '200':
+          description: Page of active plans
+      tags:
+      - Étalonnages et qualité
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalibrationPlanRequest'
+      responses:
+        '201':
+          description: Created
+        '403':
+          $ref: '#/components/responses/CalibrationProblem'
+      tags:
+      - Étalonnages et qualité
+  /api/v1/calibration-plans/{id}:
+    get:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Plan
+      tags:
+      - Étalonnages et qualité
+    put:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/CalibrationIfMatch'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalibrationPlanUpdateRequest'
+      responses:
+        '200':
+          description: Updated
+        '409':
+          $ref: '#/components/responses/CalibrationProblem'
+      tags:
+      - Étalonnages et qualité
+    delete:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/CalibrationIfMatch'
+      responses:
+        '204':
+          description: Deactivated
+      tags:
+      - Étalonnages et qualité
+  /api/v1/calibrations:
+    get:
+      parameters:
+      - name: pole
+        in: query
+        schema:
+          type: string
+      - name: equipmentId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/CalibrationStatus'
+      responses:
+        '200':
+          description: Page of calibrations
+      tags:
+      - Étalonnages et qualité
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalibrationRequest'
+      responses:
+        '201':
+          description: Draft created
+        '400':
+          $ref: '#/components/responses/CalibrationProblem'
+      tags:
+      - Étalonnages et qualité
+  /api/v1/calibrations/{id}:
+    get:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Calibration
+      tags:
+      - Étalonnages et qualité
+  /api/v1/calibrations/{id}/measures:
+    get:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Measures with deviation
+      tags:
+      - Étalonnages et qualité
+    put:
+      summary: Replace the measure set (BROUILLON/SAISI only)
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/CalibrationIfMatch'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MeasuresRequest'
+      responses:
+        '200':
+          description: SAISI
+        '422':
+          $ref: '#/components/responses/CalibrationProblem'
+      tags:
+      - Étalonnages et qualité
+  /api/v1/calibrations/{id}/submission:
+    post:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/CalibrationIfMatch'
+      responses:
+        '200':
+          description: EN_VALIDATION
+      tags:
+      - Étalonnages et qualité
+  /api/v1/calibrations/{id}/decision:
+    post:
+      summary: Quality's signed decision
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/CalibrationIfMatch'
+      responses:
+        '200':
+          description: VALIDE or NON_CONFORME
+        '403':
+          $ref: '#/components/responses/CalibrationProblem'
+        '422':
+          $ref: '#/components/responses/CalibrationProblem'
+      tags:
+      - Étalonnages et qualité
+  /api/v1/calibrations/{id}/signature:
+    get:
+      summary: Recompute the SHA-256 decision signature from stored content
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Signature check
+      tags:
+      - Étalonnages et qualité
+  /api/v1/non-conformities:
+    get:
+      responses:
+        '200':
+          description: Page of non-conformities
+      tags:
+      - Étalonnages et qualité
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NonConformityRequest'
+      responses:
+        '201':
+          description: Opened
+      tags:
+      - Étalonnages et qualité
+  /api/v1/non-conformities/{id}:
+    get:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Non-conformity
+      tags:
+      - Étalonnages et qualité
+  /api/v1/non-conformities/{id}/analysis:
+    post:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/CalibrationIfMatch'
+      responses:
+        '200':
+          description: EN_ANALYSE
+      tags:
+      - Étalonnages et qualité
+  /api/v1/non-conformities/{id}/actions:
+    get:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Actions
+      tags:
+      - Étalonnages et qualité
+    post:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '201':
+          description: Action added
+      tags:
+      - Étalonnages et qualité
+  /api/v1/non-conformities/{id}/actions/{actionId}/completion:
+    post:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - name: actionId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Action done
+      tags:
+      - Étalonnages et qualité
+  /api/v1/non-conformities/{id}/treatment:
+    post:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/CalibrationIfMatch'
+      responses:
+        '200':
+          description: ACTIONS_EN_COURS
+      tags:
+      - Étalonnages et qualité
+  /api/v1/non-conformities/{id}/verification-request:
+    post:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/CalibrationIfMatch'
+      responses:
+        '200':
+          description: VERIFICATION
+      tags:
+      - Étalonnages et qualité
+  /api/v1/non-conformities/{id}/verification:
+    post:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/CalibrationIfMatch'
+      responses:
+        '200':
+          description: CLOTUREE or back to ACTIONS_EN_COURS
+      tags:
+      - Étalonnages et qualité
+  /api/v1/equipment-status/{equipmentId}:
+    get:
+      summary: Computed traffic light with reasons
+      parameters:
+      - name: equipmentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Status
+        '404':
+          $ref: '#/components/responses/CalibrationProblem'
+      tags:
+      - Étalonnages et qualité
+  /api/v1/stock-products:
+    get:
+      parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+          maxLength: 100
+      - name: type
+        in: query
+        schema:
+          $ref: '#/components/schemas/ProductType'
+      - name: belowMinimum
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: size
+        in: query
+        schema:
+          type: integer
+          default: 20
+          maximum: 100
+      responses:
+        '200':
+          description: Page of active products
+      tags:
+      - Stocks
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+      responses:
+        '201':
+          description: Created
+        '409':
+          $ref: '#/components/responses/StockProblem'
+      tags:
+      - Stocks
+  /api/v1/stock-products/{id}:
+    get:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Product
+      tags:
+      - Stocks
+    put:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/StockIfMatch'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+      responses:
+        '200':
+          description: Updated
+        '409':
+          $ref: '#/components/responses/StockProblem'
+      tags:
+      - Stocks
+    delete:
+      summary: Deactivate (only when the balance is zero)
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/StockIfMatch'
+      responses:
+        '204':
+          description: Deactivated
+        '422':
+          $ref: '#/components/responses/StockProblem'
+      tags:
+      - Stocks
+  /api/v1/stock-products/{id}/lots:
+    get:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Lots in FEFO order
+      tags:
+      - Stocks
+  /api/v1/stock-products/{id}/movements:
+    get:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Ledger
+          newest first: null
+      tags:
+      - Stocks
+  /api/v1/stock-products/{id}/receipts:
+    post:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceiptRequest'
+      responses:
+        '200':
+          description: Movement result
+      tags:
+      - Stocks
+  /api/v1/stock-products/{id}/consumptions:
+    post:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsumptionRequest'
+      responses:
+        '200':
+          description: Movement result
+        '422':
+          $ref: '#/components/responses/StockProblem'
+      tags:
+      - Stocks
+  /api/v1/stock-products/{id}/adjustments:
+    post:
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustmentRequest'
+      responses:
+        '200':
+          description: Movement result
+        '422':
+          $ref: '#/components/responses/StockProblem'
+      tags:
+      - Stocks
+  /api/v1/stock-lots/expiring:
+    get:
+      parameters:
+      - name: withinDays
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 366
+          default: 30
+      responses:
+        '200':
+          description: Lots with stock expiring or expired
+      tags:
+      - Stocks
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    EquipmentIfMatch:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        pattern: ^"[0-9]{1,18}"$
+      description: ETag from GET; missing/malformed is 400, stale version is 409 per project convention.
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    MaintenanceIfMatch:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        example: '"0"'
+    CalibrationIfMatch:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        example: '"0"'
+    StockIfMatch:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        example: '"0"'
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    Unauthenticated:
+      description: Missing or invalid JWT; handled by the security filter.
+    Forbidden:
+      description: Missing role or scope; filter or application authorization rejects access.
+    EquipmentProblem:
+      description: Sanitized application error; no SQL, token or stack trace.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    MaintenanceProblem:
+      description: RFC 7807 problem
+      content:
+        application/problem+json:
+          schema:
+            type: object
+    CalibrationProblem:
+      description: RFC 7807 problem
+      content:
+        application/problem+json:
+          schema:
+            type: object
+    StockProblem:
+      description: RFC 7807 problem
+      content:
+        application/problem+json:
+          schema:
+            type: object
+  schemas:
+    EquipmentStatus:
+      type: string
+      enum:
+      - FONCTIONNEL
+      - EN_MAINTENANCE
+      - HORS_SERVICE
+      - REFORME
+    EquipmentRequest:
+      type: object
+      required:
+      - name
+      - pole
+      - type
+      - status
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        pole:
+          type: string
+          pattern: ^[A-Z0-9]{1,10}$
+        type:
+          type: string
+          pattern: ^[A-Z0-9]{1,20}$
+        status:
+          $ref: '#/components/schemas/EquipmentStatus'
+        manufacturer:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        model:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        serialNumber:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        acquisitionDate:
+          type:
+          - string
+          - 'null'
+          format: date
+        commissionedOn:
+          type:
+          - string
+          - 'null'
+          format: date
+        warrantyUntil:
+          type:
+          - string
+          - 'null'
+          format: date
+        purchasePrice:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 9999999999.99
+          multipleOf: 0.01
+        location:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        supplier:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        scientificOwner:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        technicalOwner:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+    Equipment:
+      type: object
+      required:
+      - id
+      - code
+      - name
+      - pole
+      - type
+      - state
+      - archived
+      - version
+      - createdAt
+      - updatedAt
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+          maxLength: 80
+        name:
+          type: string
+        pole:
+          type: string
+          description: Stable pole code
+          not display label.: null
+        type:
+          type: string
+          description: Stable equipment-type code.
+        state:
+          $ref: '#/components/schemas/EquipmentStatus'
+        manufacturer:
+          type:
+          - string
+          - 'null'
+        model:
+          type:
+          - string
+          - 'null'
+        serialNumber:
+          type:
+          - string
+          - 'null'
+        acquisitionDate:
+          type:
+          - string
+          - 'null'
+          format: date
+        commissionedOn:
+          type:
+          - string
+          - 'null'
+          format: date
+        warrantyUntil:
+          type:
+          - string
+          - 'null'
+          format: date
+        purchasePrice:
+          type:
+          - number
+          - 'null'
+          description: Null for TECHNICIEN and UTILISATEUR.
+        location:
+          type:
+          - string
+          - 'null'
+        supplier:
+          type:
+          - string
+          - 'null'
+        scientificOwner:
+          type:
+          - string
+          - 'null'
+        technicalOwner:
+          type:
+          - string
+          - 'null'
+        archived:
+          type: boolean
+        version:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    EquipmentPage:
+      type: object
+      required:
+      - items
+      - total
+      - page
+      - size
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Equipment'
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+    Reference:
+      type: object
+      required:
+      - id
+      - code
+      - name
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+        name:
+          type: string
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - instance
+      - code
+      - traceId
+      - fieldErrors
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        traceId:
+          type: string
+        fieldErrors:
+          type: object
+          additionalProperties:
+            type: string
+    InterventionStatus:
+      type: string
+      enum:
+      - DECLAREE
+      - PRISE_EN_CHARGE
+      - EN_COURS
+      - RESOLUE
+      - VALIDEE
+      - ANNULEE
+    InterventionType:
+      type: string
+      enum:
+      - PREVENTIVE
+      - CORRECTIVE
+    Criticality:
+      type: string
+      enum:
+      - CRITIQUE
+      - ELEVEE
+      - MOYENNE
+      - FAIBLE
+    InterventionRequest:
+      type: object
+      required:
+      - equipmentId
+      - type
+      - description
+      properties:
+        equipmentId:
+          type: integer
+          format: int64
+        planId:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Required for PREVENTIVE only
+        type:
+          $ref: '#/components/schemas/InterventionType'
+        criticality:
+          $ref: '#/components/schemas/Criticality'
+        failureAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        description:
+          type: string
+          maxLength: 4000
+    AssignmentRequest:
+      type: object
+      required:
+      - technician
+      properties:
+        technician:
+          type: string
+          maxLength: 255
+          description: Keycloak subject
+        providerId:
+          type:
+          - integer
+          - 'null'
+          format: int64
+    ResolutionRequest:
+      type: object
+      required:
+      - actionTaken
+      properties:
+        actionTaken:
+          type: string
+          maxLength: 4000
+        cost:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+        downtimeHours:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+        parts:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            required:
+            - productId
+            - quantity
+            properties:
+              productId:
+                type: integer
+                format: int64
+              reference:
+                type: string
+                maxLength: 80
+              quantity:
+                type: number
+                exclusiveMinimum: 0
+    Intervention:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+          example: INT-2026-0001
+        equipmentId:
+          type: integer
+          format: int64
+        equipmentCode:
+          type: string
+        pole:
+          type: string
+        planId:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        type:
+          $ref: '#/components/schemas/InterventionType'
+        criticality:
+          $ref: '#/components/schemas/Criticality'
+        status:
+          $ref: '#/components/schemas/InterventionStatus'
+        failureAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        description:
+          type: string
+        declaredBy:
+          type: string
+        technician:
+          type:
+          - string
+          - 'null'
+        validatedBy:
+          type:
+          - string
+          - 'null'
+        resolvedBy:
+          type:
+          - string
+          - 'null'
+          description: Who resolved; may never validate
+        providerId:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        actionTaken:
+          type:
+          - string
+          - 'null'
+        cost:
+          type:
+          - number
+          - 'null'
+          description: Hidden from UTILISATEUR
+        downtimeHours:
+          type:
+          - number
+          - 'null'
+        startedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        endedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        returnedToServiceAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        version:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    MaintenancePlanRequest:
+      type: object
+      required:
+      - equipmentId
+      - label
+      - frequencyDays
+      properties:
+        equipmentId:
+          type: integer
+          format: int64
+        label:
+          type: string
+          maxLength: 200
+        frequencyDays:
+          type: integer
+          minimum: 1
+          maximum: 3650
+        lastDate:
+          type:
+          - string
+          - 'null'
+          format: date
+        nextDate:
+          type:
+          - string
+          - 'null'
+          format: date
+          description: Derived from lastDate when absent
+    MaintenancePlanUpdateRequest:
+      type: object
+      required:
+      - label
+      - frequencyDays
+      properties:
+        label:
+          type: string
+          maxLength: 200
+        frequencyDays:
+          type: integer
+          minimum: 1
+          maximum: 3650
+        lastDate:
+          type:
+          - string
+          - 'null'
+          format: date
+        nextDate:
+          type:
+          - string
+          - 'null'
+          format: date
+    MaintenancePlan:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+          example: MAINT-2026-UVVIS-003
+        equipmentId:
+          type: integer
+          format: int64
+        equipmentCode:
+          type: string
+        pole:
+          type: string
+        label:
+          type: string
+        frequencyDays:
+          type: integer
+        lastDate:
+          type:
+          - string
+          - 'null'
+          format: date
+        nextDate:
+          type: string
+          format: date
+        active:
+          type: boolean
+        version:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CalibrationStatus:
+      type: string
+      enum:
+      - BROUILLON
+      - SAISI
+      - EN_VALIDATION
+      - VALIDE
+      - NON_CONFORME
+    Conformity:
+      type: string
+      enum:
+      - CONFORME
+      - NON_CONFORME
+      - NON_EVALUE
+    NonConformityStatus:
+      type: string
+      enum:
+      - OUVERTE
+      - EN_ANALYSE
+      - ACTIONS_EN_COURS
+      - VERIFICATION
+      - CLOTUREE
+    Light:
+      type: string
+      enum:
+      - VERT
+      - ORANGE
+      - ROUGE
+    CalibrationPlanRequest:
+      type: object
+      required:
+      - equipmentId
+      - calibrationType
+      - parameter
+      - tolerance
+      - periodicityDays
+      - nextDueDate
+      properties:
+        equipmentId:
+          type: integer
+          format: int64
+        calibrationType:
+          type: string
+          pattern: ^[A-Z0-9]{1,20}$
+        parameter:
+          type: string
+          maxLength: 120
+        standardId:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        tolerance:
+          type: number
+          minimum: 0
+        unit:
+          type:
+          - string
+          - 'null'
+          maxLength: 20
+        periodicityDays:
+          type: integer
+          minimum: 1
+          maximum: 3650
+        nextDueDate:
+          type: string
+          format: date
+    CalibrationPlanUpdateRequest:
+      type: object
+      properties:
+        calibrationType:
+          type: string
+        parameter:
+          type: string
+        standardId:
+          type:
+          - integer
+          - 'null'
+        tolerance:
+          type: number
+        unit:
+          type:
+          - string
+          - 'null'
+        periodicityDays:
+          type: integer
+        nextDueDate:
+          type: string
+          format: date
+    CalibrationPlan:
+      type: object
+      properties:
+        id:
+          type: integer
+        equipmentId:
+          type: integer
+        equipmentCode:
+          type: string
+        pole:
+          type: string
+        calibrationType:
+          type: string
+        parameter:
+          type: string
+        standardId:
+          type:
+          - integer
+          - 'null'
+        tolerance:
+          type: number
+        unit:
+          type:
+          - string
+          - 'null'
+        periodicityDays:
+          type: integer
+        nextDueDate:
+          type: string
+          format: date
+        active:
+          type: boolean
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CalibrationRequest:
+      type: object
+      required:
+      - equipmentId
+      - calibrationDate
+      properties:
+        equipmentId:
+          type: integer
+          format: int64
+        planId:
+          type:
+          - integer
+          - 'null'
+          description: Supplies type and default standard
+        standardId:
+          type:
+          - integer
+          - 'null'
+        calibrationType:
+          type:
+          - string
+          - 'null'
+          description: Required without a plan
+        calibrationDate:
+          type: string
+          format: date
+        remarks:
+          type:
+          - string
+          - 'null'
+          maxLength: 4000
+    MeasuresRequest:
+      type: object
+      required:
+      - measures
+      properties:
+        measures:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            type: object
+            required:
+            - parameter
+            - referenceValue
+            - measuredValue
+            - tolerance
+            properties:
+              parameter:
+                type: string
+              referenceValue:
+                type: number
+              measuredValue:
+                type: number
+              tolerance:
+                type: number
+                minimum: 0
+              unit:
+                type:
+                - string
+                - 'null'
+              uncertainty:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+        globalUncertainty:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+    Calibration:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+          example: CAL-2026-RAMAN-001
+        equipmentId:
+          type: integer
+        equipmentCode:
+          type: string
+        pole:
+          type: string
+        planId:
+          type:
+          - integer
+          - 'null'
+        standardId:
+          type:
+          - integer
+          - 'null'
+        calibrationType:
+          type: string
+        calibrationDate:
+          type: string
+          format: date
+        operator:
+          type: string
+        status:
+          $ref: '#/components/schemas/CalibrationStatus'
+        conformity:
+          $ref: '#/components/schemas/Conformity'
+        globalUncertainty:
+          type:
+          - number
+          - 'null'
+        decidedBy:
+          type:
+          - string
+          - 'null'
+        decidedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        signatureHash:
+          type:
+          - string
+          - 'null'
+          description: SHA-256 hex of the canonical decision
+        nextDate:
+          type:
+          - string
+          - 'null'
+          format: date
+        certificateDocumentId:
+          type:
+          - integer
+          - 'null'
+        remarks:
+          type:
+          - string
+          - 'null'
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    NonConformityRequest:
+      type: object
+      required:
+      - equipmentId
+      - origin
+      - gravity
+      - description
+      properties:
+        equipmentId:
+          type: integer
+        calibrationId:
+          type:
+          - integer
+          - 'null'
+          description: Required iff origin is ETALONNAGE
+        interventionId:
+          type:
+          - integer
+          - 'null'
+        origin:
+          type: string
+          enum:
+          - ETALONNAGE
+          - VERIFICATION
+          - MAINTENANCE
+          - AUDIT
+          - AUTRE
+        gravity:
+          type: string
+          enum:
+          - MINEURE
+          - MAJEURE
+          - CRITIQUE
+        description:
+          type: string
+          maxLength: 4000
+    ProductType:
+      type: string
+      enum:
+      - CHIMIQUE
+      - CONSOMMABLE
+      - PIECE_DETACHEE
+    StockLevel:
+      type: string
+      enum:
+      - NORMAL
+      - FAIBLE
+      - CRITIQUE
+    MovementType:
+      type: string
+      enum:
+      - ENTREE
+      - SORTIE
+      - AJUSTEMENT
+    Chemical:
+      type:
+      - object
+      - 'null'
+      description: Only for CHIMIQUE products; CAS checksum is verified
+      properties:
+        formula:
+          type:
+          - string
+          - 'null'
+        casNumber:
+          type:
+          - string
+          - 'null'
+          pattern: ^[0-9]{2,7}-[0-9]{2}-[0-9]$
+        hazardPictograms:
+          type:
+          - string
+          - 'null'
+        storageClass:
+          type:
+          - string
+          - 'null'
+        incompatibilities:
+          type:
+          - string
+          - 'null'
+        safetyDataSheetId:
+          type:
+          - integer
+          - 'null'
+          description: document-service id
+    ProductRequest:
+      type: object
+      required:
+      - reference
+      - name
+      - type
+      properties:
+        reference:
+          type: string
+          maxLength: 60
+        name:
+          type: string
+          maxLength: 200
+        type:
+          $ref: '#/components/schemas/ProductType'
+        unit:
+          type:
+          - string
+          - 'null'
+          maxLength: 20
+        manufacturerReference:
+          type:
+          - string
+          - 'null'
+        location:
+          type:
+          - string
+          - 'null'
+        minimumStock:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+        chemical:
+          $ref: '#/components/schemas/Chemical'
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        reference:
+          type: string
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/ProductType'
+        unit:
+          type: string
+        manufacturerReference:
+          type:
+          - string
+          - 'null'
+        location:
+          type:
+          - string
+          - 'null'
+        minimumStock:
+          type: number
+        currentStock:
+          type: number
+        level:
+          $ref: '#/components/schemas/StockLevel'
+        chemical:
+          $ref: '#/components/schemas/Chemical'
+        active:
+          type: boolean
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ReceiptRequest:
+      type: object
+      required:
+      - lotNumber
+      - quantity
+      - receivedOn
+      properties:
+        lotNumber:
+          type: string
+          maxLength: 60
+        quantity:
+          type: number
+          exclusiveMinimum: 0
+        receivedOn:
+          type: string
+          format: date
+        expiresOn:
+          type:
+          - string
+          - 'null'
+          format: date
+        location:
+          type:
+          - string
+          - 'null'
+    ConsumptionRequest:
+      type: object
+      required:
+      - quantity
+      - reason
+      properties:
+        quantity:
+          type: number
+          exclusiveMinimum: 0
+        reason:
+          type: string
+          maxLength: 255
+        interventionId:
+          type:
+          - integer
+          - 'null'
+    AdjustmentRequest:
+      type: object
+      required:
+      - lotId
+      - delta
+      - reason
+      properties:
+        lotId:
+          type: integer
+        delta:
+          type: number
+          description: Signed, non-zero; the lot stays between 0 and the quantity received
+        reason:
+          type: string
+          maxLength: 255

@@ -1,16 +1,17 @@
+import { t } from './i18n';
 export const services = [
-  ['frontend', 'Interface web'],
-  ['api-gateway', 'Passerelle API'],
-  ['equipment', 'Équipements'],
-  ['maintenance', 'Maintenance'],
-  ['calibration', 'Étalonnages et qualité'],
-  ['stock', 'Stocks'],
-  ['document', 'Documents'],
-  ['notification', 'Alertes'],
-  ['identity', 'Identité'],
-  ['database', 'Base de données'],
-  ['messaging', 'Messagerie'],
-  ['cache', 'Cache'],
+  ['frontend', t('Interface web')],
+  ['api-gateway', t('Passerelle API')],
+  ['equipment', t('Équipements')],
+  ['maintenance', t('Maintenance')],
+  ['calibration', t('Étalonnages et qualité')],
+  ['stock', t('Stocks')],
+  ['document', t('Documents')],
+  ['notification', t('Alertes')],
+  ['identity', t('Identité')],
+  ['database', t('Base de données')],
+  ['messaging', t('Messagerie')],
+  ['cache', t('Cache')],
 ] as const;
 
 export type ServiceState = 'up' | 'down' | 'unknown';

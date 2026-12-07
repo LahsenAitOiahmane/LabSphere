@@ -5,7 +5,7 @@ RUN npm ci --ignore-scripts
 COPY frontend/ ./
 RUN npm run build
 
-FROM nginx:stable-alpine@sha256:ed84151ed2d47ef93c0939eb9b9754c6990db6092cd2081e11988a47a83d47ea AS runtime
+FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3 AS runtime
 # Keep the pinned Nginx/Alpine line; fail if signed repositories lack fixed packages.
 # These minimums address the actual full-image scan findings, not the Node builder.
 RUN apk add --no-cache --upgrade \
@@ -14,8 +14,11 @@ RUN apk add --no-cache --upgrade \
     'brotli-libs>=1.2.1-r0' \
     'curl>=8.23.0-r0' \
     'libcurl>=8.23.0-r0' \
+    'libcrypto3>=3.5.9-r2' \
+    'libssl3>=3.5.9-r2' \
     'libexpat>=2.10.0-r0' \
     'libx11>=1.8.14-r0' \
+    'libxml2>=2.13.9-r5' \
     'libxslt>=1.1.43-r4'
 COPY frontend/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build --chown=101:101 /app/dist /usr/share/nginx/html

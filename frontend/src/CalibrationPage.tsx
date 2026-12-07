@@ -62,45 +62,47 @@ import {
   formatDate,
   formatDateTime,
   formatNumber,
+  formatPerson,
   toneForCalibrationStatus,
   toneForGravity,
   toneForNcStatus,
 } from './ui';
 
+import { t } from './i18n';
 const calibrationStatusLabels: Record<CalibrationStatus, string> = {
-  BROUILLON: 'Brouillon',
-  SAISI: 'Saisi',
-  EN_VALIDATION: 'En validation',
-  VALIDE: 'Validé',
-  NON_CONFORME: 'Non conforme',
+  BROUILLON: t('Brouillon'),
+  SAISI: t('Saisi'),
+  EN_VALIDATION: t('En validation'),
+  VALIDE: t('Validé'),
+  NON_CONFORME: t('Non conforme'),
 };
 
 const conformityLabels: Record<Conformity, string> = {
-  CONFORME: 'Conforme',
-  NON_CONFORME: 'Non conforme',
-  NON_EVALUE: 'Non évalué',
+  CONFORME: t('Conforme'),
+  NON_CONFORME: t('Non conforme'),
+  NON_EVALUE: t('Non évalué'),
 };
 
 const ncStatusLabels: Record<NonConformityStatus, string> = {
-  OUVERTE: 'Ouverte',
-  EN_ANALYSE: 'En analyse',
-  ACTIONS_EN_COURS: 'Actions en cours',
-  VERIFICATION: 'Vérification',
-  CLOTUREE: 'Clôturée',
+  OUVERTE: t('Ouverte'),
+  EN_ANALYSE: t('En analyse'),
+  ACTIONS_EN_COURS: t('Actions en cours'),
+  VERIFICATION: t('Vérification'),
+  CLOTUREE: t('Clôturée'),
 };
 
 const gravityLabels: Record<Gravity, string> = {
-  MINEURE: 'Mineure',
-  MAJEURE: 'Majeure',
-  CRITIQUE: 'Critique',
+  MINEURE: t('Mineure'),
+  MAJEURE: t('Majeure'),
+  CRITIQUE: t('Critique'),
 };
 
 const originLabels = {
-  ETALONNAGE: 'Étalonnage',
-  VERIFICATION: 'Vérification',
-  MAINTENANCE: 'Maintenance',
-  AUDIT: 'Audit',
-  AUTRE: 'Autre',
+  ETALONNAGE: t('Étalonnage'),
+  VERIFICATION: t('Vérification'),
+  MAINTENANCE: t('Maintenance'),
+  AUDIT: t('Audit'),
+  AUTRE: t('Autre'),
 };
 
 const initialFilters: CalibrationQuery = {
@@ -114,20 +116,24 @@ export function CalibrationPage() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow="MODULE · ÉTALONNAGES & QUALITÉ"
-        title="Étalonnages et qualité"
-        description="Saisir les mesures, soumettre au contrôle qualité, signer les décisions et piloter les non-conformités."
+        eyebrow={t('MODULE · ÉTALONNAGES & QUALITÉ')}
+        title={t('Étalonnages et qualité')}
+        description={t(
+          'Saisir les mesures, soumettre au contrôle qualité, signer les décisions et piloter les non-conformités.',
+        )}
         icon={Ruler}
         meta={
           <>
-            <StatusBadge tone="success">Décision signée SHA-256</StatusBadge>
+            <StatusBadge tone="success">
+              {t('Décision signée SHA-256')}
+            </StatusBadge>
             <span className="page-meta-item">
-              <FileWarning size={14} /> Workflow CAPA connecté
+              <FileWarning size={14} /> {t('Workflow CAPA connecté')}
             </span>
           </>
         }
       />
-      <AuthGate moduleName="Étalonnages et qualité">
+      <AuthGate moduleName={t('Étalonnages et qualité')}>
         {(roles) => <CalibrationWorkspace roles={roles} />}
       </AuthGate>
     </div>
@@ -139,13 +145,13 @@ function CalibrationWorkspace({ roles }: { roles: string[] }) {
   return (
     <section className="module-workspace">
       <Tabs
-        label="Vues du module étalonnages et qualité"
+        label={t('Vues du module étalonnages et qualité')}
         active={tab}
         onChange={setTab}
         tabs={[
-          { id: 'calibrations', label: 'Étalonnages' },
-          { id: 'nonconformities', label: 'Non-conformités' },
-          { id: 'plans', label: 'Plans de contrôle' },
+          { id: 'calibrations', label: t('Étalonnages') },
+          { id: 'nonconformities', label: t('Non-conformités') },
+          { id: 'plans', label: t('Plans de contrôle') },
         ]}
       />
       {tab === 'calibrations' && <CalibrationsPanel roles={roles} />}
@@ -175,25 +181,25 @@ function CalibrationsPanel({ roles }: { roles: string[] }) {
     <>
       <div className="metrics-grid">
         <MetricCard
-          label="Étalonnages accessibles"
+          label={t('Étalonnages accessibles')}
           value={
             result.status === 'ready' ? formatNumber(result.data.total) : '—'
           }
-          detail="Selon vos pôles et rôles"
+          detail={t('Selon vos pôles et rôles')}
           icon={Ruler}
           tone="info"
         />
         <MetricCard
-          label="En attente qualité"
+          label={t('En attente qualité')}
           value={result.status === 'ready' ? waiting : '—'}
-          detail="Sur cette page"
+          detail={t('Sur cette page')}
           icon={ClipboardCheck}
           tone="warning"
         />
         <MetricCard
-          label="Non conformes"
+          label={t('Non conformes')}
           value={result.status === 'ready' ? nonConform : '—'}
-          detail="Décisions défavorables"
+          detail={t('Décisions défavorables')}
           icon={TriangleAlert}
           tone="danger"
         />
@@ -207,11 +213,11 @@ function CalibrationsPanel({ roles }: { roles: string[] }) {
             onClick={result.retry}
             disabled={result.status === 'loading'}
           >
-            <RefreshCw size={16} /> Actualiser
+            <RefreshCw size={16} /> {t('Actualiser')}
           </button>
         }
       >
-        <Field label="Statut">
+        <Field label={t('Statut')}>
           <select
             value={draft.status}
             onChange={(event) =>
@@ -221,7 +227,7 @@ function CalibrationsPanel({ roles }: { roles: string[] }) {
               })
             }
           >
-            <option value="">Tous les statuts</option>
+            <option value="">{t('Tous les statuts')}</option>
             {Object.entries(calibrationStatusLabels).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -229,17 +235,17 @@ function CalibrationsPanel({ roles }: { roles: string[] }) {
             ))}
           </select>
         </Field>
-        <Field label="Pôle">
+        <Field label={t('Pôle')}>
           <input
             value={draft.pole}
             maxLength={20}
-            placeholder="Ex. CHIM"
+            placeholder={t('Ex. CHIM')}
             onChange={(event) =>
               setDraft({ ...draft, pole: event.target.value })
             }
           />
         </Field>
-        <Field label="Par page">
+        <Field label={t('Par page')}>
           <select
             value={draft.size}
             onChange={(event) =>
@@ -258,12 +264,12 @@ function CalibrationsPanel({ roles }: { roles: string[] }) {
           type="button"
           onClick={() => setFilters({ ...draft, page: 1 })}
         >
-          Filtrer
+          {t('Filtrer')}
         </button>
       </Toolbar>
 
       {result.status === 'loading' && (
-        <SkeletonTable columns={6} label="Chargement des étalonnages…" />
+        <SkeletonTable columns={6} label={t('Chargement des étalonnages…')} />
       )}
       {result.status === 'error' && (
         <ProblemPanel error={result.error} onRetry={result.retry} />
@@ -271,23 +277,25 @@ function CalibrationsPanel({ roles }: { roles: string[] }) {
       {result.status === 'ready' && result.data.total === 0 && (
         <EmptyState
           icon={Ruler}
-          title="Aucun étalonnage pour ces filtres"
-          description="Les campagnes d’étalonnage apparaissent ici dès qu’elles sont créées depuis un plan de contrôle ou le registre."
+          title={t('Aucun étalonnage pour ces filtres')}
+          description={t(
+            'Les campagnes d’étalonnage apparaissent ici dès qu’elles sont créées depuis un plan de contrôle ou le registre.',
+          )}
         />
       )}
       {result.status === 'ready' && result.data.total > 0 && (
         <>
           <DataTable
-            caption="Campagnes d’étalonnage accessibles"
+            caption={t('Campagnes d’étalonnage accessibles')}
             head={
               <tr>
-                <th scope="col">Code</th>
-                <th scope="col">Équipement</th>
-                <th scope="col">Type</th>
-                <th scope="col">Date</th>
-                <th scope="col">Statut</th>
-                <th scope="col">Conformité</th>
-                <th scope="col">Action</th>
+                <th scope="col">{t('Code')}</th>
+                <th scope="col">{t('Équipement')}</th>
+                <th scope="col">{t('Type')}</th>
+                <th scope="col">{t('Date')}</th>
+                <th scope="col">{t('Statut')}</th>
+                <th scope="col">{t('Conformité')}</th>
+                <th scope="col">{t('Action')}</th>
               </tr>
             }
           >
@@ -314,7 +322,7 @@ function CalibrationsPanel({ roles }: { roles: string[] }) {
                     type="button"
                     onClick={() => setSelected(item.id)}
                   >
-                    Ouvrir {item.code}
+                    {t('Ouvrir')} {item.code}
                   </button>
                 </td>
               </tr>
@@ -441,13 +449,19 @@ function CalibrationDetail({
 
   return (
     <Drawer
-      title={item ? item.code : 'Étalonnage'}
-      subtitle={item ? `${item.equipmentCode} · ${item.pole}` : 'Chargement…'}
+      title={item ? item.code : t('Étalonnage')}
+      subtitle={
+        item ? `${item.equipmentCode} · ${item.pole}` : t('Chargement…')
+      }
       onClose={onClose}
       wide
     >
       {detail.status === 'loading' && (
-        <SkeletonTable columns={3} rows={4} label="Chargement de la fiche…" />
+        <SkeletonTable
+          columns={3}
+          rows={4}
+          label={t('Chargement de la fiche…')}
+        />
       )}
       {detail.status === 'error' && (
         <ProblemPanel error={detail.error} onRetry={detail.retry} />
@@ -469,28 +483,30 @@ function CalibrationDetail({
             >
               {conformityLabels[item.conformity]}
             </StatusBadge>
-            <span className="detail-version">Version {item.version}</span>
+            <span className="detail-version">
+              {t('Version')} {item.version}
+            </span>
           </div>
 
           <dl className="detail-grid">
             <div>
-              <dt>Type</dt>
+              <dt>{t('Type')}</dt>
               <dd>{item.calibrationType}</dd>
             </div>
             <div>
-              <dt>Date</dt>
+              <dt>{t('Date')}</dt>
               <dd>{formatDate(item.calibrationDate)}</dd>
             </div>
             <div>
-              <dt>Opérateur</dt>
-              <dd>{item.operator}</dd>
+              <dt>{t('Opérateur')}</dt>
+              <dd>{formatPerson(item.operator)}</dd>
             </div>
             <div>
-              <dt>Prochaine échéance</dt>
+              <dt>{t('Prochaine échéance')}</dt>
               <dd>{formatDate(item.nextDate)}</dd>
             </div>
             <div>
-              <dt>Incertitude globale</dt>
+              <dt>{t('Incertitude globale')}</dt>
               <dd>
                 {item.globalUncertainty === null
                   ? '—'
@@ -498,48 +514,52 @@ function CalibrationDetail({
               </dd>
             </div>
             <div>
-              <dt>Décidé par</dt>
-              <dd>{item.decidedBy ?? '—'}</dd>
+              <dt>{t('Décidé par')}</dt>
+              <dd>{formatPerson(item.decidedBy)}</dd>
             </div>
             <div>
-              <dt>Décidé le</dt>
+              <dt>{t('Décidé le')}</dt>
               <dd>{formatDateTime(item.decidedAt)}</dd>
             </div>
             <div>
-              <dt>Certificat</dt>
+              <dt>{t('Certificat')}</dt>
               <dd>
                 {item.certificateDocumentId
-                  ? `Document #${item.certificateDocumentId}`
-                  : 'Non rattaché'}
+                  ? t('Document #{certificateDocumentId}', {
+                      certificateDocumentId: item.certificateDocumentId,
+                    })
+                  : t('Non rattaché')}
               </dd>
             </div>
           </dl>
 
           {item.remarks && (
             <section className="detail-section">
-              <h3>Remarques</h3>
+              <h3>{t('Remarques')}</h3>
               <p>{item.remarks}</p>
             </section>
           )}
 
           <section className="detail-section">
-            <h3>Mesures</h3>
+            <h3>{t('Mesures')}</h3>
             {detail.data.measures.length === 0 ? (
-              <p className="muted">Aucune mesure saisie pour le moment.</p>
+              <p className="muted">
+                {t('Aucune mesure saisie pour le moment.')}
+              </p>
             ) : (
               <div className="data-table-wrap compact">
                 <table className="data-table">
                   <caption className="visually-hidden">
-                    Mesures et écarts de l’étalonnage
+                    {t('Mesures et écarts de l’étalonnage')}
                   </caption>
                   <thead>
                     <tr>
-                      <th scope="col">Paramètre</th>
-                      <th scope="col">Référence</th>
-                      <th scope="col">Mesure</th>
-                      <th scope="col">Écart</th>
-                      <th scope="col">Tolérance</th>
-                      <th scope="col">Conforme</th>
+                      <th scope="col">{t('Paramètre')}</th>
+                      <th scope="col">{t('Référence')}</th>
+                      <th scope="col">{t('Mesure')}</th>
+                      <th scope="col">{t('Écart')}</th>
+                      <th scope="col">{t('Tolérance')}</th>
+                      <th scope="col">{t('Conforme')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -557,7 +577,7 @@ function CalibrationDetail({
                           <StatusBadge
                             tone={measure.conforming ? 'success' : 'danger'}
                           >
-                            {measure.conforming ? 'Oui' : 'Non'}
+                            {measure.conforming ? t('Oui') : t('Non')}
                           </StatusBadge>
                         </td>
                       </tr>
@@ -574,7 +594,7 @@ function CalibrationDetail({
           {error && <InlineNotice tone="danger">{error}</InlineNotice>}
 
           <section className="detail-section action-zone">
-            <h3>Actions autorisées</h3>
+            <h3>{t('Actions autorisées')}</h3>
             <div className="button-row">
               {(item.status === 'BROUILLON' || item.status === 'SAISI') && (
                 <button
@@ -582,7 +602,7 @@ function CalibrationDetail({
                   type="button"
                   onClick={openMeasures}
                 >
-                  <Ruler size={16} /> Saisir les mesures
+                  <Ruler size={16} /> {t('Saisir les mesures')}
                 </button>
               )}
               {item.status === 'SAISI' && (
@@ -591,7 +611,8 @@ function CalibrationDetail({
                   type="button"
                   onClick={() => setMode('submit')}
                 >
-                  <Send size={16} /> Soumettre au contrôle qualité
+                  <Send className="flip-rtl" size={16} />{' '}
+                  {t('Soumettre au contrôle qualité')}
                 </button>
               )}
               {item.status === 'EN_VALIDATION' && canDecide && (
@@ -604,11 +625,11 @@ function CalibrationDetail({
                       run(
                         () =>
                           decideCalibration(item.id, item.version, 'CONFORME'),
-                        'Décision CONFORME signée.',
+                        t('Décision CONFORME signée.'),
                       )
                     }
                   >
-                    <BadgeCheck size={16} /> Déclarer conforme
+                    <BadgeCheck size={16} /> {t('Déclarer conforme')}
                   </button>
                   <button
                     className="button button-danger-ghost"
@@ -622,24 +643,26 @@ function CalibrationDetail({
                             item.version,
                             'NON_CONFORME',
                           ),
-                        'Décision NON CONFORME signée.',
+                        t('Décision NON CONFORME signée.'),
                       )
                     }
                   >
-                    <TriangleAlert size={16} /> Déclarer non conforme
+                    <TriangleAlert size={16} /> {t('Déclarer non conforme')}
                   </button>
                 </>
               )}
               {item.status === 'EN_VALIDATION' && !canDecide && (
                 <p className="muted">
-                  La décision appartient au rôle Qualité. Votre accès reste en
-                  lecture.
+                  {t(
+                    'La décision appartient au rôle Qualité. Votre accès reste en lecture.',
+                  )}
                 </p>
               )}
               {['VALIDE', 'NON_CONFORME'].includes(item.status) && (
                 <p className="muted">
-                  Décision enregistrée. Le certificat et la signature restent
-                  consultables ci-dessus.
+                  {t(
+                    'Décision enregistrée. Le certificat et la signature restent consultables ci-dessus.',
+                  )}
                 </p>
               )}
             </div>
@@ -657,18 +680,20 @@ function CalibrationDetail({
                         measurePayload(),
                         globalUncertainty ? Number(globalUncertainty) : null,
                       ),
-                    'Mesures enregistrées.',
+                    t('Mesures enregistrées.'),
                   );
                 }}
               >
                 <fieldset className="parts-fieldset">
-                  <legend>Points de mesure</legend>
+                  <legend>{t('Points de mesure')}</legend>
                   {draftMeasures.map((measure, index) => (
                     <div className="measure-row" key={index}>
                       <input
-                        aria-label={`Paramètre ${index + 1}`}
+                        aria-label={t('Paramètre {index1}', {
+                          index1: index + 1,
+                        })}
                         required
-                        placeholder="Paramètre"
+                        placeholder={t('Paramètre')}
                         value={measure.parameter}
                         onChange={(event) =>
                           setDraftMeasures(
@@ -681,11 +706,13 @@ function CalibrationDetail({
                         }
                       />
                       <input
-                        aria-label={`Valeur de référence ${index + 1}`}
+                        aria-label={t('Valeur de référence {index1}', {
+                          index1: index + 1,
+                        })}
                         required
                         type="number"
                         step="any"
-                        placeholder="Référence"
+                        placeholder={t('Référence')}
                         value={measure.referenceValue}
                         onChange={(event) =>
                           setDraftMeasures(
@@ -701,11 +728,13 @@ function CalibrationDetail({
                         }
                       />
                       <input
-                        aria-label={`Valeur mesurée ${index + 1}`}
+                        aria-label={t('Valeur mesurée {index1}', {
+                          index1: index + 1,
+                        })}
                         required
                         type="number"
                         step="any"
-                        placeholder="Mesure"
+                        placeholder={t('Mesure')}
                         value={measure.measuredValue}
                         onChange={(event) =>
                           setDraftMeasures(
@@ -721,12 +750,14 @@ function CalibrationDetail({
                         }
                       />
                       <input
-                        aria-label={`Tolérance ${index + 1}`}
+                        aria-label={t('Tolérance {index1}', {
+                          index1: index + 1,
+                        })}
                         required
                         type="number"
                         min="0"
                         step="any"
-                        placeholder="Tolérance"
+                        placeholder={t('Tolérance')}
                         value={measure.tolerance}
                         onChange={(event) =>
                           setDraftMeasures(
@@ -739,8 +770,8 @@ function CalibrationDetail({
                         }
                       />
                       <input
-                        aria-label={`Unité ${index + 1}`}
-                        placeholder="Unité"
+                        aria-label={t('Unité {index1}', { index1: index + 1 })}
+                        placeholder={t('Unité')}
                         maxLength={20}
                         value={measure.unit}
                         onChange={(event) =>
@@ -754,11 +785,13 @@ function CalibrationDetail({
                         }
                       />
                       <input
-                        aria-label={`Incertitude ${index + 1}`}
+                        aria-label={t('Incertitude {index1}', {
+                          index1: index + 1,
+                        })}
                         type="number"
                         min="0"
                         step="any"
-                        placeholder="Incertitude"
+                        placeholder={t('Incertitude')}
                         value={measure.uncertainty}
                         onChange={(event) =>
                           setDraftMeasures(
@@ -773,7 +806,9 @@ function CalibrationDetail({
                       <button
                         className="icon-button"
                         type="button"
-                        aria-label={`Supprimer la mesure ${index + 1}`}
+                        aria-label={t('Supprimer la mesure {index1}', {
+                          index1: index + 1,
+                        })}
                         onClick={() =>
                           setDraftMeasures(
                             draftMeasures.filter(
@@ -803,10 +838,10 @@ function CalibrationDetail({
                       ])
                     }
                   >
-                    <Plus size={14} /> Ajouter un point
+                    <Plus size={14} /> {t('Ajouter un point')}
                   </button>
                 </fieldset>
-                <Field label="Incertitude globale (optionnel)">
+                <Field label={t('Incertitude globale (optionnel)')}>
                   <input
                     type="number"
                     min="0"
@@ -823,14 +858,14 @@ function CalibrationDetail({
                     type="submit"
                     disabled={busy}
                   >
-                    Enregistrer les mesures
+                    {t('Enregistrer les mesures')}
                   </button>
                   <button
                     className="button button-secondary"
                     type="button"
                     onClick={() => setMode(null)}
                   >
-                    Annuler
+                    {t('Annuler')}
                   </button>
                 </div>
               </form>
@@ -848,13 +883,15 @@ function CalibrationDetail({
                         item.version,
                         Number(certificate),
                       ),
-                    'Étalonnage soumis au contrôle qualité.',
+                    t('Étalonnage soumis au contrôle qualité.'),
                   );
                 }}
               >
                 <Field
-                  label="Identifiant du certificat (service Documents)"
-                  hint="Le contrat Documents n’est pas encore publié : saisissez l’identifiant d’un document existant."
+                  label={t('Identifiant du certificat (service Documents)')}
+                  hint={t(
+                    'Le contrat Documents n’est pas encore publié : saisissez l’identifiant d’un document existant.',
+                  )}
                 >
                   <input
                     required
@@ -870,14 +907,14 @@ function CalibrationDetail({
                     type="submit"
                     disabled={busy}
                   >
-                    Soumettre
+                    {t('Soumettre')}
                   </button>
                   <button
                     className="button button-secondary"
                     type="button"
                     onClick={() => setMode(null)}
                   >
-                    Annuler
+                    {t('Annuler')}
                   </button>
                 </div>
               </form>
@@ -896,11 +933,13 @@ function SignaturePanel({ id }: { id: number }) {
   return (
     <section className="detail-section signature-panel">
       <h3>
-        <Signature size={17} /> Signature de décision
+        <Signature size={17} /> {t('Signature de décision')}
       </h3>
-      {signature.status === 'loading' && <p className="muted">Vérification…</p>}
+      {signature.status === 'loading' && (
+        <p className="muted">{t('Vérification…')}</p>
+      )}
       {signature.status === 'error' && (
-        <p className="muted">Signature momentanément indisponible.</p>
+        <p className="muted">{t('Signature momentanément indisponible.')}</p>
       )}
       {signature.status === 'ready' && (
         <>
@@ -909,7 +948,9 @@ function SignaturePanel({ id }: { id: number }) {
             <CopyButton value={signature.data.signatureHash} />
           </div>
           <StatusBadge tone={signature.data.valid ? 'success' : 'danger'}>
-            {signature.data.valid ? 'Empreinte vérifiée' : 'Empreinte invalide'}
+            {signature.data.valid
+              ? t('Empreinte vérifiée')
+              : t('Empreinte invalide')}
           </StatusBadge>
         </>
       )}
@@ -940,25 +981,25 @@ function NonConformitiesPanel({ roles }: { roles: string[] }) {
     <>
       <div className="metrics-grid">
         <MetricCard
-          label="Non-conformités accessibles"
+          label={t('Non-conformités accessibles')}
           value={
             result.status === 'ready' ? formatNumber(result.data.total) : '—'
           }
-          detail="Selon vos pôles et rôles"
+          detail={t('Selon vos pôles et rôles')}
           icon={FileWarning}
           tone="info"
         />
         <MetricCard
-          label="Ouvertes sur cette page"
+          label={t('Ouvertes sur cette page')}
           value={result.status === 'ready' ? open : '—'}
-          detail="Traitement en cours"
+          detail={t('Traitement en cours')}
           icon={TriangleAlert}
           tone="warning"
         />
         <MetricCard
-          label="Majeures ou critiques"
+          label={t('Majeures ou critiques')}
           value={result.status === 'ready' ? major : '—'}
-          detail="Bloquantes pour l’équipement"
+          detail={t('Bloquantes pour l’équipement')}
           icon={TriangleAlert}
           tone="danger"
         />
@@ -972,11 +1013,11 @@ function NonConformitiesPanel({ roles }: { roles: string[] }) {
             onClick={result.retry}
             disabled={result.status === 'loading'}
           >
-            <RefreshCw size={16} /> Actualiser
+            <RefreshCw size={16} /> {t('Actualiser')}
           </button>
         }
       >
-        <Field label="Statut">
+        <Field label={t('Statut')}>
           <select
             value={draft.status}
             onChange={(event) =>
@@ -986,7 +1027,7 @@ function NonConformitiesPanel({ roles }: { roles: string[] }) {
               })
             }
           >
-            <option value="">Tous les statuts</option>
+            <option value="">{t('Tous les statuts')}</option>
             {Object.entries(ncStatusLabels).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -994,10 +1035,10 @@ function NonConformitiesPanel({ roles }: { roles: string[] }) {
             ))}
           </select>
         </Field>
-        <Field label="Pôle">
+        <Field label={t('Pôle')}>
           <input
             value={draft.pole}
-            placeholder="Ex. CHIM"
+            placeholder={t('Ex. CHIM')}
             onChange={(event) =>
               setDraft({ ...draft, pole: event.target.value })
             }
@@ -1008,12 +1049,15 @@ function NonConformitiesPanel({ roles }: { roles: string[] }) {
           type="button"
           onClick={() => setFilters({ ...draft, page: 1 })}
         >
-          Filtrer
+          {t('Filtrer')}
         </button>
       </Toolbar>
 
       {result.status === 'loading' && (
-        <SkeletonTable columns={6} label="Chargement des non-conformités…" />
+        <SkeletonTable
+          columns={6}
+          label={t('Chargement des non-conformités…')}
+        />
       )}
       {result.status === 'error' && (
         <ProblemPanel error={result.error} onRetry={result.retry} />
@@ -1021,23 +1065,25 @@ function NonConformitiesPanel({ roles }: { roles: string[] }) {
       {result.status === 'ready' && result.data.total === 0 && (
         <EmptyState
           icon={CheckCircle2}
-          title="Aucune non-conformité pour ces filtres"
-          description="Les non-conformités ouvertes par la qualité ou une décision d’étalonnage apparaissent ici."
+          title={t('Aucune non-conformité pour ces filtres')}
+          description={t(
+            'Les non-conformités ouvertes par la qualité ou une décision d’étalonnage apparaissent ici.',
+          )}
         />
       )}
       {result.status === 'ready' && result.data.total > 0 && (
         <>
           <DataTable
-            caption="Non-conformités accessibles"
+            caption={t('Non-conformités accessibles')}
             head={
               <tr>
-                <th scope="col">Code</th>
-                <th scope="col">Équipement</th>
-                <th scope="col">Origine</th>
-                <th scope="col">Gravité</th>
-                <th scope="col">Statut</th>
-                <th scope="col">Ouverte le</th>
-                <th scope="col">Action</th>
+                <th scope="col">{t('Code')}</th>
+                <th scope="col">{t('Équipement')}</th>
+                <th scope="col">{t('Origine')}</th>
+                <th scope="col">{t('Gravité')}</th>
+                <th scope="col">{t('Statut')}</th>
+                <th scope="col">{t('Ouverte le')}</th>
+                <th scope="col">{t('Action')}</th>
               </tr>
             }
           >
@@ -1068,7 +1114,7 @@ function NonConformitiesPanel({ roles }: { roles: string[] }) {
                     type="button"
                     onClick={() => setSelected(item.id)}
                   >
-                    Ouvrir {item.code}
+                    {t('Ouvrir')} {item.code}
                   </button>
                 </td>
               </tr>
@@ -1151,13 +1197,19 @@ function NonConformityDetail({
 
   return (
     <Drawer
-      title={item ? item.code : 'Non-conformité'}
-      subtitle={item ? `${item.equipmentCode} · ${item.pole}` : 'Chargement…'}
+      title={item ? item.code : t('Non-conformité')}
+      subtitle={
+        item ? `${item.equipmentCode} · ${item.pole}` : t('Chargement…')
+      }
       onClose={onClose}
       wide
     >
       {detail.status === 'loading' && (
-        <SkeletonTable columns={3} rows={4} label="Chargement de la fiche…" />
+        <SkeletonTable
+          columns={3}
+          rows={4}
+          label={t('Chargement de la fiche…')}
+        />
       )}
       {detail.status === 'error' && (
         <ProblemPanel error={detail.error} onRetry={detail.retry} />
@@ -1171,48 +1223,50 @@ function NonConformityDetail({
             <StatusBadge tone={toneForGravity[item.gravity]}>
               {gravityLabels[item.gravity]}
             </StatusBadge>
-            <span className="detail-version">Version {item.version}</span>
+            <span className="detail-version">
+              {t('Version')} {item.version}
+            </span>
           </div>
           <p className="detail-description">{item.description}</p>
           <dl className="detail-grid">
             <div>
-              <dt>Origine</dt>
+              <dt>{t('Origine')}</dt>
               <dd>{originLabels[item.origin]}</dd>
             </div>
             <div>
-              <dt>Ouverte par</dt>
-              <dd>{item.openedBy}</dd>
+              <dt>{t('Ouverte par')}</dt>
+              <dd>{formatPerson(item.openedBy)}</dd>
             </div>
             <div>
-              <dt>Ouverte le</dt>
+              <dt>{t('Ouverte le')}</dt>
               <dd>{formatDateTime(item.openedAt)}</dd>
             </div>
             <div>
-              <dt>Étalonnage lié</dt>
+              <dt>{t('Étalonnage lié')}</dt>
               <dd>{item.calibrationId ?? '—'}</dd>
             </div>
             <div>
-              <dt>Cause racine</dt>
-              <dd>{item.cause ?? 'À analyser'}</dd>
+              <dt>{t('Cause racine')}</dt>
+              <dd>{item.cause ?? t('À analyser')}</dd>
             </div>
             <div>
-              <dt>Impact</dt>
-              <dd>{item.impactAnalysis ?? 'À analyser'}</dd>
+              <dt>{t('Impact')}</dt>
+              <dd>{item.impactAnalysis ?? t('À analyser')}</dd>
             </div>
             <div>
-              <dt>Clôturée par</dt>
-              <dd>{item.closedBy ?? '—'}</dd>
+              <dt>{t('Clôturée par')}</dt>
+              <dd>{formatPerson(item.closedBy)}</dd>
             </div>
             <div>
-              <dt>Clôturée le</dt>
+              <dt>{t('Clôturée le')}</dt>
               <dd>{formatDateTime(item.closedAt)}</dd>
             </div>
           </dl>
 
           <section className="detail-section">
-            <h3>Actions correctives et préventives</h3>
+            <h3>{t('Actions correctives et préventives')}</h3>
             {actions.length === 0 ? (
-              <p className="muted">Aucune action définie.</p>
+              <p className="muted">{t('Aucune action définie.')}</p>
             ) : (
               <ul className="action-list">
                 {actions.map((action) => (
@@ -1224,12 +1278,14 @@ function NonConformityDetail({
                     <div>
                       <strong>{action.description}</strong>
                       <small>
-                        {action.responsible} · échéance{' '}
-                        {formatDate(action.dueDate)}
+                        {t('{responsible} · échéance {dueDate}', {
+                          responsible: action.responsible,
+                          dueDate: formatDate(action.dueDate),
+                        })}
                       </small>
                     </div>
                     {action.done ? (
-                      <StatusBadge tone="success">Terminée</StatusBadge>
+                      <StatusBadge tone="success">{t('Terminée')}</StatusBadge>
                     ) : (
                       canManage && (
                         <button
@@ -1240,11 +1296,11 @@ function NonConformityDetail({
                             run(
                               () =>
                                 completeCorrectiveAction(item.id, action.id),
-                              'Action marquée comme terminée.',
+                              t('Action marquée comme terminée.'),
                             )
                           }
                         >
-                          Terminer
+                          {t('Terminer')}
                         </button>
                       )
                     )}
@@ -1258,7 +1314,7 @@ function NonConformityDetail({
           {error && <InlineNotice tone="danger">{error}</InlineNotice>}
 
           <section className="detail-section action-zone">
-            <h3>Actions autorisées</h3>
+            <h3>{t('Actions autorisées')}</h3>
             <div className="button-row">
               {item.status === 'OUVERTE' && canManage && (
                 <button
@@ -1266,7 +1322,7 @@ function NonConformityDetail({
                   type="button"
                   onClick={() => setMode('analysis')}
                 >
-                  Analyser la cause et l’impact
+                  {t('Analyser la cause et l’impact')}
                 </button>
               )}
               {(item.status === 'EN_ANALYSE' ||
@@ -1277,7 +1333,7 @@ function NonConformityDetail({
                     type="button"
                     onClick={() => setMode('action')}
                   >
-                    <Plus size={16} /> Ajouter une action
+                    <Plus size={16} /> {t('Ajouter une action')}
                   </button>
                 )}
               {item.status === 'EN_ANALYSE' && canManage && (
@@ -1288,11 +1344,11 @@ function NonConformityDetail({
                   onClick={() =>
                     run(
                       () => startNonConformityActions(item.id, item.version),
-                      'Traitement des actions démarré.',
+                      t('Traitement des actions démarré.'),
                     )
                   }
                 >
-                  Démarrer le traitement
+                  {t('Démarrer le traitement')}
                 </button>
               )}
               {item.status === 'ACTIONS_EN_COURS' && canManage && (
@@ -1304,17 +1360,19 @@ function NonConformityDetail({
                     run(
                       () =>
                         requestNonConformityVerification(item.id, item.version),
-                      'Vérification demandée.',
+                      t('Vérification demandée.'),
                     )
                   }
                 >
-                  Demander la vérification
+                  {t('Demander la vérification')}
                 </button>
               )}
               {item.status === 'ACTIONS_EN_COURS' && openActions > 0 && (
                 <p className="muted">
-                  {openActions} action(s) restent à terminer avant la
-                  vérification.
+                  {t(
+                    '{count} action(s) restent à terminer avant la vérification.',
+                    { count: openActions },
+                  )}
                 </p>
               )}
               {item.status === 'VERIFICATION' && canManage && (
@@ -1326,11 +1384,11 @@ function NonConformityDetail({
                     onClick={() =>
                       run(
                         () => verifyNonConformity(item.id, item.version, true),
-                        'Non-conformité clôturée.',
+                        t('Non-conformité clôturée.'),
                       )
                     }
                   >
-                    <CheckCircle2 size={16} /> Vérifier et clôturer
+                    <CheckCircle2 size={16} /> {t('Vérifier et clôturer')}
                   </button>
                   <button
                     className="button button-danger-ghost"
@@ -1339,23 +1397,26 @@ function NonConformityDetail({
                     onClick={() =>
                       run(
                         () => verifyNonConformity(item.id, item.version, false),
-                        'Vérification jugée inefficace.',
+                        t('Vérification jugée inefficace.'),
                       )
                     }
                   >
-                    Juger inefficace
+                    {t('Juger inefficace')}
                   </button>
                 </>
               )}
               {item.status === 'CLOTUREE' && (
                 <p className="muted">
-                  Non-conformité clôturée. L’historique reste consultable.
+                  {t(
+                    'Non-conformité clôturée. L’historique reste consultable.',
+                  )}
                 </p>
               )}
               {!canManage && item.status !== 'CLOTUREE' && (
                 <p className="muted">
-                  Le pilotage des non-conformités est réservé aux rôles Qualité,
-                  Direction et Responsable de pôle.
+                  {t(
+                    'Le pilotage des non-conformités est réservé aux rôles Qualité, Direction et Responsable de pôle.',
+                  )}
                 </p>
               )}
             </div>
@@ -1373,11 +1434,11 @@ function NonConformityDetail({
                         cause,
                         impact,
                       ),
-                    'Analyse enregistrée.',
+                    t('Analyse enregistrée.'),
                   );
                 }}
               >
-                <Field label="Cause racine">
+                <Field label={t('Cause racine')}>
                   <textarea
                     required
                     rows={3}
@@ -1386,7 +1447,7 @@ function NonConformityDetail({
                     onChange={(event) => setCause(event.target.value)}
                   />
                 </Field>
-                <Field label="Analyse d’impact">
+                <Field label={t('Analyse d’impact')}>
                   <textarea
                     required
                     rows={3}
@@ -1401,14 +1462,14 @@ function NonConformityDetail({
                     type="submit"
                     disabled={busy}
                   >
-                    Enregistrer l’analyse
+                    {t('Enregistrer l’analyse')}
                   </button>
                   <button
                     className="button button-secondary"
                     type="button"
                     onClick={() => setMode(null)}
                   >
-                    Annuler
+                    {t('Annuler')}
                   </button>
                 </div>
               </form>
@@ -1427,12 +1488,12 @@ function NonConformityDetail({
                         responsible,
                         dueDate: dueDate || null,
                       }),
-                    'Action ajoutée.',
+                    t('Action ajoutée.'),
                   );
                 }}
               >
                 <div className="field-row">
-                  <Field label="Type">
+                  <Field label={t('Type')}>
                     <select
                       value={actionType}
                       onChange={(event) =>
@@ -1441,11 +1502,11 @@ function NonConformityDetail({
                         )
                       }
                     >
-                      <option value="CORRECTIVE">Corrective</option>
-                      <option value="PREVENTIVE">Préventive</option>
+                      <option value="CORRECTIVE">{t('Corrective')}</option>
+                      <option value="PREVENTIVE">{t('Préventive')}</option>
                     </select>
                   </Field>
-                  <Field label="Responsable">
+                  <Field label={t('Responsable')}>
                     <input
                       required
                       maxLength={255}
@@ -1453,7 +1514,7 @@ function NonConformityDetail({
                       onChange={(event) => setResponsible(event.target.value)}
                     />
                   </Field>
-                  <Field label="Échéance">
+                  <Field label={t('Échéance')}>
                     <input
                       type="date"
                       value={dueDate}
@@ -1461,7 +1522,7 @@ function NonConformityDetail({
                     />
                   </Field>
                 </div>
-                <Field label="Description de l’action">
+                <Field label={t('Description de l’action')}>
                   <textarea
                     required
                     rows={3}
@@ -1478,14 +1539,14 @@ function NonConformityDetail({
                     type="submit"
                     disabled={busy}
                   >
-                    Ajouter l’action
+                    {t('Ajouter l’action')}
                   </button>
                   <button
                     className="button button-secondary"
                     type="button"
                     onClick={() => setMode(null)}
                   >
-                    Annuler
+                    {t('Annuler')}
                   </button>
                 </div>
               </form>
@@ -1519,20 +1580,20 @@ function CalibrationPlansPanel() {
             onClick={result.retry}
             disabled={result.status === 'loading'}
           >
-            <RefreshCw size={16} /> Actualiser
+            <RefreshCw size={16} /> {t('Actualiser')}
           </button>
         }
       >
-        <Field label="Pôle">
+        <Field label={t('Pôle')}>
           <input
             value={draft.pole}
-            placeholder="Ex. CHIM"
+            placeholder={t('Ex. CHIM')}
             onChange={(event) =>
               setDraft({ ...draft, pole: event.target.value })
             }
           />
         </Field>
-        <Field label="Échéance">
+        <Field label={t('Échéance')}>
           <select
             value={draft.dueWithinDays}
             onChange={(event) =>
@@ -1541,7 +1602,7 @@ function CalibrationPlansPanel() {
           >
             {[7, 30, 90, 365].map((days) => (
               <option key={days} value={days}>
-                Sous {days} jours
+                {t('Sous {days} jours', { days })}
               </option>
             ))}
           </select>
@@ -1551,11 +1612,14 @@ function CalibrationPlansPanel() {
           type="button"
           onClick={() => setFilters({ ...draft, page: 1 })}
         >
-          Filtrer
+          {t('Filtrer')}
         </button>
       </Toolbar>
       {result.status === 'loading' && (
-        <SkeletonTable columns={6} label="Chargement des plans de contrôle…" />
+        <SkeletonTable
+          columns={6}
+          label={t('Chargement des plans de contrôle…')}
+        />
       )}
       {result.status === 'error' && (
         <ProblemPanel error={result.error} onRetry={result.retry} />
@@ -1563,23 +1627,25 @@ function CalibrationPlansPanel() {
       {result.status === 'ready' && result.data.total === 0 && (
         <EmptyState
           icon={CalendarClock}
-          title="Aucun plan de contrôle sur cette échéance"
-          description="Les plans actifs apparaissent ici avec leur paramètre, leur tolérance et leur prochaine date."
+          title={t('Aucun plan de contrôle sur cette échéance')}
+          description={t(
+            'Les plans actifs apparaissent ici avec leur paramètre, leur tolérance et leur prochaine date.',
+          )}
         />
       )}
       {result.status === 'ready' && result.data.total > 0 && (
         <>
           <DataTable
-            caption="Plans de contrôle métrologique"
+            caption={t('Plans de contrôle métrologique')}
             head={
               <tr>
-                <th scope="col">Équipement</th>
-                <th scope="col">Type</th>
-                <th scope="col">Paramètre</th>
-                <th scope="col">Tolérance</th>
-                <th scope="col">Périodicité</th>
-                <th scope="col">Prochaine échéance</th>
-                <th scope="col">État</th>
+                <th scope="col">{t('Équipement')}</th>
+                <th scope="col">{t('Type')}</th>
+                <th scope="col">{t('Paramètre')}</th>
+                <th scope="col">{t('Tolérance')}</th>
+                <th scope="col">{t('Périodicité')}</th>
+                <th scope="col">{t('Prochaine échéance')}</th>
+                <th scope="col">{t('État')}</th>
               </tr>
             }
           >
@@ -1594,11 +1660,13 @@ function CalibrationPlansPanel() {
                 <td>
                   ± {formatNumber(plan.tolerance, 4)} {plan.unit ?? ''}
                 </td>
-                <td>Tous les {plan.periodicityDays} jours</td>
+                <td>
+                  {t('Tous les {days} jours', { days: plan.periodicityDays })}
+                </td>
                 <td>{formatDate(plan.nextDueDate)}</td>
                 <td>
                   <StatusBadge tone={plan.active ? 'success' : 'neutral'}>
-                    {plan.active ? 'Actif' : 'Inactif'}
+                    {plan.active ? t('Actif') : t('Inactif')}
                   </StatusBadge>
                 </td>
               </tr>

@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { fr } from './i18n/fr';
+import { LanguageSwitch } from './LanguageSwitch';
 import { ModuleIcon } from './ModuleIcon';
 import {
   MODULE_ACCESS,
@@ -27,6 +28,7 @@ import {
   type Role,
 } from './permissions';
 
+import { t } from './i18n';
 /** Photograph shown on each module card (local, licence-free assets). */
 const moduleImage: Record<string, string> = {
   dashboard: '/media/lab-cells.jpg',
@@ -49,38 +51,44 @@ const roleIcons: Record<Role, LucideIcon> = {
 const facts = [
   {
     icon: ClipboardList,
-    value: '7 modules',
-    label: 'du registre au tableau de bord',
+    value: t('7 modules'),
+    label: t('du registre au tableau de bord'),
   },
   {
     icon: Users,
-    value: '5 rôles',
-    label: 'chacun voit uniquement ce qui le concerne',
+    value: t('5 rôles'),
+    label: t('chacun voit uniquement ce qui le concerne'),
   },
   {
     icon: TrafficCone,
-    value: 'Vert · Orange · Rouge',
-    label: 'une seule règle d’alerte',
+    value: t('Vert · Orange · Rouge'),
+    label: t('une seule règle d’alerte'),
   },
   {
     icon: BadgeCheck,
     value: 'ISO/IEC 17025',
-    label: 'traçabilité préparée pour l’accréditation',
+    label: t('traçabilité préparée pour l’accréditation'),
   },
 ];
 
 const steps = [
   {
-    title: 'Enregistrer l’appareil',
-    text: 'Chaque équipement reçoit un code unique CAC-PÔLE-TYPE-NNN, son pôle, sa localisation et ses responsables.',
+    title: t('Enregistrer l’appareil'),
+    text: t(
+      'Chaque équipement reçoit un code unique CAC-PÔLE-TYPE-NNN, son pôle, sa localisation et ses responsables.',
+    ),
   },
   {
-    title: 'Tracer chaque intervention',
-    text: 'Pannes, maintenances, étalonnages et non-conformités sont saisis au moment où ils se produisent, avec leur auteur.',
+    title: t('Tracer chaque intervention'),
+    text: t(
+      'Pannes, maintenances, étalonnages et non-conformités sont saisis au moment où ils se produisent, avec leur auteur.',
+    ),
   },
   {
-    title: 'Suivre les échéances',
-    text: 'Les étalonnages à venir, les stocks bas et les pannes ouvertes remontent en vert, orange ou rouge.',
+    title: t('Suivre les échéances'),
+    text: t(
+      'Les étalonnages à venir, les stocks bas et les pannes ouvertes remontent en vert, orange ou rouge.',
+    ),
   },
 ];
 
@@ -113,19 +121,23 @@ export function LandingPage({
         {fr.skip}
       </a>
       <header className="landing-bar">
-        <a className="landing-brand" href="/" aria-label="LabSphere, accueil">
+        <a
+          className="landing-brand"
+          href="/"
+          aria-label={t('LabSphere, accueil')}
+        >
           <span className="brand-mark" aria-hidden="true">
             <FlaskConical size={18} strokeWidth={2} />
           </span>
           <span>
             <strong>LabSphere</strong>
-            <small>CAC · Université Cadi Ayyad</small>
+            <small>{t('CAC · Université Cadi Ayyad')}</small>
           </span>
         </a>
-        <nav className="landing-links" aria-label="Sections de la page">
-          <a href="#modules">Modules</a>
-          <a href="#roles">Rôles</a>
-          <a href="#fonctionnement">Fonctionnement</a>
+        <nav className="landing-links" aria-label={t('Sections de la page')}>
+          <a href="#modules">{t('Modules')}</a>
+          <a href="#roles">{t('Rôles')}</a>
+          <a href="#fonctionnement">{t('Fonctionnement')}</a>
         </nav>
         <button
           className="button button-primary"
@@ -133,8 +145,10 @@ export function LandingPage({
           onClick={onSignIn}
           disabled={busy}
         >
-          <LogIn size={16} aria-hidden="true" /> Se connecter
+          <LogIn className="flip-rtl" size={16} aria-hidden="true" />{' '}
+          {t('Se connecter')}
         </button>
+        <LanguageSwitch />
       </header>
 
       <main id="landing-content" className="landing-main" tabIndex={-1}>
@@ -148,7 +162,7 @@ export function LandingPage({
                 type="button"
                 onClick={onRetry}
               >
-                <RefreshCw size={14} aria-hidden="true" /> Réessayer
+                <RefreshCw size={14} aria-hidden="true" /> {t('Réessayer')}
               </button>
             )}
           </div>
@@ -163,14 +177,18 @@ export function LandingPage({
           />
           <div className="home-hero-copy">
             <p className="home-org">
-              <ShieldCheck size={15} aria-hidden="true" /> Centre d’Analyses et
-              de Caractérisation · Université Cadi Ayyad
+              <ShieldCheck size={15} aria-hidden="true" />{' '}
+              {t(
+                'Centre d’Analyses et de Caractérisation · Université Cadi Ayyad',
+              )}
             </p>
-            <h1 id="home-title">Le suivi des équipements du laboratoire</h1>
+            <h1 id="home-title">
+              {t('Le suivi des équipements du laboratoire')}
+            </h1>
             <p className="home-lead">
-              LabSphere réunit le registre des appareils, les maintenances, les
-              étalonnages et les stocks du CAC. Chaque opération est datée,
-              attribuée et consultable dans la fiche de vie de l’appareil.
+              {t(
+                'LabSphere réunit le registre des appareils, les maintenances, les étalonnages et les stocks du CAC. Chaque opération est datée, attribuée et consultable dans la fiche de vie de l’appareil.',
+              )}
             </p>
             <div className="home-actions">
               <button
@@ -179,14 +197,15 @@ export function LandingPage({
                 onClick={onSignIn}
                 disabled={busy}
               >
-                Se connecter à LabSphere <ArrowRight size={16} />
+                {t('Se connecter à LabSphere')}{' '}
+                <ArrowRight className="flip-rtl" size={16} />
               </button>
               <a className="button button-outline-light" href="#modules">
-                Découvrir les modules
+                {t('Découvrir les modules')}
               </a>
             </div>
           </div>
-          <ul className="home-facts" aria-label="LabSphere en bref">
+          <ul className="home-facts" aria-label={t('LabSphere en bref')}>
             {facts.map(({ icon: Icon, value, label }) => (
               <li key={value}>
                 <Icon size={18} aria-hidden="true" />
@@ -203,8 +222,8 @@ export function LandingPage({
           aria-labelledby="home-modules"
         >
           <header className="home-section-head">
-            <h2 id="home-modules">Modules</h2>
-            <p>Tout le cycle de vie d’un appareil, au même endroit.</p>
+            <h2 id="home-modules">{t('Modules')}</h2>
+            <p>{t('Tout le cycle de vie d’un appareil, au même endroit.')}</p>
           </header>
           <div className="home-modules">
             {modules.map((entry) => (
@@ -234,10 +253,11 @@ export function LandingPage({
           aria-labelledby="home-roles"
         >
           <header className="home-section-head">
-            <h2 id="home-roles">Un espace adapté à chaque rôle</h2>
+            <h2 id="home-roles">{t('Un espace adapté à chaque rôle')}</h2>
             <p>
-              Après connexion, chacun ne voit que les modules de son rôle et de
-              son pôle.
+              {t(
+                'Après connexion, chacun ne voit que les modules de son rôle et de son pôle.',
+              )}
             </p>
           </header>
           <ul className="landing-roles">
@@ -252,7 +272,9 @@ export function LandingPage({
                   <p>{ROLE_SUMMARIES[role]}</p>
                   <ul
                     className="landing-role-modules"
-                    aria-label={`Modules accessibles au rôle ${ROLE_LABELS[role]}`}
+                    aria-label={t('Modules accessibles au rôle {role}', {
+                      role: ROLE_LABELS[role],
+                    })}
                   >
                     {modulesFor(role).map((name) => (
                       <li key={name}>{name}</li>
@@ -270,10 +292,11 @@ export function LandingPage({
           aria-labelledby="home-steps"
         >
           <header className="home-section-head">
-            <h2 id="home-steps">Fonctionnement</h2>
+            <h2 id="home-steps">{t('Fonctionnement')}</h2>
             <p>
-              Le même principe pour chaque appareil, du premier jour à la
-              réforme.
+              {t(
+                'Le même principe pour chaque appareil, du premier jour à la réforme.',
+              )}
             </p>
           </header>
           <ol className="home-steps">
@@ -294,10 +317,11 @@ export function LandingPage({
             <QrCode size={22} />
           </span>
           <div>
-            <h2 id="home-cta">Une étiquette QR sur chaque appareil</h2>
+            <h2 id="home-cta">{t('Une étiquette QR sur chaque appareil')}</h2>
             <p>
-              Scannez l’étiquette d’un appareil : après connexion, sa fiche de
-              vie s’ouvre directement.
+              {t(
+                'Scannez l’étiquette d’un appareil : après connexion, sa fiche de vie s’ouvre directement.',
+              )}
             </p>
           </div>
           <button
@@ -306,17 +330,18 @@ export function LandingPage({
             onClick={onSignIn}
             disabled={busy}
           >
-            Accéder à mon espace
+            {t('Accéder à mon espace')}
           </button>
         </section>
       </main>
 
       <footer className="landing-footer">
         <span>
-          LabSphere · Centre d’Analyses et de Caractérisation · Université Cadi
-          Ayyad
+          {t(
+            'LabSphere · Centre d’Analyses et de Caractérisation · Université Cadi Ayyad',
+          )}
         </span>
-        <span>Environnement de développement</span>
+        <span>{t('Environnement de développement')}</span>
       </footer>
     </div>
   );

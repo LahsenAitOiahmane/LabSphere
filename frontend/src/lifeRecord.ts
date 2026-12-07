@@ -8,6 +8,7 @@ import { api, type Equipment } from './equipmentApi';
 import { listInterventions, type Intervention } from './maintenanceApi';
 import type { Tone } from './ui';
 
+import { locale, t } from './i18n';
 /**
  * Equipment life record (SCRUM-84): one chronology built from the equipment,
  * maintenance and calibration contracts that already exist on the gateway.
@@ -82,46 +83,46 @@ export type LifeEvent = {
 };
 
 export const kindLabels: Record<LifeEventKind, string> = {
-  identity: 'Vie de l’appareil',
-  maintenance: 'Maintenance',
-  calibration: 'Étalonnage',
-  quality: 'Qualité',
+  identity: t('Vie de l’appareil'),
+  maintenance: t('Maintenance'),
+  calibration: t('Étalonnage'),
+  quality: t('Qualité'),
 };
 
 const interventionStatus: Record<
   Intervention['status'],
   { label: string; tone: Tone }
 > = {
-  DECLAREE: { label: 'Déclarée', tone: 'info' },
-  PRISE_EN_CHARGE: { label: 'Prise en charge', tone: 'warning' },
-  EN_COURS: { label: 'En cours', tone: 'warning' },
-  RESOLUE: { label: 'Résolue', tone: 'info' },
-  VALIDEE: { label: 'Validée', tone: 'success' },
-  ANNULEE: { label: 'Annulée', tone: 'neutral' },
+  DECLAREE: { label: t('Déclarée'), tone: 'info' },
+  PRISE_EN_CHARGE: { label: t('Prise en charge'), tone: 'warning' },
+  EN_COURS: { label: t('En cours'), tone: 'warning' },
+  RESOLUE: { label: t('Résolue'), tone: 'info' },
+  VALIDEE: { label: t('Validée'), tone: 'success' },
+  ANNULEE: { label: t('Annulée'), tone: 'neutral' },
 };
 
 const conformity: Record<
   Calibration['conformity'],
   { label: string; tone: Tone }
 > = {
-  CONFORME: { label: 'Conforme', tone: 'success' },
-  NON_CONFORME: { label: 'Non conforme', tone: 'danger' },
-  NON_EVALUE: { label: 'Non évalué', tone: 'neutral' },
+  CONFORME: { label: t('Conforme'), tone: 'success' },
+  NON_CONFORME: { label: t('Non conforme'), tone: 'danger' },
+  NON_EVALUE: { label: t('Non évalué'), tone: 'neutral' },
 };
 
 const gravity: Record<NonConformity['gravity'], { label: string; tone: Tone }> =
   {
-    MINEURE: { label: 'Mineure', tone: 'info' },
-    MAJEURE: { label: 'Majeure', tone: 'warning' },
-    CRITIQUE: { label: 'Critique', tone: 'danger' },
+    MINEURE: { label: t('Mineure'), tone: 'info' },
+    MAJEURE: { label: t('Majeure'), tone: 'warning' },
+    CRITIQUE: { label: t('Critique'), tone: 'danger' },
   };
 
-const dateFormat = new Intl.DateTimeFormat('fr-FR', {
+const dateFormat = new Intl.DateTimeFormat(locale(), {
   day: '2-digit',
   month: 'short',
   year: 'numeric',
 });
-const numberFormat = new Intl.NumberFormat('fr-FR', {
+const numberFormat = new Intl.NumberFormat(locale(), {
   maximumFractionDigits: 1,
 });
 
@@ -157,11 +158,12 @@ export function buildTimeline(record: LifeRecord): LifeEvent[] {
       id: 'acquisition',
       at: equipment.acquisitionDate,
       kind: 'identity',
-      title: 'Acquisition de l’appareil',
-      badge: 'Acquisition',
+      title: t('Acquisition de l’appareil'),
+      badge: t('Acquisition'),
       tone: 'neutral',
       facts: compact([
-        equipment.supplier && `Fournisseur : ${equipment.supplier}`,
+        equipment.supplier &&
+          t('Fournisseur : {supplier}', { supplier: equipment.supplier }),
       ]),
     });
   }
@@ -170,13 +172,16 @@ export function buildTimeline(record: LifeRecord): LifeEvent[] {
       id: 'commissioning',
       at: equipment.commissionedOn,
       kind: 'identity',
-      title: 'Mise en service',
-      badge: 'Mise en service',
+      title: t('Mise en service'),
+      badge: t('Mise en service'),
       tone: 'success',
       facts: compact([
-        equipment.location && `Localisation : ${equipment.location}`,
+        equipment.location &&
+          t('Localisation : {location}', { location: equipment.location }),
         equipment.technicalOwner &&
-          `Responsable technique : ${equipment.technicalOwner}`,
+          t('Responsable technique : {technicalOwner}', {
+            technicalOwner: equipment.technicalOwner,
+          }),
       ]),
     });
   }
@@ -188,7 +193,7 @@ export function buildTimeline(record: LifeRecord): LifeEvent[] {
       id: `intervention-${entry.id}`,
       at: entry.failureAt ?? entry.startedAt ?? entry.createdAt,
       kind: 'maintenance',
-      title: corrective ? 'Panne déclarée' : 'Maintenance préventive',
+      title: corrective ? t('Panne déclarée') : t('Maintenance préventive'),
       detail: entry.description,
       badge: status.label,
       tone:
@@ -197,11 +202,15 @@ export function buildTimeline(record: LifeRecord): LifeEvent[] {
           : status.tone,
       reference: entry.code,
       facts: compact([
-        entry.actionTaken && `Action : ${entry.actionTaken}`,
-        person('Réalisée par', entry.technician),
-        entry.cost !== null && `Coût : ${numberFormat.format(entry.cost)} MAD`,
+        entry.actionTaken &&
+          t('Action : {actionTaken}', { actionTaken: entry.actionTaken }),
+        person(t('Réalisée par'), entry.technician),
+        entry.cost !== null &&
+          t('Coût : {format} MAD', { format: numberFormat.format(entry.cost) }),
         entry.downtimeHours !== null &&
-          `Indisponibilité : ${numberFormat.format(entry.downtimeHours)} h`,
+          t('Indisponibilité : {format} h', {
+            format: numberFormat.format(entry.downtimeHours),
+          }),
       ]),
     });
     if (corrective && entry.returnedToServiceAt) {
@@ -209,12 +218,12 @@ export function buildTimeline(record: LifeRecord): LifeEvent[] {
         id: `return-${entry.id}`,
         at: entry.returnedToServiceAt,
         kind: 'maintenance',
-        title: 'Remise en service',
-        detail: `Fin de l’intervention ${entry.code}.`,
-        badge: 'Remis en service',
+        title: t('Remise en service'),
+        detail: t('Fin de l’intervention {code}.', { code: entry.code }),
+        badge: t('Remis en service'),
         tone: 'success',
         reference: entry.code,
-        facts: compact([person('Validée par', entry.validatedBy)]),
+        facts: compact([person(t('Validée par'), entry.validatedBy)]),
       });
     }
   }
@@ -225,17 +234,22 @@ export function buildTimeline(record: LifeRecord): LifeEvent[] {
       id: `calibration-${entry.id}`,
       at: entry.calibrationDate,
       kind: 'calibration',
-      title: `Étalonnage — ${entry.calibrationType}`,
+      title: t('Étalonnage — {calibrationType}', {
+        calibrationType: entry.calibrationType,
+      }),
       detail: entry.remarks ?? undefined,
       badge: result.label,
       tone: result.tone,
       reference: entry.code,
       facts: compact([
-        person('Opérateur', entry.operator),
-        person('Décision', entry.decidedBy),
-        entry.nextDate && `Prochaine échéance : ${day(entry.nextDate)}`,
+        person(t('Opérateur'), entry.operator),
+        person(t('Décision'), entry.decidedBy),
+        entry.nextDate &&
+          t('Prochaine échéance : {day}', { day: day(entry.nextDate) }),
         entry.certificateDocumentId !== null &&
-          `Certificat n° ${entry.certificateDocumentId}`,
+          t('Certificat n° {certificateDocumentId}', {
+            certificateDocumentId: entry.certificateDocumentId,
+          }),
       ]),
     });
   }
@@ -246,14 +260,14 @@ export function buildTimeline(record: LifeRecord): LifeEvent[] {
       id: `nc-${entry.id}`,
       at: entry.openedAt,
       kind: 'quality',
-      title: 'Non-conformité ouverte',
+      title: t('Non-conformité ouverte'),
       detail: entry.description,
-      badge: `Gravité ${level.label.toLowerCase()}`,
+      badge: t('Gravité {level}', { level: level.label.toLowerCase() }),
       tone: level.tone,
       reference: entry.code,
       facts: compact([
-        person('Ouverte par', entry.openedBy),
-        entry.cause && `Cause : ${entry.cause}`,
+        person(t('Ouverte par'), entry.openedBy),
+        entry.cause && t('Cause : {cause}', { cause: entry.cause }),
       ]),
     });
     if (entry.closedAt) {
@@ -261,11 +275,11 @@ export function buildTimeline(record: LifeRecord): LifeEvent[] {
         id: `nc-closed-${entry.id}`,
         at: entry.closedAt,
         kind: 'quality',
-        title: 'Non-conformité clôturée',
-        badge: 'Clôturée',
+        title: t('Non-conformité clôturée'),
+        badge: t('Clôturée'),
         tone: 'success',
         reference: entry.code,
-        facts: compact([person('Clôturée par', entry.closedBy)]),
+        facts: compact([person(t('Clôturée par'), entry.closedBy)]),
       });
     }
   }

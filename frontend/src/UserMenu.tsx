@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, LogOut } from 'lucide-react';
 import { ROLE_LABELS, ROLE_SUMMARIES, type Role } from './permissions';
 
+import { t } from './i18n';
 function initials(name: string) {
   const parts = name
     .replace(/[^\p{L}\p{N} -]/gu, ' ')
@@ -31,7 +32,7 @@ export function UserMenu({
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menuId = useId();
-  const roleLabel = role ? ROLE_LABELS[role] : 'Sans rôle';
+  const roleLabel = role ? ROLE_LABELS[role] : t('Sans rôle');
 
   useEffect(() => {
     if (!open) return;
@@ -61,7 +62,10 @@ export function UserMenu({
         aria-haspopup="true"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={`Compte : ${name}, ${roleLabel}`}
+        aria-label={t('Compte : {name}, {roleLabel}', {
+          name: name,
+          roleLabel: roleLabel,
+        })}
         onClick={() => setOpen((value) => !value)}
       >
         <span className="user-avatar" aria-hidden="true">
@@ -69,7 +73,7 @@ export function UserMenu({
         </span>
         <span className="user-menu-text" aria-hidden="true">
           <strong>{name}</strong>
-          <small>{demo ? 'Démonstration' : roleLabel}</small>
+          <small>{demo ? t('Démonstration') : roleLabel}</small>
         </span>
         <ChevronDown size={15} aria-hidden="true" />
       </button>
@@ -89,13 +93,13 @@ export function UserMenu({
           {role && <p className="user-menu-summary">{ROLE_SUMMARIES[role]}</p>}
           <dl className="user-menu-facts">
             <div>
-              <dt>Pôle</dt>
+              <dt>{t('Pôle')}</dt>
               <dd>
                 {role === 'DIRECTEUR' || role === 'QUALITE'
-                  ? 'Tous les pôles'
+                  ? t('Tous les pôles')
                   : poles.length > 0
                     ? poles.join(', ')
-                    : 'Aucun pôle attribué'}
+                    : t('Aucun pôle attribué')}
               </dd>
             </div>
           </dl>
@@ -107,8 +111,8 @@ export function UserMenu({
               onSignOut();
             }}
           >
-            <LogOut size={15} aria-hidden="true" />
-            {demo ? 'Quitter la démonstration' : 'Se déconnecter'}
+            <LogOut className="flip-rtl" size={15} aria-hidden="true" />
+            {demo ? t('Quitter la démonstration') : t('Se déconnecter')}
           </button>
         </div>
       )}

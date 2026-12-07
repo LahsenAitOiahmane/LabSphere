@@ -6,35 +6,36 @@ import {
   type EquipmentQuery,
 } from './equipment';
 
+import { t } from './i18n';
 // Synthetic fixtures only: never used as a fallback for a failed API request.
 const examples = [
   {
     code: 'DEMO-CHIM-RAMAN-001',
-    name: 'Spectromètre Raman',
-    pole: 'Chimie',
-    type: 'Raman',
-    state: 'Fonctionnel',
+    name: t('Spectromètre Raman'),
+    pole: t('Chimie'),
+    type: t('Raman'),
+    state: t('Fonctionnel'),
   },
   {
     code: 'DEMO-CHIM-HPLC-002',
-    name: 'Chromatographe',
-    pole: 'Chimie',
+    name: t('Chromatographe'),
+    pole: t('Chimie'),
     type: 'HPLC',
-    state: 'Maintenance',
+    state: t('Maintenance'),
   },
   {
     code: 'DEMO-MICRO-SEM-003',
-    name: 'Microscope électronique',
-    pole: 'Microscopie',
-    type: 'Microscope',
-    state: 'Hors service',
+    name: t('Microscope électronique'),
+    pole: t('Microscopie'),
+    type: t('Microscope'),
+    state: t('Hors service'),
   },
   {
     code: 'DEMO-CHIM-HPLC-004',
-    name: 'Chromatographe secondaire',
-    pole: 'Chimie',
+    name: t('Chromatographe secondaire'),
+    pole: t('Chimie'),
     type: 'HPLC',
-    state: 'Fonctionnel',
+    state: t('Fonctionnel'),
   },
 ];
 
@@ -92,10 +93,11 @@ export function EquipmentSearch() {
 
   return (
     <section className="work-area" aria-labelledby="equipment-search-title">
-      <h2 id="equipment-search-title">Recherche des équipements</h2>
+      <h2 id="equipment-search-title">{t('Recherche des équipements')}</h2>
       <p>
-        La recherche sur les données du laboratoire attend l’API équipements.
-        Vous pouvez explorer les filtres avec quatre exemples fictifs.
+        {t(
+          'La recherche sur les données du laboratoire attend l’API équipements. Vous pouvez explorer les filtres avec quatre exemples fictifs.',
+        )}
       </p>
       <label className="demo-toggle">
         <input
@@ -111,21 +113,22 @@ export function EquipmentSearch() {
             });
           }}
         />
-        Activer la démonstration — données fictives
+        {t('Activer la démonstration — données fictives')}
       </label>
       {demo && (
         <>
           <p className="demo-notice">
-            Démonstration uniquement : aucun résultat ne provient du laboratoire
-            et aucune donnée n’est enregistrée.
+            {t(
+              'Démonstration uniquement : aucun résultat ne provient du laboratoire et aucune donnée n’est enregistrée.',
+            )}
           </p>
           <form
             onSubmit={(event) => event.preventDefault()}
-            aria-label="Filtres des équipements"
+            aria-label={t('Filtres des équipements')}
           >
             <div className="equipment-filters">
               <label>
-                Rechercher par nom ou code
+                {t('Rechercher par nom ou code')}
                 <input
                   type="search"
                   value={query}
@@ -133,14 +136,16 @@ export function EquipmentSearch() {
                 />
               </label>
               <label>
-                Pôle
+                {t('Pôle')}
                 <select
                   value={pole}
                   onChange={(event) => update({ pole: event.target.value })}
                 >
-                  <option value="">Tous les pôles</option>
+                  <option value="">{t('Tous les pôles')}</option>
                   {pole && !examples.some((item) => item.pole === pole) && (
-                    <option value={pole}>Pôle inconnu : {pole}</option>
+                    <option value={pole}>
+                      {t('Pôle inconnu :')} {pole}
+                    </option>
                   )}
                   {[...new Set(examples.map((item) => item.pole))].map(
                     (value) => (
@@ -150,14 +155,16 @@ export function EquipmentSearch() {
                 </select>
               </label>
               <label>
-                Type
+                {t('Type')}
                 <select
                   value={type}
                   onChange={(event) => update({ type: event.target.value })}
                 >
-                  <option value="">Tous les types</option>
+                  <option value="">{t('Tous les types')}</option>
                   {type && !examples.some((item) => item.type === type) && (
-                    <option value={type}>Type inconnu : {type}</option>
+                    <option value={type}>
+                      {t('Type inconnu :')} {type}
+                    </option>
                   )}
                   {[...new Set(examples.map((item) => item.type))].map(
                     (value) => (
@@ -167,14 +174,16 @@ export function EquipmentSearch() {
                 </select>
               </label>
               <label>
-                État
+                {t('État')}
                 <select
                   value={state}
                   onChange={(event) => update({ status: event.target.value })}
                 >
-                  <option value="">Tous les états</option>
+                  <option value="">{t('Tous les états')}</option>
                   {state && !examples.some((item) => item.state === state) && (
-                    <option value={state}>État inconnu : {state}</option>
+                    <option value={state}>
+                      {t('État inconnu :')} {state}
+                    </option>
                   )}
                   {[...new Set(examples.map((item) => item.state))].map(
                     (value) => (
@@ -185,20 +194,26 @@ export function EquipmentSearch() {
               </label>
             </div>
             <button className="refresh-health" type="button" onClick={reset}>
-              Réinitialiser les filtres
+              {t('Réinitialiser les filtres')}
             </button>
           </form>
           <p role="status">
-            {result.total} résultat(s) de démonstration — page {result.page} sur{' '}
-            {Math.max(1, Math.ceil(result.total / result.size))}
+            {t(
+              '{total} résultat(s) de démonstration — page {page} sur {pages}',
+              {
+                total: result.total,
+                page: result.page,
+                pages: Math.max(1, Math.ceil(result.total / result.size)),
+              },
+            )}
           </p>
           <div
             className="equipment-pagination"
             role="group"
-            aria-label="Pagination des équipements"
+            aria-label={t('Pagination des équipements')}
           >
             <label>
-              Résultats par page
+              {t('Résultats par page')}
               <select
                 value={filters.size}
                 onChange={(event) =>
@@ -218,7 +233,7 @@ export function EquipmentSearch() {
               disabled={result.page === 1}
               onClick={() => update({ page: result.page - 1 })}
             >
-              Page précédente
+              {t('Page précédente')}
             </button>
             <button
               className="refresh-health"
@@ -226,30 +241,31 @@ export function EquipmentSearch() {
               disabled={result.page * result.size >= result.total}
               onClick={() => update({ page: result.page + 1 })}
             >
-              Page suivante
+              {t('Page suivante')}
             </button>
           </div>
           {rows.length === 0 ? (
             <p>
-              Aucun équipement ne correspond. Modifiez ou réinitialisez les
-              filtres.
+              {t(
+                'Aucun équipement ne correspond. Modifiez ou réinitialisez les filtres.',
+              )}
             </p>
           ) : (
             <div
               className="equipment-table-scroll"
               role="region"
-              aria-label="Résultats des équipements"
+              aria-label={t('Résultats des équipements')}
               tabIndex={0}
             >
               <table className="health-table">
-                <caption>Équipements fictifs de démonstration</caption>
+                <caption>{t('Équipements fictifs de démonstration')}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Code</th>
-                    <th scope="col">Nom</th>
-                    <th scope="col">Pôle</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">État</th>
+                    <th scope="col">{t('Code')}</th>
+                    <th scope="col">{t('Nom')}</th>
+                    <th scope="col">{t('Pôle')}</th>
+                    <th scope="col">{t('Type')}</th>
+                    <th scope="col">{t('État')}</th>
                   </tr>
                 </thead>
                 <tbody>

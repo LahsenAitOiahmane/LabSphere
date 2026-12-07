@@ -1,4 +1,4 @@
-/**
+import { locale, t } from './i18n'; /**
  * Director dashboard (SCRUM-95): data model, pure selectors and the labelled
  * demonstration dataset.
  *
@@ -82,8 +82,8 @@ export function lastTwelveMonths(now: Date): string[] {
   });
 }
 
-const monthFormatter = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
-const longMonthFormatter = new Intl.DateTimeFormat('fr-FR', {
+const monthFormatter = new Intl.DateTimeFormat(locale(), { month: 'short' });
+const longMonthFormatter = new Intl.DateTimeFormat(locale(), {
   month: 'long',
   year: 'numeric',
 });
@@ -372,65 +372,70 @@ const demoRecords: Record<string, PoleRecord> = {
 const demoPriorities: DashboardPriority[] = [
   {
     id: 'PRIO-DEMO-001',
-    pole: 'Spectroscopie',
+    pole: t('Spectroscopie'),
     module: 'calibration',
     light: 'red',
-    title: 'Étalonnage dépassé — spectromètre RMN 300 MHz',
-    detail:
+    title: t('Étalonnage dépassé — spectromètre RMN 300 MHz'),
+    detail: t(
       'Le contrôle annuel est dépassé de 6 jours ; les analyses restent suspendues.',
+    ),
     reference: 'CAC-SPE-RMN-001',
     dueAt: '2026-11-05',
   },
   {
     id: 'PRIO-DEMO-002',
-    pole: 'Chimie',
+    pole: t('Chimie'),
     module: 'maintenance',
     light: 'red',
-    title: 'Panne ouverte depuis 9 jours — HPLC',
-    detail:
+    title: t('Panne ouverte depuis 9 jours — HPLC'),
+    detail: t(
       'Intervention corrective en attente d’une pompe ; aucun appareil de repli.',
+    ),
     reference: 'CAC-CHI-HPLC-002',
     dueAt: '2026-11-02',
   },
   {
     id: 'PRIO-DEMO-003',
-    pole: 'Chimie',
+    pole: t('Chimie'),
     module: 'stock',
     light: 'red',
-    title: 'Trois consommables sous le seuil minimal',
-    detail:
+    title: t('Trois consommables sous le seuil minimal'),
+    detail: t(
       'Acétonitrile, colonnes C18 et filtres seringue à réapprovisionner.',
-    reference: 'Stock Chimie',
+    ),
+    reference: t('Stock Chimie'),
     dueAt: '2026-11-11',
   },
   {
     id: 'PRIO-DEMO-004',
-    pole: 'Chimie',
+    pole: t('Chimie'),
     module: 'calibration',
     light: 'orange',
-    title: 'Étalonnage à échéance dans 6 jours — balance analytique',
-    detail: 'Prestataire à confirmer avant le 17 novembre 2026.',
+    title: t('Étalonnage à échéance dans 6 jours — balance analytique'),
+    detail: t('Prestataire à confirmer avant le 17 novembre 2026.'),
     reference: 'CAC-CHI-BAL-004',
     dueAt: '2026-11-17',
   },
   {
     id: 'PRIO-DEMO-005',
-    pole: 'Microscopie',
+    pole: t('Microscopie'),
     module: 'maintenance',
     light: 'orange',
-    title: 'Maintenance préventive planifiée — MEB',
-    detail: 'Changement de filament prévu ; réserver une demi-journée d’arrêt.',
+    title: t('Maintenance préventive planifiée — MEB'),
+    detail: t(
+      'Changement de filament prévu ; réserver une demi-journée d’arrêt.',
+    ),
     reference: 'CAC-MIC-MEB-001',
     dueAt: '2026-11-20',
   },
   {
     id: 'PRIO-DEMO-006',
-    pole: 'Matériaux',
+    pole: t('Matériaux'),
     module: 'stock',
     light: 'orange',
-    title: 'Lot proche de la péremption — résine d’enrobage',
-    detail: 'Un lot expire dans 21 jours ; consommer en priorité (FEFO).',
-    reference: 'Stock Matériaux',
+    title: t('Lot proche de la péremption — résine d’enrobage'),
+    detail: t('Un lot expire dans 21 jours ; consommer en priorité (FEFO).'),
+    reference: t('Stock Matériaux'),
     dueAt: '2026-12-02',
   },
 ];
@@ -447,4 +452,123 @@ export function demoDashboard(): DashboardData {
     unavailable: [],
     truncated: false,
   };
+}
+
+/* ------------------------------------------------------------ CSV export */
+
+const LIGHT_LABELS: Record<Light, string> = {
+  green: t('Vert'),
+  orange: t('Orange'),
+  red: t('Rouge'),
+  none: t('Non évaluable'),
+};
+
+/** French spreadsheet conventions: semicolon separator, comma decimals. */
+function csvCell(value: string | number | null) {
+  if (value === null) return '';
+  const text =
+    typeof value === 'number'
+      ? String(Math.round(value * 10) / 10).replace('.', ',')
+      : value;
+  return /[";\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function csvRow(values: Array<string | number | null>) {
+  return values.map(csvCell).join(';');
+}
+
+/**
+ * The dashboard as it is displayed, for a spreadsheet: indicators with their
+ * traffic light, monthly activity and open priorities. The Byte Order Mark
+ * makes Excel read the accents correctly.
+ */
+export function dashboardCsv(
+  data: DashboardData,
+  pole: PoleFilter,
+  period: DashboardPeriod,
+  now: Date,
+): string {
+  const kpis = dashboardKpis(data, pole, period);
+  const activity = monthlyActivity(data, pole, period);
+  const scope = data.poles.find((entry) => entry.code === pole)?.name;
+  const rows = [
+    csvRow([t('LabSphere — tableau de bord')]),
+    csvRow([t('Exporté le'), now.toLocaleString(locale())]),
+    csvRow([t('Période'), `${period} derniers mois`]),
+    csvRow([
+      t('Périmètre'),
+      scope ? t('Pôle {scope}', { scope: scope }) : t('Tous les pôles'),
+    ]),
+    csvRow([
+      t('Source'),
+      data.source === 'demo'
+        ? t('Jeu de démonstration fictif')
+        : t('Données en direct (API LabSphere)'),
+    ]),
+    '',
+    csvRow([t('Indicateur'), t('Valeur'), t('Détail'), t('Feu')]),
+    csvRow([
+      t('Disponibilité du parc (%)'),
+      kpis.availability.rate,
+      t('{functional} fonctionnel(s) sur {total}', {
+        functional: kpis.availability.functional,
+        total: kpis.availability.total,
+      }),
+      LIGHT_LABELS[lights.availability(kpis.availability.rate)],
+    ]),
+    csvRow([
+      t('Étalonnages à échéance'),
+      kpis.calibration.dueSoon + kpis.calibration.overdue,
+      t('{overdue} dépassé(s), {dueSoon} sous 30 jours', {
+        overdue: kpis.calibration.overdue,
+        dueSoon: kpis.calibration.dueSoon,
+      }),
+      LIGHT_LABELS[
+        lights.calibration(kpis.calibration.overdue, kpis.calibration.dueSoon)
+      ],
+    ]),
+    csvRow([
+      t('Stocks sous le seuil'),
+      kpis.stock.belowMinimum,
+      t('{expiringSoon} lot(s) proche(s) de la péremption', {
+        expiringSoon: kpis.stock.expiringSoon,
+      }),
+      LIGHT_LABELS[
+        lights.stock(kpis.stock.belowMinimum, kpis.stock.expiringSoon)
+      ],
+    ]),
+    csvRow([
+      t('Coût de maintenance (MAD)'),
+      kpis.cost.spent,
+      kpis.cost.budget === null
+        ? t('Aucun budget défini')
+        : t('Budget {budget} MAD', { budget: kpis.cost.budget }),
+      LIGHT_LABELS[lights.cost(kpis.cost.ratio)],
+    ]),
+    '',
+    csvRow([t('Mois'), t('Préventives'), t('Correctives'), t('Coût (MAD)')]),
+    ...activity.map((entry) =>
+      csvRow([entry.longLabel, entry.preventive, entry.corrective, entry.cost]),
+    ),
+    '',
+    csvRow([
+      t('Priorité'),
+      t('Feu'),
+      t('Référence'),
+      t('Pôle'),
+      t('Échéance'),
+      t('Détail'),
+    ]),
+    ...priorities(data, pole).map((entry) =>
+      csvRow([
+        entry.title,
+        LIGHT_LABELS[entry.light],
+        entry.reference,
+        entry.pole ?? t('Tous pôles'),
+        entry.dueAt ? entry.dueAt.slice(0, 10) : '',
+        entry.detail,
+      ]),
+    ),
+  ];
+  return '﻿' + rows.join('\r\n') + '\r\n';
 }
