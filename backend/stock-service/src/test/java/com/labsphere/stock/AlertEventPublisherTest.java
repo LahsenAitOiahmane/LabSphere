@@ -114,6 +114,16 @@ class AlertEventPublisherTest extends PostgresFixture {
 
   @Test
   void eventsThatAreNotAlertsAreLeftToTheirOwnPublisher() {
+    // Other tests share this database and may leave real alert rows pending:
+    // the broker confirms whatever is sent, only the foreign row matters here.
+    doAnswer(
+            call -> {
+              CorrelationData confirm = call.getArgument(3);
+              confirm.getFuture().complete(new CorrelationData.Confirm(true, null));
+              return null;
+            })
+        .when(rabbit)
+        .send(any(String.class), any(String.class), any(Message.class), any(CorrelationData.class));
     outbox(other, "StockMovement.RECORDED.v1");
     publisher.publishNext();
     verify(rabbit, never())
