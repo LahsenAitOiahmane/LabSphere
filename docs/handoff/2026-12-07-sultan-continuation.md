@@ -2,6 +2,10 @@
 
 ## Read this first
 
+[Draft PR #67 — lahsen to main](https://github.com/LahsenAitOiahmane/LabSphere/pull/67).
+The application checkpoint is commit `79e944f`; later documentation-only commits
+record publication and handoff. This code is available on `origin/lahsen`.
+
 This is an **unfinished, unvalidated development checkpoint on `lahsen`**, proposed to `main` as a draft PR. It is not an approved release. Lahsen explicitly prohibited running further builds, tests, scans or services on his PC because of insufficient memory. Sultan's PC is the reference environment for the next verification and fixes.
 
 The accepted baseline was main `255605008334a1c98804b69b18214c3341f7e332`, with the same source tree as Sultan `8f964a4b0d83bc49d7aad82911f3c214be09bafe`. It was merged into lahsen without resetting anyone's branch. The earlier closed PR57's notification foundation was recovered selectively; its removal of PieceUsed deployment configuration was **not** imported.

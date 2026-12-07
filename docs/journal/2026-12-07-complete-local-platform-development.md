@@ -32,6 +32,6 @@ The initial normal Docker stop timed out; a force stop of the Docker startup ini
 
 A source-editing encoding problem on Windows affected French text in14 edited files. It was corrected using an explicitly UTF-8 source repair; subsequent edits use explicit UTF-8. This is a code-edit correction, not a claimed application test.
 
-The checkpoint is intended for lahsen only, no automatic merge, no infrastructure provisioning. Capture the actual push outcome below when it returns.
+The checkpoint was published as79e944f onlahsen at Lahsen's explicit request; [PR67](https://github.com/LahsenAitOiahmane/LabSphere/pull/67) is draft towardmain. It includes Trivy0.77.0 with a registry-verified image digest. Work is handed to Sultan using docs/handoff/2026-12-07-sultan-continuation.md; the project remains unfinished and unvalidated. No automatic merge or infrastructure provisioning occurred. The separate handoff journal records final publication verification.
 
 No cloud resources or paid runner provisioned. Changes are versioned on lahsen; use reviewed revert commits for rollback. Never remove persisted development volumes to reset a service. No credentials are logged.
