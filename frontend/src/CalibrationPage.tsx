@@ -527,12 +527,31 @@ function CalibrationDetail({
             <div>
               <dt>{t('Certificat')}</dt>
               <dd>
-                {item.certificateDocumentId
-                  ? <button className="button button-secondary" type="button" onClick={() => run(async () => {
-                      const proof=await certificateApi<{documentId:number;version:number}>('calibrations/'+item.id+'/certificate');
-                      await downloadDocument({id:proof.documentId,name:'certificat-'+item.code+'.pdf'},proof.version);
-                    },t('Téléchargement préparé.'))}>{t('Télécharger le certificat')}</button>
-                  : t('Non rattaché')}
+                {item.certificateDocumentId ? (
+                  <button
+                    className="button button-secondary"
+                    type="button"
+                    onClick={() =>
+                      run(async () => {
+                        const proof = await certificateApi<{
+                          documentId: number;
+                          version: number;
+                        }>('calibrations/' + item.id + '/certificate');
+                        await downloadDocument(
+                          {
+                            id: proof.documentId,
+                            name: 'certificat-' + item.code + '.pdf',
+                          },
+                          proof.version,
+                        );
+                      }, t('Téléchargement préparé.'))
+                    }
+                  >
+                    {t('Télécharger le certificat')}
+                  </button>
+                ) : (
+                  t('Non rattaché')
+                )}
               </dd>
             </div>
           </dl>
@@ -891,7 +910,12 @@ function CalibrationDetail({
                   );
                 }}
               >
-                <CertificatePicker equipmentId={item.equipmentId} pole={item.pole} value={certificate} onChange={setCertificate}/>
+                <CertificatePicker
+                  equipmentId={item.equipmentId}
+                  pole={item.pole}
+                  value={certificate}
+                  onChange={setCertificate}
+                />
                 <div className="button-row">
                   <button
                     className="button button-primary"

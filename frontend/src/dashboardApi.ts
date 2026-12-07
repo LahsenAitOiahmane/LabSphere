@@ -89,12 +89,35 @@ export async function loadDashboard(
           ),
         ),
       ),
-      settle(allPages((page) => listInterventions({ page, size: PAGE_SIZE }, signal), signal)),
-      settle(allPages((page) => listCalibrations({ page, size: PAGE_SIZE }, signal), signal)),
       settle(
-        allPages((page) => listCalibrationPlans({ page, dueWithinDays: 30, size: PAGE_SIZE }, signal), signal),
+        allPages(
+          (page) => listInterventions({ page, size: PAGE_SIZE }, signal),
+          signal,
+        ),
       ),
-      settle(allPages((page) => listProducts({ page, belowMinimum: true, size: PAGE_SIZE }, signal), signal)),
+      settle(
+        allPages(
+          (page) => listCalibrations({ page, size: PAGE_SIZE }, signal),
+          signal,
+        ),
+      ),
+      settle(
+        allPages(
+          (page) =>
+            listCalibrationPlans(
+              { page, dueWithinDays: 30, size: PAGE_SIZE },
+              signal,
+            ),
+          signal,
+        ),
+      ),
+      settle(
+        allPages(
+          (page) =>
+            listProducts({ page, belowMinimum: true, size: PAGE_SIZE }, signal),
+          signal,
+        ),
+      ),
       settle(expiringLots(30, signal)),
     ]);
 
@@ -150,10 +173,9 @@ export async function loadDashboard(
       expiring ?? [],
     ),
     unavailable,
-    truncated:
-      [interventions, calibrations, plans, lowStock].some(
-        (page) => page !== null && page.total > page.items.length,
-      ),
+    truncated: [interventions, calibrations, plans, lowStock].some(
+      (page) => page !== null && page.total > page.items.length,
+    ),
   };
 }
 

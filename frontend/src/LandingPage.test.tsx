@@ -25,10 +25,10 @@ describe('LandingPage', () => {
     expect(onSignIn).toHaveBeenCalledTimes(3);
   });
 
-  it('presents the seven modules as information only', () => {
+  it('presents the eight modules as information only', () => {
     render(<LandingPage onSignIn={vi.fn()} />);
     const modules = within(screen.getByRole('region', { name: 'Modules' }));
-    expect(modules.getAllByRole('article')).toHaveLength(7);
+    expect(modules.getAllByRole('article')).toHaveLength(8);
     expect(modules.queryAllByRole('button')).toHaveLength(0);
   });
 

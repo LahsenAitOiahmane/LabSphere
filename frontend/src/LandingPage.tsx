@@ -51,7 +51,7 @@ const roleIcons: Record<Role, LucideIcon> = {
 const facts = [
   {
     icon: ClipboardList,
-    value: t('7 modules'),
+    value: t('8 modules'),
     label: t('du registre au tableau de bord'),
   },
   {

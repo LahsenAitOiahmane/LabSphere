@@ -203,7 +203,12 @@ describe('loadDashboard', () => {
     vi.mocked(expiringLots).mockRejectedValue(new Error('503'));
     vi.mocked(listInterventions).mockResolvedValue(page([], 400));
     const data = await loadDashboard(now);
-    expect(data.unavailable).toEqual(['équipements', 'étalonnages', 'stocks']);
+    expect(data.unavailable).toEqual([
+      'équipements',
+      'maintenance',
+      'étalonnages',
+      'stocks',
+    ]);
     expect(data.globalStock).toBeNull();
     expect(data.truncated).toBe(false);
     expect(data.records.CHIM.equipment.functional).toBe(0);
