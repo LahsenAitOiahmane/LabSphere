@@ -11,6 +11,9 @@ public record DomainEvent(UUID eventId, String type, Map<String, Object> payload
     if (type == null || !type.matches("[A-Za-z]+(\\.[A-Z_]+)?\\.v[0-9]+")) {
       throw NotificationException.invalid("Type d’événement invalide.");
     }
-    payload = payload == null ? Map.of() : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(payload));
+    payload =
+        payload == null
+            ? Map.of()
+            : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(payload));
   }
 }

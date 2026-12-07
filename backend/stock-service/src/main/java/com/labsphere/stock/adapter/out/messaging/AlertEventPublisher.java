@@ -20,43 +20,71 @@ import tools.jackson.databind.ObjectMapper;
 
 /** At-least-once transport of committed alert events; notification's inbox removes duplicates. */
 @Component
-@ConditionalOnProperty(name="labsphere.messaging.notifications-enabled",havingValue="true")
-@SuppressFBWarnings(value="EI_EXPOSE_REP2",justification="Spring-managed collaborators.")
+@ConditionalOnProperty(name = "labsphere.messaging.notifications-enabled", havingValue = "true")
+@SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed collaborators.")
 public class AlertEventPublisher {
-  private record Pending(UUID id,String type,String payload) {}
+  private record Pending(UUID id, String type, String payload) {}
+
   private final JdbcTemplate jdbc;
   private final RabbitTemplate rabbit;
   private final ObjectMapper json;
-  public AlertEventPublisher(JdbcTemplate jdbc,RabbitTemplate rabbit,ObjectMapper json) {
-    this.jdbc=jdbc;this.rabbit=rabbit;this.json=json;
+
+  public AlertEventPublisher(JdbcTemplate jdbc, RabbitTemplate rabbit, ObjectMapper json) {
+    this.jdbc = jdbc;
+    this.rabbit = rabbit;
+    this.json = json;
   }
-  @Scheduled(fixedDelayString="${labsphere.messaging.notification-poll-delay:2s}",initialDelayString="10s")
+
+  @Scheduled(
+      fixedDelayString = "${labsphere.messaging.notification-poll-delay:2s}",
+      initialDelayString = "10s")
   @Transactional
   public void publishNext() {
-    var rows=jdbc.query("""
+    var rows =
+        jdbc.query(
+            """
       SELECT id,event_type,payload::text FROM stock.outbox_events
       WHERE published_at IS NULL AND event_type IN ('StockSousSeuil.v1','LotPeremption.SOON.v1','LotPeremption.EXPIRED.v1')
       ORDER BY created_at,id LIMIT 1 FOR UPDATE SKIP LOCKED
-      """,(rs,n)->new Pending(rs.getObject("id",UUID.class),rs.getString("event_type"),rs.getString("payload")));
-    if(rows.isEmpty())return;
-    Pending pending=rows.getFirst();
-    var properties=new MessageProperties();
+      """,
+            (rs, n) ->
+                new Pending(
+                    rs.getObject("id", UUID.class),
+                    rs.getString("event_type"),
+                    rs.getString("payload")));
+    if (rows.isEmpty()) return;
+    Pending pending = rows.getFirst();
+    var properties = new MessageProperties();
     properties.setContentType(MessageProperties.CONTENT_TYPE_JSON);
     properties.setMessageId(pending.id().toString());
     properties.setType(pending.type());
     properties.setDeliveryMode(MessageDeliveryMode.PERSISTENT);
-    var data=json.writeValueAsBytes(Map.of("eventId",pending.id(),"schemaVersion",1,
-      "producer","stock","type",pending.type(),"payload",json.readTree(pending.payload())));
-    var confirm=new CorrelationData(pending.id().toString());
-    rabbit.send("labsphere.stock.events",pending.type(),new Message(data,properties),confirm);
+    var data =
+        json.writeValueAsBytes(
+            Map.of(
+                "eventId",
+                pending.id(),
+                "schemaVersion",
+                1,
+                "producer",
+                "stock",
+                "type",
+                pending.type(),
+                "payload",
+                json.readTree(pending.payload())));
+    var confirm = new CorrelationData(pending.id().toString());
+    rabbit.send("labsphere.stock.events", pending.type(), new Message(data, properties), confirm);
     try {
-      if(!confirm.getFuture().get(Duration.ofSeconds(5).toMillis(),TimeUnit.MILLISECONDS).ack()
-          ||confirm.getReturned()!=null) throw new AmqpException("Alert event was not confirmed and routed");
-    } catch(InterruptedException error) {
-      Thread.currentThread().interrupt();throw new AmqpException("Alert publication interrupted",error);
-    } catch(java.util.concurrent.ExecutionException|java.util.concurrent.TimeoutException error) {
-      throw new AmqpException("Alert publication unavailable",error);
+      if (!confirm.getFuture().get(Duration.ofSeconds(5).toMillis(), TimeUnit.MILLISECONDS).ack()
+          || confirm.getReturned() != null)
+        throw new AmqpException("Alert event was not confirmed and routed");
+    } catch (InterruptedException error) {
+      Thread.currentThread().interrupt();
+      throw new AmqpException("Alert publication interrupted", error);
+    } catch (java.util.concurrent.ExecutionException
+        | java.util.concurrent.TimeoutException error) {
+      throw new AmqpException("Alert publication unavailable", error);
     }
-    jdbc.update("UPDATE stock.outbox_events SET published_at=now() WHERE id=?",pending.id());
+    jdbc.update("UPDATE stock.outbox_events SET published_at=now() WHERE id=?", pending.id());
   }
 }

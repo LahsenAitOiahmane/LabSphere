@@ -43,7 +43,8 @@ public class CalibrationService {
       EquipmentDirectory equipment,
       TransactionTemplate transactions,
       StatusService status,
-      Clock clock, CertificateRegistry certificates) {
+      Clock clock,
+      CertificateRegistry certificates) {
     this.store = store;
     this.equipment = equipment;
     this.transactions = transactions;
@@ -185,13 +186,17 @@ public class CalibrationService {
       throw new CalibrationException(
           CalibrationException.Kind.INVALID_TRANSITION, "L’étalonnage n’est pas encore signé.");
     return new SignatureCheck(
-        item.code(), item.signatureHash(), item.signatureMatches(store.measures(id)) && certificates.find(id).isPresent());
+        item.code(),
+        item.signatureHash(),
+        item.signatureMatches(store.measures(id)) && certificates.find(id).isPresent());
   }
 
-  @Transactional(readOnly=true)
+  @Transactional(readOnly = true)
   public CertificateDocuments.Proof certificate(long id, CalibrationActor actor) {
-    get(id,actor);
-    return certificates.find(id).orElseThrow(() -> CalibrationException.invalid("Aucun certificat vérifié n’est lié."));
+    get(id, actor);
+    return certificates
+        .find(id)
+        .orElseThrow(() -> CalibrationException.invalid("Aucun certificat vérifié n’est lié."));
   }
 
   private static CalibrationException notFound() {

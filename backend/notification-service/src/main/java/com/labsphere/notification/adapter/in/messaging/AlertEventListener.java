@@ -19,33 +19,45 @@ import tools.jackson.databind.ObjectMapper;
 
 /** No HTTP event ingress. Acknowledge only after the transactional inbox commits. */
 @Component
-@ConditionalOnProperty(name="labsphere.messaging.notifications-enabled",havingValue="true")
-@SuppressFBWarnings(value="EI_EXPOSE_REP2",justification="Spring-managed collaborators.")
+@ConditionalOnProperty(name = "labsphere.messaging.notifications-enabled", havingValue = "true")
+@SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed collaborators.")
 public class AlertEventListener {
-  @JsonIgnoreProperties(ignoreUnknown=true)
-  record Envelope(UUID eventId,int schemaVersion,String producer,String type,Map<String,Object> payload) {}
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  record Envelope(
+      UUID eventId, int schemaVersion, String producer, String type, Map<String, Object> payload) {}
+
   private final AlertIntake intake;
   private final ObjectMapper json;
-  public AlertEventListener(AlertIntake intake,ObjectMapper json){this.intake=intake;this.json=json;}
-  @RabbitListener(queues="labsphere.notification.alerts.v1")
-  public void receive(Message message,Channel channel)throws IOException {
-    long tag=message.getMessageProperties().getDeliveryTag();
+
+  public AlertEventListener(AlertIntake intake, ObjectMapper json) {
+    this.intake = intake;
+    this.json = json;
+  }
+
+  @RabbitListener(queues = "labsphere.notification.alerts.v1")
+  public void receive(Message message, Channel channel) throws IOException {
+    long tag = message.getMessageProperties().getDeliveryTag();
     try {
-      if(message.getBody().length>65536)throw NotificationException.invalid("Event too large");
-      Envelope event=json.readValue(message.getBody(),Envelope.class);
-      String exchange=message.getMessageProperties().getReceivedExchange();
-      if(event==null||event.eventId()==null||event.schemaVersion()!=1
-        ||!Set.of("maintenance","calibration","stock").contains(event.producer())
-        ||!("labsphere."+event.producer()+".events").equals(exchange)
-        ||!java.util.Objects.equals(event.type(),message.getMessageProperties().getReceivedRoutingKey())
-        ||!event.eventId().toString().equals(message.getMessageProperties().getMessageId()))
+      if (message.getBody().length > 65536) throw NotificationException.invalid("Event too large");
+      Envelope event = json.readValue(message.getBody(), Envelope.class);
+      String exchange = message.getMessageProperties().getReceivedExchange();
+      if (event == null
+          || event.eventId() == null
+          || event.schemaVersion() != 1
+          || !Set.of("maintenance", "calibration", "stock").contains(event.producer())
+          || !("labsphere." + event.producer() + ".events").equals(exchange)
+          || !java.util.Objects.equals(
+              event.type(), message.getMessageProperties().getReceivedRoutingKey())
+          || !event.eventId().toString().equals(message.getMessageProperties().getMessageId()))
         throw NotificationException.invalid("Invalid event envelope");
-      intake.receive(new DomainEvent(event.eventId(),event.type(),event.payload()));
-    }catch(JacksonException|NotificationException|IllegalArgumentException error){
-      channel.basicReject(tag,false);return;
-    }catch(RuntimeException unavailable){
-      channel.basicReject(tag,true);return;
+      intake.receive(new DomainEvent(event.eventId(), event.type(), event.payload()));
+    } catch (JacksonException | NotificationException | IllegalArgumentException error) {
+      channel.basicReject(tag, false);
+      return;
+    } catch (RuntimeException unavailable) {
+      channel.basicReject(tag, true);
+      return;
     }
-    channel.basicAck(tag,false);
+    channel.basicAck(tag, false);
   }
 }
