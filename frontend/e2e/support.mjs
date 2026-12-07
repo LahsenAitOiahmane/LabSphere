@@ -4,7 +4,7 @@
 import { chromium, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { URL } from 'node:url';
+import { URLSearchParams, URL } from 'node:url';
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
 
@@ -84,7 +84,40 @@ export async function session(browser, username) {
     Buffer.from(authorization.split('.')[1], 'base64url').toString('utf8'),
   ).sub;
 
-  return { context, page, call, must, subject };
+  /** Sends one file as multipart/form-data, like the Documents screen does. */
+  async function upload(label, path, file, headers = {}) {
+    const response = await context.request.fetch(`${base}/api/v1/${path}`, {
+      method: 'POST',
+      headers: {
+        Authorization: authorization,
+        Accept: 'application/json, application/problem+json',
+        ...headers,
+      },
+      multipart: { file },
+    });
+    const text = await response.text();
+    const data = text ? JSON.parse(text) : null;
+    if (![200, 201].includes(response.status()))
+      throw new Error(
+        `${label}: HTTP ${response.status()} ${data?.detail ?? data?.title ?? ''}`,
+      );
+    return data;
+  }
+
+  /** Downloads raw bytes and the integrity header of a document version. */
+  async function download(path) {
+    const response = await context.request.fetch(`${base}/api/v1/${path}`, {
+      headers: { Authorization: authorization },
+    });
+    if (response.status() !== 200)
+      throw new Error(`download ${path}: HTTP ${response.status()}`);
+    return {
+      bytes: await response.body(),
+      sha256: response.headers()['x-content-sha256'],
+    };
+  }
+
+  return { context, page, call, must, subject, upload, download };
 }
 
 export const ifMatch = (entity) => ({ 'If-Match': `"${entity.version}"` });
@@ -134,6 +167,37 @@ export async function createEquipment(director, name) {
       scientificOwner: null,
       technicalOwner: 'Technicien E2E',
     },
+    idempotent(),
+  );
+}
+
+/** A small but real PDF file (the service checks the %PDF- signature). */
+export function pdf(name, text) {
+  return {
+    name,
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(
+      `%PDF-1.7
+% LabSphere E2E
+${text}
+%%EOF
+`,
+      'utf8',
+    ),
+  };
+}
+
+/** Uploads a calibration certificate PDF linked to the equipment and its pole. */
+export async function uploadCertificate(person, equipment, text) {
+  const query = new URLSearchParams({
+    category: 'CERTIFICAT',
+    pole: equipment.poleCode ?? equipment.pole,
+    equipmentId: String(equipment.id),
+  });
+  return person.upload(
+    'certificate upload',
+    `documents?${query}`,
+    pdf(`certificat-${equipment.code}.pdf`, text),
     idempotent(),
   );
 }

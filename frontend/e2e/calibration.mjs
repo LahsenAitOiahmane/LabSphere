@@ -15,6 +15,8 @@ import {
   isoDay,
   openBrowser,
   session,
+  pdf,
+  uploadCertificate,
 } from './support.mjs';
 
 const browser = await openBrowser();
@@ -68,14 +70,47 @@ try {
     },
     ifMatch(calibration),
   );
+  // A real PDF certificate of this equipment, stored by the document service.
+  const certificate = await uploadCertificate(
+    director,
+    equipment,
+    `Certificat d'étalonnage ${stamp}`,
+  );
   calibration = await director.must(
     'submission with certificate',
     'POST',
     `calibrations/${calibration.id}/submission`,
-    { certificateDocumentId: 1 },
+    { certificateDocumentId: certificate.id },
     ifMatch(calibration),
   );
   expect(calibration.status).toBe('EN_VALIDATION');
+
+  // A newer upload of the certificate never changes what was submitted:
+  // the calibration stays bound to version 1 and its SHA-256.
+  const newer = await director.upload(
+    'certificate version 2',
+    `documents/${certificate.id}/versions`,
+    pdf(`certificat-${equipment.code}.pdf`, `Version corrigée ${stamp}`),
+    { 'If-Match': `"${certificate.revision}"` },
+  );
+  expect(newer.version).toBe(2);
+  const proof = await director.must(
+    'certificate proof',
+    'GET',
+    `calibrations/${calibration.id}/certificate`,
+  );
+  expect(proof).toMatchObject({
+    documentId: certificate.id,
+    version: 1,
+    sha256: certificate.sha256,
+  });
+  const bound = await director.download(
+    `documents/${certificate.id}/content?version=${proof.version}`,
+  );
+  expect(bound.sha256).toBe(certificate.sha256);
+  expect(bound.bytes.toString('utf8')).toContain(
+    `Certificat d'étalonnage ${stamp}`,
+  );
 
   // Quality sees the deadline in orange before deciding.
   const quality = await session(browser, 'demo-quality');
@@ -96,6 +131,11 @@ try {
   await page.getByRole('button', { name: /Déclarer conforme/ }).click();
   await expect(page.getByText('Décision CONFORME signée.')).toBeVisible();
   await expect(page.getByText('Empreinte vérifiée')).toBeVisible();
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Télécharger le certificat' }).click(),
+  ]);
+  expect(file.suggestedFilename()).toBe(`certificat-${calibration.code}.pdf`);
 
   const signature = await quality.must(
     'signature',
@@ -118,7 +158,7 @@ try {
   await expect(page.getByText(calibration.code).first()).toBeVisible();
 
   console.log(
-    `CALIBRATION_E2E_PASSED ${calibration.code}: orange -> décision signée -> vert`,
+    `CALIBRATION_E2E_PASSED ${calibration.code}: orange -> certificat PDF v1 figé -> décision signée -> vert`,
   );
 } catch (error) {
   console.error(`CALIBRATION_E2E_FAILED ${error.message.split('\n')[0]}`);

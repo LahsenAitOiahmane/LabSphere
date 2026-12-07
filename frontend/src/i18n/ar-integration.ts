@@ -68,6 +68,16 @@ export const arIntegration: Record<string, string> = {
   Acquittée: 'مُقرّ بها',
   Acquitter: 'الإقرار',
 
+  'Étalonnage dans 30 jours': 'معايرة خلال 30 يومًا',
+  'Étalonnage expiré': 'معايرة منتهية',
+  'Maintenance dans 30 jours': 'صيانة خلال 30 يومًا',
+  'Maintenance dépassée': 'صيانة متجاوزة',
+  'Stock faible': 'مخزون منخفض',
+  'Stock critique': 'مخزون حرج',
+  'Péremption proche': 'انتهاء صلاحية قريب',
+  'Péremption dépassée': 'صلاحية منتهية',
+  Panne: 'عطل',
+
   // Paged reading
   'Pagination API invalide.': 'ترقيم صفحات الواجهة البرمجية غير صالح.',
   'Les données ont changé pendant la lecture ; actualisez les résultats.':

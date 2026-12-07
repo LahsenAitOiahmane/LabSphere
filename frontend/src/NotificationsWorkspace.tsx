@@ -21,6 +21,20 @@ import {
 import { useResource } from './useResource';
 import { t } from './i18n';
 
+/** Readable name of each alert type (the API sends the code). */
+const ALERT_TYPES: Record<string, string> = {
+  ETALONNAGE_J30: t('Étalonnage dans 30 jours'),
+  ETALONNAGE_EXPIRE: t('Étalonnage expiré'),
+  MAINTENANCE_J30: t('Maintenance dans 30 jours'),
+  MAINTENANCE_DEPASSEE: t('Maintenance dépassée'),
+  STOCK_FAIBLE: t('Stock faible'),
+  STOCK_CRITIQUE: t('Stock critique'),
+  PEREMPTION_PROCHE: t('Péremption proche'),
+  PEREMPTION_DEPASSEE: t('Péremption dépassée'),
+  PANNE: t('Panne'),
+  NON_CONFORMITE: t('Non-conformité'),
+};
+
 export function NotificationsWorkspace() {
   const [level, setLevel] = useState('');
   const [status, setStatus] = useState('OUVERTE');
@@ -148,9 +162,12 @@ export function NotificationsWorkspace() {
               <StatusBadge
                 tone={alert.level === 'ROUGE' ? 'danger' : 'warning'}
               >
-                {alert.type.replaceAll('_', ' ')}
+                {ALERT_TYPES[alert.type] ?? alert.type.replaceAll('_', ' ')}
               </StatusBadge>
-              <p>{alert.message}</p>
+              {/* Written by the server in French when the alert was raised. */}
+              <p lang="fr" dir="auto">
+                {alert.message}
+              </p>
               <small>
                 {formatDateTime(alert.createdAt)} ·{' '}
                 {alert.pole ?? t('Laboratoire')}

@@ -16,6 +16,7 @@ import {
   isoDay,
   openBrowser,
   session,
+  uploadCertificate,
 } from './support.mjs';
 
 const browser = await openBrowser();
@@ -54,11 +55,17 @@ try {
     },
     ifMatch(calibration),
   );
+  // A real PDF certificate of this equipment, stored by the document service.
+  const certificate = await uploadCertificate(
+    director,
+    equipment,
+    `Certificat d'étalonnage ${stamp}`,
+  );
   calibration = await director.must(
     'submission',
     'POST',
     `calibrations/${calibration.id}/submission`,
-    { certificateDocumentId: 1 },
+    { certificateDocumentId: certificate.id },
     ifMatch(calibration),
   );
 
