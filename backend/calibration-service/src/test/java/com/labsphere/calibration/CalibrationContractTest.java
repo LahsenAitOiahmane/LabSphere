@@ -2,6 +2,7 @@ package com.labsphere.calibration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.labsphere.calibration.adapter.in.web.AuditController;
 import com.labsphere.calibration.adapter.in.web.CalibrationDtos;
 import com.labsphere.calibration.adapter.in.web.PlanController;
 import com.labsphere.calibration.domain.CalibrationStatus;
@@ -40,6 +41,10 @@ class CalibrationContractTest {
       assertEnum(schemas, "NonConformityStatus", NonConformity.Status.values());
       assertEnum(schemas, "Light", TrafficLight.Light.values());
       Map<?, ?> paths = (Map<?, ?>) spec.get("paths");
+      // Read-only audit route, checked against the controller records.
+      assertThat(paths.containsKey("/api/v1/audit/calibration")).isTrue();
+      assertProperties(schemas, "AuditEntry", AuditController.Entry.class);
+      assertProperties(schemas, "AuditPage", AuditController.Page.class);
       for (String path :
           List.of(
               "/api/v1/calibrations/{id}/measures",

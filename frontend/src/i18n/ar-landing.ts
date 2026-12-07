@@ -38,7 +38,7 @@ export const arLanding: Record<string, string> = {
     'العثور على الآجال والإجراءات المطلوب معالجتها.',
 
   // Public page (LandingPage.tsx)
-  '7 modules': '7 وحدات',
+  '8 modules': '8 وحدات',
   'du registre au tableau de bord': 'من السجل إلى لوحة القيادة',
   '5 rôles': '5 أدوار',
   'chacun voit uniquement ce qui le concerne': 'كلٌّ يرى ما يخصه فقط',

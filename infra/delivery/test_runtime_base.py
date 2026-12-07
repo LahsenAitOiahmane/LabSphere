@@ -45,7 +45,7 @@ class RuntimeBaseTest(unittest.TestCase):
         scan = workflow.split("- name: Scan backend runtime OS packages before accepting main", 1)[1]
         scan = scan.split("\n      - name:", 1)[0]
         for setting in ("image-ref: labsphere/runtime-base:ci", "severity: HIGH,CRITICAL",
-                        "exit-code: '1'", "ignore-unfixed: false", "version: v0.76.0",
+                        "exit-code: '1'", "ignore-unfixed: false", "version: v0.77.0",
                         "output: backend-base-trivy.json"):
             self.assertIn(setting, scan)
         self.assertNotIn("continue-on-error", scan)

@@ -4,9 +4,11 @@ LabSphere is the French-first CAC-UCA laboratory platform for equipment,
 maintenance, calibration/quality, stock, documents and notifications.
 **This README is the starting point for every developer and coding agent.**
 
-The development foundation is running on Azure. Most business features are still
-to be implemented: running containers and a green health page do not mean the
-laboratory workflows, persistence adapters or user login are finished.
+The Azure trial has ended; local development on Sultan's PC is the current target.
+The `lahsen` branch contains unfinished Documents/Alerts/certificate/audit work.
+Read the [current Sultan handoff](docs/handoff/2026-12-07-sultan-continuation.md)
+for remaining coding, known integration gaps and validation commands. This
+checkpoint has not passed final acceptance and is not ready for main.
 
 | Entry point                                                                                  | Purpose                                                                        |
 | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |

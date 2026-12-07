@@ -20,8 +20,10 @@ const ALL = [
   'Stocks',
   'Documents',
   'Alertes',
+  'Journal d’audit',
 ];
-const OPERATIONS = ALL.slice(1);
+// Pole managers and technicians: no dashboard and no audit journal.
+const OPERATIONS = ALL.slice(1, -1);
 const accounts = [
   {
     user: 'demo-equipment-director',

@@ -1,0 +1,1269 @@
+{
+  "date": "2026-12-07",
+  "note": "Compact operation log; compare before and after snapshots for exact field values. No secrets or private credentials.",
+  "operations": [
+    {
+      "operation": "create",
+      "slug": "baseline",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "notification",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "documents-ui",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "alerts-ui",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "audit-read",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "history",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "directory",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "inventory",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "purchase",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "local-runtime",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "acceptance",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "final-docs",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "delivery",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "k8s",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "metrics",
+      "result": {}
+    },
+    {
+      "operation": "create",
+      "slug": "scope",
+      "result": {}
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-58",
+      "result": {
+        "key": "SCRUM-58",
+        "status": "In Progress",
+        "commentId": "10058"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-59",
+      "result": {
+        "key": "SCRUM-59",
+        "status": "In Progress",
+        "commentId": "10064"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-60",
+      "result": {
+        "key": "SCRUM-60",
+        "status": "In Progress",
+        "commentId": "10057"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-61",
+      "result": {
+        "key": "SCRUM-61",
+        "status": "To Do",
+        "commentId": "10059"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-61",
+      "result": {
+        "status": "In Progress",
+        "message": "Issue SCRUM-61 transitioned successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-62",
+      "result": {
+        "key": "SCRUM-62",
+        "status": "To Do",
+        "commentId": "10060"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-62",
+      "result": {
+        "status": "In Progress",
+        "message": "Issue SCRUM-62 transitioned successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-63",
+      "result": {
+        "key": "SCRUM-63",
+        "status": "To Do",
+        "commentId": "10095"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-63",
+      "result": {
+        "status": "In Progress",
+        "message": "Issue SCRUM-63 transitioned successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-64",
+      "result": {
+        "key": "SCRUM-64",
+        "status": "To Do",
+        "commentId": "10063"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-64",
+      "result": {
+        "status": "In Progress",
+        "message": "Issue SCRUM-64 transitioned successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-65",
+      "result": {
+        "key": "SCRUM-65",
+        "status": "To Do",
+        "commentId": "10065"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-66",
+      "result": {
+        "key": "SCRUM-66",
+        "status": "In Progress",
+        "commentId": "10061"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-70",
+      "result": {
+        "key": "SCRUM-70",
+        "status": "Done",
+        "commentId": "10062"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-81",
+      "result": {
+        "key": "SCRUM-81",
+        "status": "In Progress",
+        "commentId": "10068"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-81",
+      "result": {
+        "status": "Done",
+        "message": "Issue SCRUM-81 transitioned successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-82",
+      "result": {
+        "key": "SCRUM-82",
+        "status": "In Review",
+        "commentId": "10099"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-82",
+      "result": {
+        "status": "To Do",
+        "message": "Issue SCRUM-82 transitioned and assigned to sprint 10 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-83",
+      "result": {
+        "key": "SCRUM-83",
+        "status": "In Review",
+        "commentId": "10077"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-83",
+      "result": {
+        "status": "Done",
+        "message": "Issue SCRUM-83 transitioned and assigned to sprint 10 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-85",
+      "result": {
+        "key": "SCRUM-85",
+        "status": "Done",
+        "commentId": "10100"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-85",
+      "result": {
+        "message": "Issue SCRUM-85 assigned to sprint 11 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-86",
+      "result": {
+        "key": "SCRUM-86",
+        "status": "In Review",
+        "commentId": "10101"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-86",
+      "result": {
+        "status": "To Do",
+        "message": "Issue SCRUM-86 transitioned and assigned to sprint 11 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-87",
+      "result": {
+        "key": "SCRUM-87",
+        "status": "Done",
+        "commentId": "10070"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-87",
+      "result": {
+        "status": "To Do",
+        "message": "Issue SCRUM-87 transitioned and assigned to sprint 11 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-89",
+      "result": {
+        "key": "SCRUM-89",
+        "status": "To Do",
+        "commentId": "10083"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-89",
+      "result": {
+        "status": "Done",
+        "message": "Issue SCRUM-89 transitioned and assigned to sprint 12 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-91",
+      "result": {
+        "key": "SCRUM-91",
+        "status": "Done",
+        "commentId": "10085"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-91",
+      "result": {
+        "message": "Issue SCRUM-91 assigned to sprint 12 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-92",
+      "result": {
+        "key": "SCRUM-92",
+        "status": "In Review",
+        "commentId": "10078"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-92",
+      "result": {
+        "status": "To Do",
+        "message": "Issue SCRUM-92 transitioned and assigned to sprint 14 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-93",
+      "result": {
+        "key": "SCRUM-93",
+        "status": "To Do",
+        "commentId": "10087"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-93",
+      "result": {
+        "message": "Issue SCRUM-93 assigned to sprint 14 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-94",
+      "result": {
+        "key": "SCRUM-94",
+        "status": "To Do",
+        "commentId": "10089"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-94",
+      "result": {
+        "message": "Issue SCRUM-94 assigned to sprint 14 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-96",
+      "result": {
+        "key": "SCRUM-96",
+        "status": "To Do",
+        "commentId": "10079"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-96",
+      "result": {
+        "message": "Issue SCRUM-96 assigned to sprint 14 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-97",
+      "result": {
+        "key": "SCRUM-97",
+        "status": "To Do",
+        "commentId": "10103"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-97",
+      "result": {
+        "message": "Issue SCRUM-97 assigned to sprint 9 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-98",
+      "result": {
+        "key": "SCRUM-98",
+        "status": "To Do",
+        "commentId": "10091"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-98",
+      "result": {
+        "message": "Issue SCRUM-98 assigned to sprint 9 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-99",
+      "result": {
+        "key": "SCRUM-99",
+        "status": "Done",
+        "commentId": "10104"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-99",
+      "result": {
+        "status": "To Do",
+        "message": "Issue SCRUM-99 transitioned and assigned to sprint 9 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-103",
+      "result": {
+        "key": "SCRUM-103",
+        "status": "In Progress",
+        "commentId": "10093"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-103",
+      "result": {
+        "status": "To Do",
+        "message": "Issue SCRUM-103 transitioned and assigned to sprint 13 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-104",
+      "result": {
+        "key": "SCRUM-104",
+        "status": "To Do",
+        "commentId": "10090"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-104",
+      "result": {
+        "message": "Issue SCRUM-104 assigned to sprint 15 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-105",
+      "result": {
+        "key": "SCRUM-105",
+        "status": "To Do",
+        "commentId": "10092"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-105",
+      "result": {
+        "message": "Issue SCRUM-105 assigned to sprint 14 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-106",
+      "result": {
+        "key": "SCRUM-106",
+        "status": "To Do",
+        "commentId": "10094"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-106",
+      "result": {
+        "message": "Issue SCRUM-106 assigned to sprint 12 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-121",
+      "result": {
+        "key": "SCRUM-121",
+        "status": "To Do",
+        "commentId": "10120"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-121",
+      "result": {
+        "message": "Issue SCRUM-121 assigned to sprint 16 successfully"
+      }
+    },
+    {
+      "operation": "edit",
+      "key": "SCRUM-125",
+      "result": {
+        "key": "SCRUM-125",
+        "status": "To Do",
+        "commentId": "10156"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-125",
+      "result": {
+        "message": "Issue SCRUM-125 assigned to sprint 9 successfully"
+      }
+    },
+    {
+      "operation": "exclude",
+      "key": "SCRUM-4",
+      "result": {
+        "key": "SCRUM-4",
+        "status": "To Do",
+        "commentId": "10003"
+      }
+    },
+    {
+      "operation": "backlog",
+      "key": "SCRUM-4",
+      "result": {
+        "message": "Issue SCRUM-4 assigned to the backlog of board 1 successfully"
+      }
+    },
+    {
+      "operation": "exclude",
+      "key": "SCRUM-6",
+      "result": {
+        "key": "SCRUM-6",
+        "status": "To Do",
+        "commentId": "10031"
+      }
+    },
+    {
+      "operation": "backlog",
+      "key": "SCRUM-6",
+      "result": {
+        "message": "Issue SCRUM-6 assigned to the backlog of board 1 successfully"
+      }
+    },
+    {
+      "operation": "exclude",
+      "key": "SCRUM-7",
+      "result": {
+        "key": "SCRUM-7",
+        "status": "To Do",
+        "commentId": "10030"
+      }
+    },
+    {
+      "operation": "backlog",
+      "key": "SCRUM-7",
+      "result": {
+        "message": "Issue SCRUM-7 assigned to the backlog of board 1 successfully"
+      }
+    },
+    {
+      "operation": "exclude",
+      "key": "SCRUM-8",
+      "result": {
+        "key": "SCRUM-8",
+        "status": "To Do",
+        "commentId": "10007"
+      }
+    },
+    {
+      "operation": "backlog",
+      "key": "SCRUM-8",
+      "result": {
+        "message": "Issue SCRUM-8 assigned to the backlog of board 1 successfully"
+      }
+    },
+    {
+      "operation": "exclude",
+      "key": "SCRUM-9",
+      "result": {
+        "key": "SCRUM-9",
+        "status": "To Do",
+        "commentId": "10008"
+      }
+    },
+    {
+      "operation": "backlog",
+      "key": "SCRUM-9",
+      "result": {
+        "message": "Issue SCRUM-9 assigned to the backlog of board 1 successfully"
+      }
+    },
+    {
+      "operation": "exclude",
+      "key": "SCRUM-10",
+      "result": {
+        "key": "SCRUM-10",
+        "status": "To Do",
+        "commentId": "10033"
+      }
+    },
+    {
+      "operation": "backlog",
+      "key": "SCRUM-10",
+      "result": {
+        "message": "Issue SCRUM-10 assigned to the backlog of board 1 successfully"
+      }
+    },
+    {
+      "operation": "exclude",
+      "key": "SCRUM-11",
+      "result": {
+        "key": "SCRUM-11",
+        "status": "To Do",
+        "commentId": "10035"
+      }
+    },
+    {
+      "operation": "backlog",
+      "key": "SCRUM-11",
+      "result": {
+        "message": "Issue SCRUM-11 assigned to the backlog of board 1 successfully"
+      }
+    },
+    {
+      "operation": "exclude",
+      "key": "SCRUM-12",
+      "result": {
+        "key": "SCRUM-12",
+        "status": "To Do",
+        "commentId": "10005"
+      }
+    },
+    {
+      "operation": "backlog",
+      "key": "SCRUM-12",
+      "result": {
+        "message": "Issue SCRUM-12 assigned to the backlog of board 1 successfully"
+      }
+    },
+    {
+      "operation": "exclude",
+      "key": "SCRUM-13",
+      "result": {
+        "key": "SCRUM-13",
+        "status": "To Do",
+        "commentId": "10006"
+      }
+    },
+    {
+      "operation": "backlog",
+      "key": "SCRUM-13",
+      "result": {
+        "message": "Issue SCRUM-13 assigned to the backlog of board 1 successfully"
+      }
+    },
+    {
+      "operation": "exclude",
+      "key": "SCRUM-14",
+      "result": {
+        "key": "SCRUM-14",
+        "status": "To Do",
+        "commentId": "10009"
+      }
+    },
+    {
+      "operation": "backlog",
+      "key": "SCRUM-14",
+      "result": {
+        "message": "Issue SCRUM-14 assigned to the backlog of board 1 successfully"
+      }
+    },
+    {
+      "operation": "exclude",
+      "key": "SCRUM-113",
+      "result": {
+        "key": "SCRUM-113",
+        "status": "Done",
+        "commentId": "10112"
+      }
+    },
+    {
+      "operation": "backlog",
+      "key": "SCRUM-113",
+      "result": {
+        "status": "To Do",
+        "message": "Issue SCRUM-113 transitioned and assigned to the backlog of board 1 successfully"
+      }
+    },
+    {
+      "operation": "exclude",
+      "key": "SCRUM-114",
+      "result": {
+        "key": "SCRUM-114",
+        "status": "In Review",
+        "commentId": "10113"
+      }
+    },
+    {
+      "operation": "backlog",
+      "key": "SCRUM-114",
+      "result": {
+        "status": "To Do",
+        "message": "Issue SCRUM-114 transitioned and assigned to the backlog of board 1 successfully"
+      }
+    },
+    {
+      "operation": "exclude",
+      "key": "SCRUM-118",
+      "result": {
+        "key": "SCRUM-118",
+        "status": "To Do",
+        "commentId": "10117"
+      }
+    },
+    {
+      "operation": "backlog",
+      "key": "SCRUM-118",
+      "result": {
+        "message": "Issue SCRUM-118 assigned to the backlog of board 1 successfully"
+      }
+    },
+    {
+      "operation": "exclude",
+      "key": "SCRUM-119",
+      "result": {
+        "key": "SCRUM-119",
+        "status": "To Do",
+        "commentId": "10118"
+      }
+    },
+    {
+      "operation": "backlog",
+      "key": "SCRUM-119",
+      "result": {
+        "message": "Issue SCRUM-119 assigned to the backlog of board 1 successfully"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-139",
+      "result": {
+        "status": "In Progress",
+        "message": "Issue SCRUM-139 transitioned successfully"
+      }
+    },
+    {
+      "operation": "parent",
+      "key": "SCRUM-136",
+      "result": {
+        "key": "SCRUM-136",
+        "status": "Done",
+        "commentId": "10167"
+      }
+    },
+    {
+      "operation": "parent",
+      "key": "SCRUM-137",
+      "result": {
+        "key": "SCRUM-137",
+        "status": "Done",
+        "commentId": "10168"
+      }
+    },
+    {
+      "operation": "comment",
+      "key": "SCRUM-139",
+      "result": {
+        "message": "Comment added to SCRUM-139 successfully",
+        "commentId": "10236"
+      }
+    },
+    {
+      "operation": "comment",
+      "key": "SCRUM-67",
+      "result": {
+        "message": "Comment added to SCRUM-67 successfully",
+        "commentId": "10237"
+      }
+    },
+    {
+      "operation": "comment",
+      "key": "SCRUM-79",
+      "result": {
+        "message": "Comment added to SCRUM-79 successfully",
+        "commentId": "10238"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 139,
+      "after": 92,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 139,
+      "after": 140,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 92,
+      "after": 141,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 92,
+      "after": 86,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 92,
+      "after": 106,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 92,
+      "after": 148,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 140,
+      "after": 142,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 140,
+      "after": 94,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 140,
+      "after": 148,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 148,
+      "after": 149,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 141,
+      "after": 149,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 142,
+      "after": 149,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 86,
+      "after": 149,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 143,
+      "after": 149,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 144,
+      "after": 93,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 144,
+      "after": 96,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 93,
+      "after": 105,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 97,
+      "after": 98,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 148,
+      "after": 97,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 148,
+      "after": 101,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 148,
+      "after": 103,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 149,
+      "after": 150,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 101,
+      "after": 150,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 99,
+      "after": 150,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 103,
+      "after": 150,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 154,
+      "after": 146,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 154,
+      "after": 147,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "link",
+      "before": 154,
+      "after": 152,
+      "result": {
+        "message": "Issue link created"
+      }
+    },
+    {
+      "operation": "sprint-goal",
+      "sprintId": 16,
+      "result": {
+        "commentId": 16
+      }
+    },
+    {
+      "operation": "sprint-goal",
+      "sprintId": 15,
+      "result": {
+        "commentId": 15
+      }
+    },
+    {
+      "operation": "sprint-goal",
+      "sprintId": 10,
+      "result": {
+        "commentId": 10
+      }
+    },
+    {
+      "operation": "sprint-goal",
+      "sprintId": 11,
+      "result": {
+        "commentId": 11
+      }
+    },
+    {
+      "operation": "sprint-goal",
+      "sprintId": 12,
+      "result": {
+        "commentId": 12
+      }
+    },
+    {
+      "operation": "sprint-goal",
+      "sprintId": 14,
+      "result": {
+        "commentId": 14
+      }
+    },
+    {
+      "operation": "sprint-goal",
+      "sprintId": 9,
+      "result": {
+        "commentId": 9
+      }
+    },
+    {
+      "operation": "sprint-goal",
+      "sprintId": 13,
+      "result": {
+        "commentId": 13
+      }
+    },
+    {
+      "operation": "rank-before",
+      "key": "SCRUM-92",
+      "before": "SCRUM-140",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-before",
+      "key": "SCRUM-140",
+      "before": "SCRUM-141",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-before",
+      "key": "SCRUM-141",
+      "before": "SCRUM-142",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-before",
+      "key": "SCRUM-142",
+      "before": "SCRUM-144",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-before",
+      "key": "SCRUM-144",
+      "before": "SCRUM-93",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-before",
+      "key": "SCRUM-93",
+      "before": "SCRUM-96",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-before",
+      "key": "SCRUM-139",
+      "before": "SCRUM-148",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-before",
+      "key": "SCRUM-148",
+      "before": "SCRUM-151",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-before",
+      "key": "SCRUM-151",
+      "before": "SCRUM-121",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-final",
+      "key": "SCRUM-93",
+      "before": "SCRUM-96",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-final",
+      "key": "SCRUM-144",
+      "before": "SCRUM-93",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-final",
+      "key": "SCRUM-142",
+      "before": "SCRUM-144",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-final",
+      "key": "SCRUM-141",
+      "before": "SCRUM-142",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-final",
+      "key": "SCRUM-140",
+      "before": "SCRUM-141",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-final",
+      "key": "SCRUM-92",
+      "before": "SCRUM-140",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-final",
+      "key": "SCRUM-151",
+      "before": "SCRUM-121",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-final",
+      "key": "SCRUM-148",
+      "before": "SCRUM-151",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "rank-final",
+      "key": "SCRUM-139",
+      "before": "SCRUM-148",
+      "result": {
+        "ranked": true
+      }
+    },
+    {
+      "operation": "comment",
+      "key": "SCRUM-138",
+      "result": {
+        "message": "Comment added to SCRUM-138 successfully",
+        "commentId": "10239"
+      }
+    },
+    {
+      "operation": "transition",
+      "key": "SCRUM-138",
+      "result": {
+        "status": "Done",
+        "message": "Issue SCRUM-138 transitioned successfully"
+      }
+    }
+  ]
+}

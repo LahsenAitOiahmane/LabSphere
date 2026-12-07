@@ -1,3 +1,5 @@
+import { DocumentsWorkspace } from './DocumentsWorkspace';
+import { NotificationsWorkspace } from './NotificationsWorkspace';
 import { useState } from 'react';
 import {
   Bell,
@@ -53,7 +55,7 @@ const LABELS: Record<string, string> = {
 };
 const label = (value: string) => LABELS[value] ?? value;
 
-export function DocumentsPage() {
+function DemoDocumentsPage() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const [status, setStatus] = useState('');
@@ -231,7 +233,7 @@ export function DocumentsPage() {
   );
 }
 
-export function NotificationsPage() {
+function DemoNotificationsPage() {
   const [severity, setSeverity] = useState('');
   const [onlyUnread, setOnlyUnread] = useState(false);
   const [read, setRead] = useState(
@@ -397,4 +399,11 @@ export function NotificationsPage() {
       </section>
     </div>
   );
+}
+
+export function DocumentsPage({ demo = false }: { demo?: boolean }) {
+  return demo ? <DemoDocumentsPage /> : <DocumentsWorkspace />;
+}
+export function NotificationsPage({ demo = false }: { demo?: boolean }) {
+  return demo ? <DemoNotificationsPage /> : <NotificationsWorkspace />;
 }

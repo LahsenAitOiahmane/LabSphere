@@ -1,0 +1,132 @@
+openapi: 3.1.0
+info:
+  title: LabSphere notification-service
+  version: 1.0.0
+  description: >
+    In-app alerts and e-mail preferences (SCRUM-94). Every endpoint requires a Keycloak JWT.
+    Alerts are raised from other services' domain events (plan deadlines, critical breakdowns,
+    non-conformities, low stock, expiring lots) by an internal consumer, exactly once per event;
+    events can never be submitted over this API. Pole alerts are visible to members of the pole,
+    QUALITE and DIRECTEUR; laboratory-wide alerts (stock) to every platform role; outside the
+    scope 404. Acknowledgement: RESPONSABLE_POLE of the pole, QUALITE, DIRECTEUR, with If-Match.
+    E-mail opt-in uses the verified address of the caller's account (never an address from the
+    request) and is open to TECHNICIEN, RESPONSABLE_POLE, QUALITE and DIRECTEUR. Errors are
+    application/problem+json (RFC 7807).
+security:
+  - bearer: []
+paths:
+  /api/v1/alerts:
+    get:
+      summary: Alerts visible to the caller, open and red first
+      parameters:
+        - {name: status, in: query, schema: {$ref: '#/components/schemas/AlertStatus'}}
+        - {name: level, in: query, schema: {$ref: '#/components/schemas/AlertLevel'}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses: {'200': {description: Page of alerts, content: {application/json: {schema: {$ref: '#/components/schemas/AlertPage'}}}}}
+  /api/v1/alerts/{id}:
+    get:
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses: {'200': {description: Alert, content: {application/json: {schema: {$ref: '#/components/schemas/Alert'}}}}, '404': {$ref: '#/components/responses/Problem'}}
+  /api/v1/alerts/{id}/acknowledgement:
+    post:
+      parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IfMatch'}]
+      responses: {'200': {description: Acknowledged alert}, '403': {$ref: '#/components/responses/Problem'}, '409': {$ref: '#/components/responses/Problem'}}
+  /api/v1/notification-preferences:
+    get:
+      responses: {'200': {description: Current preferences, content: {application/json: {schema: {$ref: '#/components/schemas/Preferences'}}}}}
+    put:
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/PreferencesRequest'}}}}
+      responses: {'200': {description: Updated preferences}, '400': {$ref: '#/components/responses/Problem'}, '403': {$ref: '#/components/responses/Problem'}}
+  /api/v1/audit/notification:
+    get:
+      summary: Read-only audit of notification changes (DIRECTEUR or QUALITE)
+      parameters:
+        - {name: actor, in: query, schema: {type: string, maxLength: 255}}
+        - {name: action, in: query, schema: {type: string, maxLength: 40}}
+        - {name: entityId, in: query, schema: {type: integer, format: int64}}
+        - {name: from, in: query, schema: {type: string, format: date-time}}
+        - {name: until, in: query, schema: {type: string, format: date-time}}
+        - {name: snapshot, in: query, description: Value returned by page 1; keeps later pages stable, schema: {type: integer, format: int64, minimum: 0}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}}
+        - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200': {description: One page of audit entries, content: {application/json: {schema: {$ref: '#/components/schemas/AuditPage'}}}}
+        '400': {description: Invalid filters}
+        '403': {description: Not DIRECTEUR or QUALITE}
+  /api/v1/notification-preferences/digest:
+    get:
+      summary: Weekly e-mail digest preference of the caller
+      responses: {'200': {description: Current preference, content: {application/json: {schema: {$ref: '#/components/schemas/DigestPreference'}}}}}
+    put:
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/DigestPreference'}}}}
+      responses: {'200': {description: Updated preference, content: {application/json: {schema: {$ref: '#/components/schemas/DigestPreference'}}}}, '400': {$ref: '#/components/responses/Problem'}}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    Id: {name: id, in: path, required: true, schema: {type: integer, minimum: 1}}
+    IfMatch: {name: If-Match, in: header, required: true, schema: {type: string}, description: 'Numeric ETag, e.g. "0"'}
+  responses:
+    Problem: {description: RFC 7807 problem, content: {application/problem+json: {schema: {type: object}}}}
+  schemas:
+    AlertType: {type: string, enum: [ETALONNAGE_J30, ETALONNAGE_EXPIRE, MAINTENANCE_J30, MAINTENANCE_DEPASSEE, STOCK_FAIBLE, STOCK_CRITIQUE, PEREMPTION_PROCHE, PEREMPTION_DEPASSEE, PANNE, NON_CONFORMITE]}
+    AlertLevel: {type: string, enum: [ORANGE, ROUGE]}
+    AlertStatus: {type: string, enum: [OUVERTE, ACQUITTEE]}
+    Alert:
+      type: object
+      properties:
+        id: {type: integer}
+        type: {$ref: '#/components/schemas/AlertType'}
+        level: {$ref: '#/components/schemas/AlertLevel'}
+        pole: {type: [string, 'null'], description: Null for laboratory-wide alerts}
+        entityType: {type: string}
+        entityId: {type: integer}
+        message: {type: string}
+        status: {$ref: '#/components/schemas/AlertStatus'}
+        acknowledgedBy: {type: [string, 'null']}
+        acknowledgedAt: {type: [string, 'null'], format: date-time}
+        version: {type: integer, description: Optimistic version, also the ETag}
+        createdAt: {type: string, format: date-time}
+    AlertPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Alert'}}
+        total: {type: integer}
+        page: {type: integer}
+        size: {type: integer}
+    PreferencesRequest:
+      type: object
+      required: [email]
+      properties:
+        email: {type: boolean}
+    Preferences:
+      type: object
+      properties:
+        email: {type: boolean}
+        address: {type: [string, 'null']}
+    AuditEntry:
+      type: object
+      properties:
+        id: {type: integer, format: int64}
+        service: {type: string}
+        entityType: {type: string}
+        entityId: {type: integer, format: int64}
+        action: {type: string}
+        actor: {type: string}
+        occurredAt: {type: string, format: date-time}
+        before: {description: State before the change, or null}
+        after: {description: State after the change, or null}
+    AuditPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AuditEntry'}}
+        total: {type: integer, format: int64}
+        page: {type: integer}
+        size: {type: integer}
+        snapshot: {type: integer, format: int64}
+    DigestPreference:
+      type: object
+      required: [weeklyDigest]
+      properties:
+        weeklyDigest: {type: boolean}

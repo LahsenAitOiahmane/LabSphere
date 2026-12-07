@@ -63,7 +63,6 @@ export const arCalibration: Record<string, string> = {
   'Décidé par': 'قرّره',
   'Décidé le': 'تاريخ القرار',
   Certificat: 'الشهادة',
-  'Document #{certificateDocumentId}': 'الوثيقة رقم {certificateDocumentId}',
   'Non rattaché': 'غير مرتبط',
   Remarques: 'ملاحظات',
   Mesures: 'القياسات',
@@ -103,10 +102,6 @@ export const arCalibration: Record<string, string> = {
   'Enregistrer les mesures': 'حفظ القياسات',
   Annuler: 'إلغاء',
   'Étalonnage soumis au contrôle qualité.': 'عُرضت المعايرة على مراقبة الجودة.',
-  'Identifiant du certificat (service Documents)':
-    'معرّف الشهادة (خدمة الوثائق)',
-  'Le contrat Documents n’est pas encore publié : saisissez l’identifiant d’un document existant.':
-    'عقد خدمة الوثائق لم يُنشر بعد: أدخل معرّف وثيقة موجودة.',
   Soumettre: 'إرسال',
   'Signature de décision': 'توقيع القرار',
   'Vérification…': 'جارٍ التحقق…',

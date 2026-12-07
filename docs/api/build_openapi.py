@@ -24,6 +24,8 @@ SERVICES = [
     ("Maintenance", "maintenance", "Maintenance"),
     ("Étalonnages et qualité", "calibration", "Calibration"),
     ("Stocks", "stock", "Stock"),
+    ("Documents", "document", "Document"),
+    ("Alertes et notifications", "notification", "Notification"),
 ]
 SECTIONS = ("parameters", "responses", "schemas")
 METHODS = ("get", "put", "post", "delete", "patch")

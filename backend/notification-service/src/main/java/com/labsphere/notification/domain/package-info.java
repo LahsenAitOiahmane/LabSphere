@@ -1,2 +1,2 @@
-/** Pure domain model: no Spring, persistence, or transport dependencies. */
+/** Alert rules and delivery policy. */
 package com.labsphere.notification.domain;

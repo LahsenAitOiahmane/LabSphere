@@ -25,6 +25,7 @@ export type AppModule =
   | 'stock'
   | 'document'
   | 'notification'
+  | 'audit'
   | 'health';
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -70,6 +71,7 @@ export const MODULE_ACCESS: Record<AppModule, Role[]> = {
   stock: OPERATIONS,
   document: ALL,
   notification: ALL,
+  audit: ['DIRECTEUR', 'QUALITE'],
   health: ['DIRECTEUR'],
 };
 

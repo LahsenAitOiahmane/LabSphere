@@ -126,6 +126,7 @@ describe('menu by role', () => {
       'Stocks',
       'Documents',
       'Alertes',
+      'Journal d’audit',
     ]);
     expect(
       screen.getByRole('link', { name: 'Santé de la plateforme' }),
@@ -277,7 +278,7 @@ describe('demonstration mode', () => {
     expect(
       screen.getByRole('heading', { name: 'Recherche des équipements' }),
     ).toBeInTheDocument();
-    expect(menu()).toHaveLength(7);
+    expect(menu()).toHaveLength(8);
     fireEvent.click(screen.getByRole('button', { name: 'Stocks' }));
     expect(window.location.search).toContain('demo=true');
     fireEvent.click(

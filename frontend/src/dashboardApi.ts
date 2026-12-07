@@ -1,3 +1,4 @@
+import { allPages } from './pagination';
 import {
   listCalibrationPlans,
   listCalibrations,
@@ -19,14 +20,13 @@ import { t } from './i18n';
 /**
  * Live dashboard figures (SCRUM-95), computed in the browser from the list
  * contracts the gateway already exposes. There is no aggregation endpoint yet,
- * so each source is read once (100 newest rows at most) and every limit is
- * reported: a source that fails is listed in `unavailable`, a source holding
- * more than 100 rows sets `truncated`. The API stays authoritative for roles
+ * so list sources are exhausted page by page. A failed or changing source is
+ * listed in `unavailable`, never presented as an exact complete aggregate.
+ * The API stays authoritative for roles
  * and poles: a user only ever aggregates what the services return to them.
  */
 
 const PAGE_SIZE = 100;
-const MAX_POLES = 12;
 const MAX_PRIORITIES = 8;
 const DAY = 86_400_000;
 const FLEET_STATES = [
@@ -64,9 +64,7 @@ export async function loadDashboard(
 ): Promise<DashboardData> {
   const months = lastTwelveMonths(now);
   const catalog = await references('poles', signal);
-  const poles = catalog
-    .slice(0, MAX_POLES)
-    .map(({ code, name }) => ({ code, name }));
+  const poles = catalog.map(({ code, name }) => ({ code, name }));
   const records: Record<string, PoleRecord> = Object.fromEntries(
     poles.map(({ code }) => [code, emptyRecord(months.length)]),
   );
@@ -91,12 +89,35 @@ export async function loadDashboard(
           ),
         ),
       ),
-      settle(listInterventions({ size: PAGE_SIZE }, signal)),
-      settle(listCalibrations({ size: PAGE_SIZE }, signal)),
       settle(
-        listCalibrationPlans({ dueWithinDays: 30, size: PAGE_SIZE }, signal),
+        allPages(
+          (page) => listInterventions({ page, size: PAGE_SIZE }, signal),
+          signal,
+        ),
       ),
-      settle(listProducts({ belowMinimum: true, size: PAGE_SIZE }, signal)),
+      settle(
+        allPages(
+          (page) => listCalibrations({ page, size: PAGE_SIZE }, signal),
+          signal,
+        ),
+      ),
+      settle(
+        allPages(
+          (page) =>
+            listCalibrationPlans(
+              { page, dueWithinDays: 30, size: PAGE_SIZE },
+              signal,
+            ),
+          signal,
+        ),
+      ),
+      settle(
+        allPages(
+          (page) =>
+            listProducts({ page, belowMinimum: true, size: PAGE_SIZE }, signal),
+          signal,
+        ),
+      ),
       settle(expiringLots(30, signal)),
     ]);
 
@@ -152,11 +173,9 @@ export async function loadDashboard(
       expiring ?? [],
     ),
     unavailable,
-    truncated:
-      catalog.length > MAX_POLES ||
-      [interventions, calibrations, plans, lowStock].some(
-        (page) => page !== null && page.total > page.items.length,
-      ),
+    truncated: [interventions, calibrations, plans, lowStock].some(
+      (page) => page !== null && page.total > page.items.length,
+    ),
   };
 }
 

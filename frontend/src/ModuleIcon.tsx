@@ -4,6 +4,7 @@ import {
   Bell,
   Boxes,
   ChartNoAxesCombined,
+  ClipboardList,
   FileText,
   LayoutDashboard,
   Microscope,
@@ -21,6 +22,7 @@ export const moduleIcons: Record<string, LucideIcon> = {
   stock: Boxes,
   document: FileText,
   notification: Bell,
+  audit: ClipboardList,
   health: Activity,
 };
 

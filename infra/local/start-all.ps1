@@ -5,7 +5,7 @@
       powershell -ExecutionPolicy Bypass -File infra/local/start-all.ps1
 
   Étapes : Docker Desktop -> PostgreSQL/Keycloak/RabbitMQ/Redis -> gateway et
-  4 services Java -> site (Vite). Aucun mot de passe n'est affiché ni copié.
+  6 services Java -> site (Vite). Aucun mot de passe n'est affiché ni copié.
   Les journaux sont écrits dans .labsphere-local/logs (dossier ignoré par Git).
 #>
 param(
@@ -40,7 +40,7 @@ if (-not (DockerUp)) {
   if (-not (Test-Path $exe)) { $exe = Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe' }
   if (-not (Test-Path $exe)) { throw 'Docker Desktop est introuvable : installez-le ou lancez-le à la main.' }
   Write-Host '    Lancement de Docker Desktop (1 à 2 minutes)...'
-  Start-Process $exe
+  Start-Process $exe -WindowStyle Hidden
   WaitFor 'Docker' { DockerUp } 240
 } else {
   Write-Host '    Docker : déjà démarré' -ForegroundColor Green
@@ -48,7 +48,7 @@ if (-not (DockerUp)) {
 
 # 1 bis. Ports de LabSphere libres ? -----------------------------------------
 # D'autres projets Docker (redémarrés automatiquement) peuvent occuper 8080/8081.
-$blocked = foreach ($port in 5173, 8080, 8081, 8082, 8083, 8084, 8085) {
+$blocked = foreach ($port in 5173, 8080, 8081, 8082, 8083, 8084, 8085, 8086, 8087, 1025, 8025) {
   docker ps --format '{{.Names}} {{.Ports}}' |
     Where-Object { $_ -notlike 'labsphere-local*' -and $_ -match "[:\]]$port->" } |
     ForEach-Object { [pscustomobject]@{ Port = $port; Name = ($_ -split ' ')[0] } }
@@ -75,13 +75,15 @@ $services = @(
   @{ name = 'maintenance-service'; port = 8083; secrets = 'MAINTENANCE_SECRETS_DIR' },
   @{ name = 'calibration-service'; port = 8084; secrets = 'CALIBRATION_SECRETS_DIR' },
   @{ name = 'stock-service';       port = 8085; secrets = 'STOCK_SECRETS_DIR' },
+  @{ name = 'document-service';    port = 8086; secrets = 'DOCUMENT_SECRETS_DIR' },
+  @{ name = 'notification-service'; port = 8087; secrets = 'NOTIFICATION_SECRETS_DIR' },
   @{ name = 'api-gateway';         port = 8080; secrets = $null }
 )
 
 $missing = $services | Where-Object { -not (Test-Path "backend/$($_.name)/target/$($_.name)-0.1.0-SNAPSHOT.jar") }
 if ($Build -or $missing) {
   Write-Host '    Compilation Maven (quelques minutes)...'
-  .\mvnw.cmd -B -ntp -q -DskipTests -pl backend/api-gateway,backend/equipment-service,backend/maintenance-service,backend/calibration-service,backend/stock-service -am package
+  .\mvnw.cmd -B -ntp -q -DskipTests -pl backend/api-gateway,backend/equipment-service,backend/maintenance-service,backend/calibration-service,backend/stock-service,backend/document-service,backend/notification-service -am package
   if ($LASTEXITCODE -ne 0) { throw 'La compilation Maven a échoué.' }
 }
 
@@ -90,9 +92,24 @@ $secretDir = ((Resolve-Path ".labsphere-local\$Project\secrets").Path -replace '
 
 # Panne -> stock : la maintenance publie « pièce utilisée » dans RabbitMQ et le
 # stock la décompte. Même configuration que la CI (infra/local/ci_piece_used.py).
-py -3 infra/compose/rabbitmq/provision_piece_used.py --project $Project
+py -3 infra/compose/rabbitmq/provision_alerts.py --project $Project
 if ($LASTEXITCODE -ne 0) { throw 'La file RabbitMQ « pièce utilisée » ne peut pas être préparée.' }
 $env:PIECE_USED_DELIVERY_ENABLED = 'true'
+$env:NOTIFICATION_DELIVERY_ENABLED = 'true'
+$env:SPRING_MAIL_HOST = '127.0.0.1'
+$env:SPRING_MAIL_PORT = '1025'
+$env:SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE = 'false'
+$env:SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED = 'false'
+$env:NOTIFICATION_MAIL_ENABLED = 'true'
+$env:NOTIFICATION_MAIL_FROM = 'labsphere@development.invalid'
+$env:DOCUMENT_STORAGE_DIR = Join-Path $repo ".labsphere-local\$Project\documents"
+if (-not (Listening 1025)) {
+  $smtpScript = Join-Path $repo 'infra/local/smtp_capture.py'
+  Start-Process -FilePath python -WorkingDirectory $repo -WindowStyle Hidden `
+    -ArgumentList '-B', ('"' + $smtpScript + '"'), '--project', $Project `
+    -RedirectStandardOutput "$logs\smtp.log" -RedirectStandardError "$logs\smtp.err.log"
+  WaitFor 'SMTP de capture local' { Listening 1025 } 30
+}
 $env:RABBITMQ_HOST = '127.0.0.1'
 
 foreach ($svc in $services) {
@@ -102,7 +119,7 @@ foreach ($svc in $services) {
 foreach ($svc in $services) {
   if (Listening $svc.port) { Write-Host "    $($svc.name) : déjà démarré" -ForegroundColor Green; continue }
   Start-Process -FilePath java -WorkingDirectory $repo -WindowStyle Hidden `
-    -ArgumentList '-Xmx320m', '-jar', "backend/$($svc.name)/target/$($svc.name)-0.1.0-SNAPSHOT.jar", '--server.address=127.0.0.1' `
+    -ArgumentList '-Xmx320m', '-jar', ('"' + (Join-Path $repo "backend/$($svc.name)/target/$($svc.name)-0.1.0-SNAPSHOT.jar") + '"'), '--server.address=127.0.0.1' `
     -RedirectStandardOutput "$logs\$($svc.name).log" -RedirectStandardError "$logs\$($svc.name).err.log"
 }
 foreach ($svc in $services) {
@@ -133,6 +150,7 @@ if (Listening 5173) {
 Set-Location $repo
 
 Write-Host "`nTout est prêt : http://localhost:5173" -ForegroundColor Green
+Write-Host "Courrier de test (jamais envoyé) : http://127.0.0.1:8025"
 Write-Host "Comptes de test : demo-equipment-director, demo-quality, demo-pole-manager, demo-equipment-technician, demo-user"
 Write-Host "Mots de passe : .labsphere-local\$Project\equipment-demo\<compte>_password"
 Write-Host "Pour tout arrêter : powershell -ExecutionPolicy Bypass -File infra/local/stop-all.ps1"

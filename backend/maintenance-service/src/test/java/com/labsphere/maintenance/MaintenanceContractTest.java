@@ -2,6 +2,7 @@ package com.labsphere.maintenance;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.labsphere.maintenance.adapter.in.web.AuditController;
 import com.labsphere.maintenance.adapter.in.web.InterventionDtos;
 import com.labsphere.maintenance.adapter.in.web.PlanController;
 import com.labsphere.maintenance.domain.Criticality;
@@ -37,6 +38,10 @@ class MaintenanceContractTest {
       assertEnum(schemas, "InterventionType", InterventionType.values());
       assertEnum(schemas, "Criticality", Criticality.values());
       Map<?, ?> paths = (Map<?, ?>) spec.get("paths");
+      // Read-only audit route, checked against the controller records.
+      assertThat(paths.containsKey("/api/v1/audit/maintenance")).isTrue();
+      assertProperties(schemas, "AuditEntry", AuditController.Entry.class);
+      assertProperties(schemas, "AuditPage", AuditController.Page.class);
       assertThat(keys((Map<?, ?>) paths.get("/api/v1/interventions"))).contains("get", "post");
       assertThat(keys((Map<?, ?>) paths.get("/api/v1/maintenance-plans/{id}")))
           .contains("get", "put", "delete");

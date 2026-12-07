@@ -53,7 +53,7 @@ async function frenchLeftovers(page) {
         const element = node.parentElement;
         if (
           !element ||
-          element.closest('script,style,code,kbd,.language-switch')
+          element.closest('script,style,code,kbd,.language-switch,[lang="fr"]')
         )
           continue;
         // Test records created by the other journeys keep their French text.

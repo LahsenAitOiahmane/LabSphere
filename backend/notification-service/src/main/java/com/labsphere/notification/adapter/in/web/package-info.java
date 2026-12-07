@@ -1,2 +1,2 @@
-/** Reserved boundary for the adapter.in.web layer; no business implementation yet. */
+/** Adapter: in/web. */
 package com.labsphere.notification.adapter.in.web;

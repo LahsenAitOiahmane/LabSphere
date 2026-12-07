@@ -4,7 +4,7 @@ import { DocumentsPage, NotificationsPage } from './DocumentsPage';
 
 describe('DocumentsPage mock', () => {
   it('labels the screen as fictitious and filters the local fixtures', () => {
-    render(<DocumentsPage />);
+    render(<DocumentsPage demo />);
     expect(
       screen.getByText(/Documents · maquette explicitement fictive/),
     ).toBeInTheDocument();
@@ -18,7 +18,7 @@ describe('DocumentsPage mock', () => {
   });
 
   it('shows the empty state and resets every filter', () => {
-    render(<DocumentsPage />);
+    render(<DocumentsPage demo />);
     fireEvent.change(screen.getByLabelText('Recherche'), {
       target: { value: 'introuvable' },
     });
@@ -36,7 +36,7 @@ describe('DocumentsPage mock', () => {
   });
 
   it('combines category and status filters', () => {
-    render(<DocumentsPage />);
+    render(<DocumentsPage demo />);
     fireEvent.change(screen.getByLabelText('Catégorie'), {
       target: { value: 'Rapport' },
     });
@@ -57,7 +57,7 @@ describe('DocumentsPage mock', () => {
 
 describe('NotificationsPage mock', () => {
   it('labels alerts as local and toggles read state', () => {
-    render(<NotificationsPage />);
+    render(<NotificationsPage demo />);
     expect(
       screen.getByText(/Alertes · maquette explicitement fictive/),
     ).toBeInTheDocument();
@@ -74,7 +74,7 @@ describe('NotificationsPage mock', () => {
   });
 
   it('filters unread alerts and resets the empty view', () => {
-    render(<NotificationsPage />);
+    render(<NotificationsPage demo />);
     fireEvent.change(screen.getByLabelText('Gravité'), {
       target: { value: 'Information' },
     });
