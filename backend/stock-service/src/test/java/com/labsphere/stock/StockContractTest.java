@@ -2,6 +2,7 @@ package com.labsphere.stock;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.labsphere.stock.adapter.in.web.AuditController;
 import com.labsphere.stock.adapter.in.web.StockDtos;
 import com.labsphere.stock.domain.Movement;
 import com.labsphere.stock.domain.ProductDetails;
@@ -36,6 +37,10 @@ class StockContractTest {
       assertEnum(schemas, "StockLevel", StockLevel.values());
       assertEnum(schemas, "MovementType", Movement.Type.values());
       Map<?, ?> paths = (Map<?, ?>) spec.get("paths");
+      // Read-only audit route, checked against the controller records.
+      assertThat(paths.containsKey("/api/v1/audit/stock")).isTrue();
+      assertProperties(schemas, "AuditEntry", AuditController.Entry.class);
+      assertProperties(schemas, "AuditPage", AuditController.Page.class);
       for (String path :
           List.of(
               "/api/v1/stock-products/{id}/receipts",

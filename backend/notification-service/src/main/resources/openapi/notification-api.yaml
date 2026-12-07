@@ -38,6 +38,29 @@ paths:
     put:
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/PreferencesRequest'}}}}
       responses: {'200': {description: Updated preferences}, '400': {$ref: '#/components/responses/Problem'}, '403': {$ref: '#/components/responses/Problem'}}
+  /api/v1/audit/notification:
+    get:
+      summary: Read-only audit of notification changes (DIRECTEUR or QUALITE)
+      parameters:
+        - {name: actor, in: query, schema: {type: string, maxLength: 255}}
+        - {name: action, in: query, schema: {type: string, maxLength: 40}}
+        - {name: entityId, in: query, schema: {type: integer, format: int64}}
+        - {name: from, in: query, schema: {type: string, format: date-time}}
+        - {name: until, in: query, schema: {type: string, format: date-time}}
+        - {name: snapshot, in: query, description: Value returned by page 1; keeps later pages stable, schema: {type: integer, format: int64, minimum: 0}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}}
+        - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200': {description: One page of audit entries, content: {application/json: {schema: {$ref: '#/components/schemas/AuditPage'}}}}
+        '400': {description: Invalid filters}
+        '403': {description: Not DIRECTEUR or QUALITE}
+  /api/v1/notification-preferences/digest:
+    get:
+      summary: Weekly e-mail digest preference of the caller
+      responses: {'200': {description: Current preference, content: {application/json: {schema: {$ref: '#/components/schemas/DigestPreference'}}}}}
+    put:
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/DigestPreference'}}}}
+      responses: {'200': {description: Updated preference, content: {application/json: {schema: {$ref: '#/components/schemas/DigestPreference'}}}}, '400': {$ref: '#/components/responses/Problem'}}
 components:
   securitySchemes:
     bearer: {type: http, scheme: bearer, bearerFormat: JWT}
@@ -82,3 +105,28 @@ components:
       properties:
         email: {type: boolean}
         address: {type: [string, 'null']}
+    AuditEntry:
+      type: object
+      properties:
+        id: {type: integer, format: int64}
+        service: {type: string}
+        entityType: {type: string}
+        entityId: {type: integer, format: int64}
+        action: {type: string}
+        actor: {type: string}
+        occurredAt: {type: string, format: date-time}
+        before: {description: State before the change, or null}
+        after: {description: State after the change, or null}
+    AuditPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AuditEntry'}}
+        total: {type: integer, format: int64}
+        page: {type: integer}
+        size: {type: integer}
+        snapshot: {type: integer, format: int64}
+    DigestPreference:
+      type: object
+      required: [weeklyDigest]
+      properties:
+        weeklyDigest: {type: boolean}

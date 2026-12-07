@@ -152,12 +152,12 @@ public class DocumentService {
         .toList();
   }
 
+  @SuppressFBWarnings(
+      value = "EI_EXPOSE_REP",
+      justification = "Download owns its per-request bytes.")
   public record Download(Version metadata, byte[] bytes) {}
 
   @Transactional(readOnly = true)
-  @SuppressFBWarnings(
-      value = {"EI_EXPOSE_REP", "EI_EXPOSE_REP2"},
-      justification = "Download owns its per-request bytes.")
   public Download download(long id, Integer version, DocumentActor actor) {
     DocumentEntry entry = get(id, actor);
     var item =

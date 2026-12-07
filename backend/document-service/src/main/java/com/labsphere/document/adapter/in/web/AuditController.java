@@ -1,8 +1,10 @@
 package com.labsphere.document.adapter.in.web;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -16,6 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /** Read-only access to this service's immutable audit; no cross-schema query or mutation route. */
 @RestController
+@SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed collaborators.")
 public class AuditController {
   public record Entry(
       long id,
@@ -65,10 +68,12 @@ public class AuditController {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid audit filters");
     long cutoff =
         snapshot == null
-            ? jdbc.queryForObject(
-                "SELECT coalesce(max(id),0) FROM document.audit_entries",
-                new MapSqlParameterSource(),
-                Long.class)
+            ? Objects.requireNonNullElse(
+                jdbc.queryForObject(
+                    "SELECT coalesce(max(id),0) FROM document.audit_entries",
+                    new MapSqlParameterSource(),
+                    Long.class),
+                0L)
             : snapshot;
     var params =
         new MapSqlParameterSource()
@@ -92,8 +97,10 @@ public class AuditController {
       params.addValue("until", Timestamp.from(until));
     }
     long total =
-        jdbc.queryForObject(
-            "SELECT count(*) FROM document.audit_entries" + where, params, Long.class);
+        Objects.requireNonNullElse(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM document.audit_entries" + where, params, Long.class),
+            0L);
     var entries =
         jdbc.query(
             "SELECT id,entity_type,entity_id,action,actor,occurred_at,before_data::text,after_data::text FROM document.audit_entries"

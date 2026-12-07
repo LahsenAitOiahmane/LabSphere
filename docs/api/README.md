@@ -11,15 +11,17 @@ Un seul contrat pour toute l'API, tel que la gateway l'expose
 
 ## D'où vient ce contrat
 
-Chaque service garde son propre fichier, vérifié par un test de contrat Java
+Chaque service (6 au total) garde son propre fichier, vérifié par un test de contrat Java
 (`*ContractTest`) :
 
-| Service                     | Fichier source                                                                | Port direct |
-| --------------------------- | ----------------------------------------------------------------------------- | ----------- |
-| Équipements                 | `backend/equipment-service/src/main/resources/openapi/equipment-api.yaml`     | 8082        |
-| Maintenance                 | `backend/maintenance-service/src/main/resources/openapi/maintenance-api.yaml` | 8083        |
-| Étalonnages et qualité (NC) | `backend/calibration-service/src/main/resources/openapi/calibration-api.yaml` | 8084        |
-| Stocks                      | `backend/stock-service/src/main/resources/openapi/stock-api.yaml`             | 8085        |
+| Service                     | Fichier source                                                                  | Port direct |
+| --------------------------- | ------------------------------------------------------------------------------- | ----------- |
+| Équipements                 | `backend/equipment-service/src/main/resources/openapi/equipment-api.yaml`       | 8082        |
+| Maintenance                 | `backend/maintenance-service/src/main/resources/openapi/maintenance-api.yaml`   | 8083        |
+| Étalonnages et qualité (NC) | `backend/calibration-service/src/main/resources/openapi/calibration-api.yaml`   | 8084        |
+| Stocks                      | `backend/stock-service/src/main/resources/openapi/stock-api.yaml`               | 8085        |
+| Documents                   | `backend/document-service/src/main/resources/openapi/document-api.yaml`         | 8086        |
+| Alertes et notifications    | `backend/notification-service/src/main/resources/openapi/notification-api.yaml` | 8087        |
 
 `build_openapi.py` les rassemble : un groupe (tag) par service, la gateway
 comme serveur, un seul schéma d'authentification. Quand deux services
@@ -60,7 +62,11 @@ Authorization: Bearer eyJhbGciOi…
 
 - La gateway relaie aussi `GET /api/v1/maintenance-providers/{id}`, que le
   service implémente mais que son fichier OpenAPI ne décrit pas encore.
-- Documents, alertes/notifications et journal d'audit n'ont pas encore d'API :
-  ils ne figurent donc pas dans le contrat.
+- Chaque service expose son journal d'audit en lecture seule
+  (`/api/v1/audit/<service>`), réservé à la Direction et à la Qualité ; les
+  pages suivantes restent stables grâce au paramètre `snapshot` renvoyé par la
+  page 1.
+- Les documents sont envoyés en `multipart/form-data` (10 Mio maximum) ; le
+  téléchargement renvoie `X-Content-SHA256` pour vérifier les octets reçus.
 - `index.html` charge Swagger UI depuis cdnjs ; sans Internet, utilisez le
   fichier YAML. La page est en lecture seule (aucun appel n'est envoyé).

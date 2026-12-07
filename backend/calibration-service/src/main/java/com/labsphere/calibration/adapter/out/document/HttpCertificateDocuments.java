@@ -18,7 +18,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 @Component
-public class HttpCertificateDocuments implements CertificateDocuments {
+public final class HttpCertificateDocuments implements CertificateDocuments {
   @JsonIgnoreProperties(ignoreUnknown = true)
   record Document(
       long id,

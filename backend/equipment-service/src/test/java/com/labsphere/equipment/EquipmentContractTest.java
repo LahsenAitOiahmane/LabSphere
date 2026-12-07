@@ -2,6 +2,7 @@ package com.labsphere.equipment;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.labsphere.equipment.adapter.in.web.AuditController;
 import com.labsphere.equipment.adapter.in.web.EquipmentRequest;
 import com.labsphere.equipment.adapter.in.web.EquipmentResponse;
 import com.labsphere.equipment.domain.EquipmentStatus;
@@ -28,6 +29,10 @@ class EquipmentContractTest {
       assertThat(((Map<?, ?>) schemas.get("EquipmentStatus")).get("enum"))
           .isEqualTo(Arrays.stream(EquipmentStatus.values()).map(Enum::name).toList());
       Map<?, ?> paths = (Map<?, ?>) spec.get("paths");
+      // Read-only audit route, checked against the controller records.
+      assertThat(paths.containsKey("/api/v1/audit/equipment")).isTrue();
+      assertProperties((Map<?, ?>) schemas.get("AuditEntry"), AuditController.Entry.class);
+      assertProperties((Map<?, ?>) schemas.get("AuditPage"), AuditController.Page.class);
       assertThat(
               ((Map<?, ?>) paths.get("/api/v1/equipments"))
                   .keySet().stream().map(Object::toString).toList())

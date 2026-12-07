@@ -1,0 +1,259 @@
+openapi: 3.1.0
+info:
+  title: LabSphere document API
+  version: 1.0.0
+  description: >
+    Versioned laboratory documents (SCRUM-92): certificates, manuals, invoices, safety data
+    sheets (FDS), reports. Every endpoint requires a Keycloak JWT. DIRECTEUR and QUALITE read
+    every pole; other roles read the poles of their token (pole_codes). Writing a document needs
+    write rights on its pole. A document linked to equipment must belong to an active equipment
+    of the same pole. Files are PDF, PNG, JPEG or plain text, at most 10 MiB, checked by type
+    and magic bytes, hashed with SHA-256 and stored behind opaque keys. A new upload creates a
+    new immutable version; earlier versions stay downloadable. Creation requires an
+    Idempotency-Key; changing an existing document requires If-Match with the numeric ETag.
+    Every mutation is written to an append-only audit. Errors are application/problem+json
+    (RFC 7807).
+security:
+  - bearer: []
+paths:
+  /api/v1/documents:
+    get:
+      summary: Search documents in the caller's scope
+      parameters:
+        - {name: q, in: query, schema: {type: string, maxLength: 180}}
+        - {name: category, in: query, schema: {$ref: '#/components/schemas/DocumentCategory'}}
+        - {name: equipmentId, in: query, schema: {type: integer, format: int64}}
+        - {name: archived, in: query, schema: {type: boolean, default: false}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}}
+        - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200':
+          description: One page of documents
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DocumentPage'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+    post:
+      summary: Upload a new document (version 1)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - {name: category, in: query, required: true, schema: {$ref: '#/components/schemas/DocumentCategory'}}
+        - {name: pole, in: query, required: true, schema: {type: string, pattern: '^[A-Z0-9]{1,10}$'}}
+        - {name: equipmentId, in: query, schema: {type: integer, format: int64, minimum: 1}}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: {$ref: '#/components/schemas/FileUpload'}
+      responses:
+        '201':
+          description: Created; a replay of the same key returns the original document
+          headers:
+            ETag: {schema: {type: string}}
+            Location: {schema: {type: string}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Document'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /api/v1/documents/{id}:
+    get:
+      summary: Document detail (ETag = revision)
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200':
+          description: Document
+          headers:
+            ETag: {schema: {type: string}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Document'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /api/v1/documents/{id}/versions:
+    get:
+      summary: Immutable version history, oldest first
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200':
+          description: Versions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/DocumentVersion'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+    post:
+      summary: Upload a new version (refused on an archived document)
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: {$ref: '#/components/schemas/FileUpload'}
+      responses:
+        '200':
+          description: Document with its new current version
+          headers:
+            ETag: {schema: {type: string}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Document'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /api/v1/documents/{id}/archive:
+    post:
+      summary: Archive a document; its versions stay readable
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Archived document
+          headers:
+            ETag: {schema: {type: string}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Document'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /api/v1/documents/{id}/content:
+    get:
+      summary: Download the current or a given version
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - {name: version, in: query, schema: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: >
+            File bytes, sent as an attachment with no-store caching and nosniff. X-Content-SHA256
+            carries the stored hash so the client can verify the bytes.
+          headers:
+            Content-Disposition: {schema: {type: string}}
+            X-Content-SHA256: {schema: {type: string, pattern: '^[0-9a-f]{64}$'}}
+          content:
+            application/pdf: {schema: {type: string, format: binary}}
+            image/png: {schema: {type: string, format: binary}}
+            image/jpeg: {schema: {type: string, format: binary}}
+            text/plain: {schema: {type: string}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '503': {$ref: '#/components/responses/Problem'}
+  /api/v1/audit/document:
+    get:
+      summary: Read-only audit of document changes (DIRECTEUR or QUALITE)
+      parameters:
+        - {name: actor, in: query, schema: {type: string}}
+        - {name: action, in: query, schema: {type: string}}
+        - {name: entityId, in: query, schema: {type: integer, format: int64}}
+        - {name: from, in: query, schema: {type: string, format: date-time}}
+        - {name: until, in: query, schema: {type: string, format: date-time}}
+        - {name: snapshot, in: query, description: Value returned by page 1, keeps later pages stable, schema: {type: integer, format: int64}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200':
+          description: One page of audit entries
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuditPage'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    Id: {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: Numeric ETag (revision) of the document being changed
+      schema: {type: string, example: '"1"'}
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string, format: uuid}
+  responses:
+    Problem:
+      description: RFC 7807 problem
+      content:
+        application/problem+json:
+          schema: {type: object}
+  schemas:
+    DocumentCategory:
+      type: string
+      enum: [CERTIFICAT, MANUEL, FACTURE, FDS, RAPPORT, AUTRE]
+    FileUpload:
+      type: object
+      required: [file]
+      properties:
+        file:
+          type: string
+          format: binary
+          description: PDF, PNG, JPEG or plain text, 10 MiB at most
+    Document:
+      type: object
+      properties:
+        id: {type: integer, format: int64}
+        name: {type: string}
+        category: {$ref: '#/components/schemas/DocumentCategory'}
+        pole: {type: string}
+        equipmentId: {type: [integer, 'null'], format: int64}
+        archived: {type: boolean}
+        version: {type: integer, description: Current version number}
+        revision: {type: integer, format: int64, description: Optimistic lock value, sent as ETag}
+        contentType: {type: string}
+        size: {type: integer, format: int64}
+        sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+        createdBy: {type: string}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+    DocumentPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Document'}}
+        total: {type: integer, format: int64}
+        page: {type: integer}
+        size: {type: integer}
+    DocumentVersion:
+      type: object
+      properties:
+        version: {type: integer}
+        name: {type: string}
+        contentType: {type: string}
+        size: {type: integer, format: int64}
+        sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+        uploadedBy: {type: string}
+        createdAt: {type: string, format: date-time}
+    AuditEntry:
+      type: object
+      properties:
+        id: {type: integer, format: int64}
+        service: {type: string}
+        entityType: {type: string}
+        entityId: {type: integer, format: int64}
+        action: {type: string}
+        actor: {type: string}
+        occurredAt: {type: string, format: date-time}
+        before: {description: State before the change, or null}
+        after: {description: State after the change, or null}
+    AuditPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AuditEntry'}}
+        total: {type: integer, format: int64}
+        page: {type: integer}
+        size: {type: integer}
+        snapshot: {type: integer, format: int64}

@@ -2,12 +2,14 @@ package com.labsphere.calibration.application;
 
 import com.labsphere.calibration.domain.Calibration;
 import com.labsphere.calibration.domain.CalibrationException;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed collaborators.")
 public class CertificateRegistry {
   private final JdbcTemplate jdbc;
   private final CertificateDocuments documents;

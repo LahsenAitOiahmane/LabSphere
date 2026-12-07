@@ -9,7 +9,7 @@ import java.util.Map;
 
 /** Content is bounded and checked independently of the caller's MIME declaration. */
 @SuppressFBWarnings(
-    value = {"EI_EXPOSE_REP", "EI_EXPOSE_REP2"},
+    value = "EI_EXPOSE_REP",
     justification =
         "File bytes are owned by one upload/download use case and never cached globally.")
 public record DocumentFile(String name, String contentType, byte[] bytes, String sha256) {

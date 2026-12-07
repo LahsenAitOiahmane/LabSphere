@@ -1,6 +1,7 @@
 package com.labsphere.notification.adapter.in.web;
 
 import com.labsphere.notification.application.WeeklyDigestService;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed collaborators.")
 public class DigestPreferencesController {
   public record Preference(@NotNull Boolean weeklyDigest) {}
 
