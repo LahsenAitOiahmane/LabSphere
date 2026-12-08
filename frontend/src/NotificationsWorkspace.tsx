@@ -59,8 +59,9 @@ export function NotificationsWorkspace() {
   );
   const digest = useResource('notification-digest', loadDigest);
   const emailOn = preferences.data?.email ?? false;
+  // Same rule as notification-service: Direction, Quality or the pole manager.
   const canAcknowledge = roles().some((role) =>
-    ['DIRECTEUR', 'QUALITE', 'RESPONSABLE_POLE', 'TECHNICIEN'].includes(role),
+    ['DIRECTEUR', 'QUALITE', 'RESPONSABLE_POLE'].includes(role),
   );
   async function update(action: () => Promise<unknown>) {
     setBusy(true);

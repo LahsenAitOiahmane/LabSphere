@@ -117,18 +117,22 @@ describe('NotificationsWorkspace', () => {
     ).toBeInTheDocument();
   });
 
-  it('lets an operational role acknowledge an open alert', async () => {
+  it('lets the pole manager acknowledge an open alert', async () => {
+    currentRoles = ['RESPONSABLE_POLE'];
     render(<NotificationsWorkspace />);
     fireEvent.click(await screen.findByRole('button', { name: /Acquitter/ }));
     await waitFor(() => expect(acknowledgeAlert).toHaveBeenCalledWith(alert()));
   });
 
-  it('hides acknowledgement from a simple user', async () => {
-    currentRoles = ['UTILISATEUR'];
-    render(<NotificationsWorkspace />);
-    await screen.findByText(/NC-2026-001/);
-    expect(
-      screen.queryByRole('button', { name: /Acquitter/ }),
-    ).not.toBeInTheDocument();
+  it('hides acknowledgement from technicians and simple users', async () => {
+    for (const role of ['TECHNICIEN', 'UTILISATEUR']) {
+      currentRoles = [role];
+      const { unmount } = render(<NotificationsWorkspace />);
+      await screen.findByText(/NC-2026-001/);
+      expect(
+        screen.queryByRole('button', { name: /Acquitter/ }),
+      ).not.toBeInTheDocument();
+      unmount();
+    }
   });
 });
