@@ -39,6 +39,17 @@ export function acknowledgeAlert(alert: Alert) {
 export function notificationPreferences(signal?: AbortSignal) {
   return api<NotificationPreferences>('notification-preferences', { signal });
 }
+export type DigestPreference = { weeklyDigest: boolean };
+export function digestPreference(signal?: AbortSignal) {
+  return api<DigestPreference>('notification-preferences/digest', { signal });
+}
+/** The server refuses it until e-mail alerts are enabled for a verified address. */
+export function updateDigestPreference(weeklyDigest: boolean) {
+  return api<DigestPreference>('notification-preferences/digest', {
+    method: 'PUT',
+    body: JSON.stringify({ weeklyDigest }),
+  });
+}
 export function updateNotificationPreferences(email: boolean) {
   return api<NotificationPreferences>('notification-preferences', {
     method: 'PUT',
