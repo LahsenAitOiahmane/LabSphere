@@ -409,7 +409,9 @@ Exact-source Linux CI passes; each teammate must validate their own laptop.
    and [visual design](docs/strategy/05-frontend-design.md); check your Jira criteria.
    The 2026-11-10 increment is documented in the [UI redesign](docs/frontend/ui-redesign.md),
    [free component audit](docs/frontend/component-library-audit.md) and
-   [Documents/Notifications mock scope](docs/frontend/documents-notifications-mocks.md).
+   [Documents/Notifications mock scope](docs/frontend/documents-notifications-mocks.md)
+   (historical: both screens now use the real document and notification services;
+   fixtures remain only in explicit demo mode).
 2. Start local dependencies/backend only when the task needs real integration.
    For isolated UI work, use explicit test fixtures; never present fixtures as
    real laboratory data, live KPIs or successful backend integration.

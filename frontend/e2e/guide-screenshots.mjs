@@ -1,6 +1,7 @@
 // Captures the user-guide screenshots (docs/guide-utilisateur/*.jpg) from the
 // running local stack, after `npm run test:e2e:all` has created sample data.
 //   node e2e/guide-screenshots.mjs
+/* global window -- code run inside the page */
 import console from 'node:console';
 import { URL, fileURLToPath } from 'node:url';
 import process from 'node:process';
@@ -98,7 +99,29 @@ try {
   await q.waitForTimeout(500);
   await shot(q, '08-non-conformite');
 
-  console.log('GUIDE_SCREENSHOTS_SAVED 10 images');
+  // 11-13. Documents, alerts and audit journal, as the director.
+  await d.goto(`${base}/?module=document`);
+  await d.getByRole('heading', { level: 1, name: 'Documents' }).waitFor();
+  await d.waitForTimeout(800);
+  await shot(d, '11-documents');
+  await d.goto(`${base}/?module=notification`);
+  await d.getByRole('heading', { level: 1, name: 'Alertes' }).waitFor();
+  await d.waitForTimeout(800);
+  await shot(d, '12-alertes');
+  await d.goto(`${base}/?module=audit`);
+  await d.getByRole('heading', { level: 1, name: 'Journal d’audit' }).waitFor();
+  await d.getByRole('table').first().waitFor();
+  await shot(d, '13-audit');
+
+  // 14. The same dashboard in Arabic, right to left.
+  await d.evaluate(() => window.localStorage.setItem('labsphere.lang', 'ar'));
+  await d.goto(`${base}/?module=dashboard`);
+  await d.getByLabel('المؤشرات الرئيسية').waitFor();
+  await d.waitForTimeout(800);
+  await shot(d, '14-arabe');
+  await d.evaluate(() => window.localStorage.setItem('labsphere.lang', 'fr'));
+
+  console.log('GUIDE_SCREENSHOTS_SAVED 14 images');
 } catch (error) {
   console.error(`GUIDE_SCREENSHOTS_FAILED ${error.message.split('\n')[0]}`);
   process.exitCode = 1;

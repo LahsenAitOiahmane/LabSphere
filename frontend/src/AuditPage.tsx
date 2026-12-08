@@ -11,6 +11,7 @@ import {
   ProblemPanel,
   Toolbar,
   formatDateTime,
+  formatPerson,
 } from './ui';
 import { t } from './i18n';
 type AuditEntry = {
@@ -32,6 +33,33 @@ const SERVICES = [
   'document',
   'notification',
 ];
+const SERVICE_LABELS: Record<string, string> = {
+  equipment: t('Équipements'),
+  maintenance: t('Maintenance'),
+  calibration: t('Étalonnages et qualité'),
+  stock: t('Stocks'),
+  document: t('Documents'),
+  notification: t('Alertes'),
+};
+/** Known action and entity codes; an unknown code is shown as recorded. */
+const ACTION_LABELS: Record<string, string> = {
+  CREATE: t('Création'),
+  UPDATE: t('Modification'),
+  ARCHIVE: t('Archivage'),
+  VERSION: t('Nouvelle version'),
+  MEASURES: t('Saisie des mesures'),
+  ACKNOWLEDGE: t('Acquittement'),
+};
+const ENTITY_LABELS: Record<string, string> = {
+  Equipment: t('Équipement'),
+  Intervention: t('Intervention'),
+  Calibration: t('Étalonnage'),
+  NonConformity: t('Non-conformité'),
+  Product: t('Produit'),
+  Lot: t('Lot'),
+  Document: t('Document'),
+  Alert: t('Alerte'),
+};
 const cell = (value: unknown) =>
   '"' +
   String(value ?? '')
@@ -140,7 +168,9 @@ export function AuditPage() {
             }}
           >
             {SERVICES.map((s) => (
-              <option key={s}>{s}</option>
+              <option key={s} value={s}>
+                {SERVICE_LABELS[s]}
+              </option>
             ))}
           </select>
         </Field>
@@ -190,11 +220,11 @@ export function AuditPage() {
             {listing.data.items.map((e) => (
               <tr key={e.id}>
                 <td>{formatDateTime(e.occurredAt)}</td>
-                <td>{e.actor}</td>
+                <td>{formatPerson(e.actor)}</td>
                 <td>
-                  {e.entityType} #{e.entityId}
+                  {ENTITY_LABELS[e.entityType] ?? e.entityType} #{e.entityId}
                 </td>
-                <td>{e.action}</td>
+                <td>{ACTION_LABELS[e.action] ?? e.action}</td>
                 <td>
                   <button
                     className="button button-secondary"

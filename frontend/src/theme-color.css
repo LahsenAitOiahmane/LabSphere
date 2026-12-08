@@ -47,6 +47,26 @@
   --module-color: #ea580c;
   --module-image: url('/media/lab-people.jpg');
 }
+/* Alert preferences: one setting per line, its hint underneath. */
+.preference-list {
+  display: grid;
+  gap: 8px;
+}
+.preference-list label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.preference-list small,
+.preference-list p {
+  margin: 0;
+  color: var(--muted);
+}
+
+[data-module='audit'] {
+  --module-color: #475569;
+  --module-image: url('/media/lab-detail.jpg');
+}
 [data-module='health'] {
   --module-color: #059669;
   --module-image: url('/media/lab-industry.jpg');

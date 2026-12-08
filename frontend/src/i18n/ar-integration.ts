@@ -92,6 +92,13 @@ export const arIntegration: Record<string, string> = {
   'Type de fichier non accepté : PDF, PNG, JPEG ou texte.':
     'نوع الملف غير مقبول: PDF أو PNG أو JPEG أو نص.',
 
+  Création: 'إنشاء',
+  Modification: 'تعديل',
+  Archivage: 'أرشفة',
+  'Saisie des mesures': 'إدخال القياسات',
+  Acquittement: 'إقرار',
+  Alerte: 'تنبيه',
+
   // Paged reading
   'Pagination API invalide.': 'ترقيم صفحات الواجهة البرمجية غير صالح.',
   'Les données ont changé pendant la lecture ; actualisez les résultats.':

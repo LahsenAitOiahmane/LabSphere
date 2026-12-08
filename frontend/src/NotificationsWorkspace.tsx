@@ -93,7 +93,10 @@ export function NotificationsWorkspace() {
       {(error || listing.error) && (
         <ProblemPanel error={error || listing.error} onRetry={listing.reload} />
       )}
-      <section className="panel" aria-label={t('Préférences de notification')}>
+      <section
+        className="panel preference-list"
+        aria-label={t('Préférences de notification')}
+      >
         {preferences.error ? (
           <ProblemPanel
             error={preferences.error}
