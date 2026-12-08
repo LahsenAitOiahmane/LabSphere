@@ -1,5 +1,9 @@
 import { useCallback, useState } from 'react';
-import { listDocuments, uploadDocument } from './documentApi';
+import {
+  documentFileProblem,
+  listDocuments,
+  uploadDocument,
+} from './documentApi';
 import { allPages } from './pagination';
 import { useResource } from './useResource';
 import { Field, ProblemPanel } from './ui';
@@ -33,6 +37,11 @@ export function CertificatePicker({
   const documents = useResource(String(equipmentId), load);
   async function upload() {
     if (!file) return;
+    const problem = documentFileProblem(file, ['application/pdf']);
+    if (problem) {
+      setError(new Error(problem));
+      return;
+    }
     setBusy(true);
     setError(null);
     try {

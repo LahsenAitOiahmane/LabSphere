@@ -85,6 +85,13 @@ export const arIntegration: Record<string, string> = {
   'Disponible après activation des alertes par e-mail.':
     'متاح بعد تفعيل التنبيهات عبر البريد الإلكتروني.',
 
+  'Le fichier est vide.': 'الملف فارغ.',
+  'Fichier trop volumineux : 10 Mio maximum.':
+    'الملف كبير جدًا: 10 ميغابايت كحد أقصى.',
+  'Seul un fichier PDF est accepté.': 'لا يُقبل إلا ملف PDF.',
+  'Type de fichier non accepté : PDF, PNG, JPEG ou texte.':
+    'نوع الملف غير مقبول: PDF أو PNG أو JPEG أو نص.',
+
   // Paged reading
   'Pagination API invalide.': 'ترقيم صفحات الواجهة البرمجية غير صالح.',
   'Les données ont changé pendant la lecture ; actualisez les résultats.':
