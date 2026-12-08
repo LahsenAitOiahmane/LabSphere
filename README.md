@@ -19,6 +19,7 @@ checkpoint has not passed final acceptance and is not ready for main.
 | [Guide utilisateur (français)](docs/guide-utilisateur/README.md)                             | Everyday use of each module and role, with screenshots                         |
 | [Guide d'installation (français)](docs/guide-installation.md)                                | Whole application on one PC: start-all/stop-all, accounts, manual steps, fixes |
 | [API documentation](docs/api/README.md)                                                      | Consolidated OpenAPI 3.1 contract behind the gateway, readable in a browser    |
+| [Dossier de démonstration (soutenance)](docs/demo-soutenance.md)                             | Demo script by person, fallback plan and requirement → delivery → proof matrix |
 | [Dossier d'architecture C4](docs/architecture-c4.md)                                         | Context, containers and components, with known gaps between plan and code      |
 
 ## Contents
