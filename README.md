@@ -20,6 +20,7 @@ checkpoint has not passed final acceptance and is not ready for main.
 | [Guide d'installation (français)](docs/guide-installation.md)                                | Whole application on one PC: start-all/stop-all, accounts, manual steps, fixes |
 | [API documentation](docs/api/README.md)                                                      | Consolidated OpenAPI 3.1 contract behind the gateway, readable in a browser    |
 | [Dossier de démonstration (soutenance)](docs/demo-soutenance.md)                             | Demo script by person, fallback plan and requirement → delivery → proof matrix |
+| [Guide mobile](docs/mobile/README.md)                                                        | PWA, coque Capacitor et companion React Native, en local uniquement            |
 | [Dossier d'architecture C4](docs/architecture-c4.md)                                         | Context, containers and components, with known gaps between plan and code      |
 
 ## Contents
@@ -453,6 +454,17 @@ Lenis and Lucide. React Router, Tailwind, shadcn/ui, TanStack Query, React Hook
 Form, Zod, charts, Storybook and a Playwright test suite in strategy documents are
 still proposals, not installed application dependencies. Choose additions with
 compatibility, purpose, tests and owner review.
+
+## Mobile (local extension)
+
+This is an extension outside the original requirements, kept local for now.
+Three channels share the same gateway and Keycloak client:
+[PWA](docs/mobile/README.md) (`frontend/`), [Capacitor APK](mobile/capacitor/README.md)
+and a read-first Expo companion (`mobile/react-native/`). See the
+[installation guide](docs/mobile/installation-mobile.md), the local
+[Keycloak admin guide](docs/mobile/keycloak-acces-admin.md) and
+[proposed ADR-004](docs/adr/0004-mobile-delivery.md). Never expose internal
+services to test on a phone: use `adb reverse` or the local network only.
 
 ## Backend and microservice developer guide
 

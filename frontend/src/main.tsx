@@ -12,6 +12,10 @@ import './lifeRecord.css';
 import './theme.css';
 import './theme-color.css';
 import './rtl.css';
+import './mobile.css';
+import { initPwa } from './pwa';
+
+initPwa();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element is missing');

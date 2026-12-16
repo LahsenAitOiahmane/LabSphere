@@ -6,6 +6,7 @@ import {
   FlaskConical,
   LoaderCircle,
   Lock,
+  LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -444,6 +445,31 @@ export function App() {
           )}
           <span className="nav-text">{t('Replier le menu')}</span>
         </button>
+        {navOpen && (
+          <div className="sidebar-account">
+            <div className="sidebar-account-text">
+              <strong>{displayName}</strong>
+              <small>
+                {demo
+                  ? t('Démonstration')
+                  : role
+                    ? ROLE_LABELS[role]
+                    : t('Sans rôle')}
+              </small>
+            </div>
+            <button
+              className="sidebar-signout"
+              type="button"
+              onClick={() => {
+                setNavOpen(false);
+                signOut();
+              }}
+            >
+              <LogOut className="flip-rtl" size={15} aria-hidden="true" />
+              {demo ? t('Quitter la démonstration') : t('Se déconnecter')}
+            </button>
+          </div>
+        )}
       </aside>
 
       <main id="content" tabIndex={-1}>

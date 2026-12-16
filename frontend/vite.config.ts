@@ -24,6 +24,7 @@ export default defineConfig({
         'src/gateway.ts',
         'src/useApiQuery.ts',
         'src/useSession.ts',
+        'src/pwa.ts',
         'src/maintenanceApi.ts',
         'src/calibrationApi.ts',
         'src/stockApi.ts',
