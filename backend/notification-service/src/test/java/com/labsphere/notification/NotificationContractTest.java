@@ -2,6 +2,8 @@ package com.labsphere.notification;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.labsphere.notification.adapter.in.web.AuditController;
+import com.labsphere.notification.adapter.in.web.DigestPreferencesController;
 import com.labsphere.notification.adapter.in.web.NotificationDtos;
 import com.labsphere.notification.domain.AlertLevel;
 import com.labsphere.notification.domain.AlertStatus;
@@ -33,13 +35,20 @@ class NotificationContractTest {
       assertEnum(schemas, "AlertLevel", AlertLevel.values());
       assertEnum(schemas, "AlertStatus", AlertStatus.values());
       Map<?, ?> paths = (Map<?, ?>) spec.get("paths");
+      // Read-only audit route, checked against the controller records.
+      assertThat(paths.containsKey("/api/v1/audit/notification")).isTrue();
+      assertProperties(schemas, "AuditEntry", AuditController.Entry.class);
+      assertProperties(schemas, "AuditPage", AuditController.Page.class);
+      assertProperties(schemas, "DigestPreference", DigestPreferencesController.Preference.class);
       // No route accepts events: they only arrive through the internal consumer.
       assertThat(paths.keySet().stream().map(Object::toString).toList())
           .containsExactlyInAnyOrder(
               "/api/v1/alerts",
               "/api/v1/alerts/{id}",
               "/api/v1/alerts/{id}/acknowledgement",
-              "/api/v1/notification-preferences");
+              "/api/v1/notification-preferences",
+              "/api/v1/notification-preferences/digest",
+              "/api/v1/audit/notification");
     }
   }
 

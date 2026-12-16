@@ -4,6 +4,18 @@ import { App } from './App';
 import { HealthPage } from './HealthPage';
 import { services } from './health';
 
+// The health link is part of the director's menu.
+vi.mock('./useSession', () => ({
+  useSession: () => ({
+    status: 'authenticated',
+    roles: ['DIRECTEUR'],
+    profile: { username: 'test', name: 'Compte de test', poles: [] },
+    signIn: () => {},
+    signOut: () => {},
+    retry: () => {},
+  }),
+}));
+
 const response = (state = 'up') => ({
   ok: true,
   json: async () => ({

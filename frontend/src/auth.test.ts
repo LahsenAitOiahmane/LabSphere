@@ -9,6 +9,7 @@ const identity = vi.hoisted(() => ({
   clearToken: vi.fn(),
   token: 'access',
   realmAccess: { roles: ['DIRECTEUR'] } as { roles: string[] } | undefined,
+  tokenParsed: undefined as Record<string, unknown> | undefined,
 }));
 vi.mock('keycloak-js', () => ({
   default: class {
@@ -24,6 +25,7 @@ beforeEach(() => {
   window.history.replaceState({}, '', '/');
   identity.token = 'access';
   identity.realmAccess = { roles: ['DIRECTEUR'] };
+  identity.tokenParsed = undefined;
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -127,4 +129,43 @@ it('fails closed when deployment configuration cannot be fetched', async () => {
   await expect(auth.initializeIdentity()).rejects.toThrow(
     'Configuration OIDC indisponible',
   );
+});
+
+it('reads a display profile from the token without trusting it for access', async () => {
+  const auth = await import('./auth');
+  expect(auth.profile()).toBeNull();
+  await auth.initializeIdentity();
+  identity.tokenParsed = undefined;
+  expect(auth.profile()).toBeNull();
+  identity.tokenParsed = {
+    preferred_username: 'demo-pole-manager',
+    given_name: 'Amina',
+    family_name: 'Benali',
+    pole_codes: ['CHIM', '', 7],
+  };
+  expect(auth.profile()).toEqual({
+    username: 'demo-pole-manager',
+    name: 'Amina Benali',
+    poles: ['CHIM'],
+  });
+  identity.tokenParsed = { name: '  Lahsen  ', pole_codes: 'PHY' };
+  expect(auth.profile()).toEqual({
+    username: '',
+    name: 'Lahsen',
+    poles: ['PHY'],
+  });
+  identity.tokenParsed = { preferred_username: 'tech' };
+  expect(auth.profile()).toMatchObject({ name: 'tech', poles: [] });
+  identity.tokenParsed = {};
+  expect(auth.profile()?.name).toBe('Utilisateur LabSphere');
+});
+
+it('exposes the signed-in subject only after initialization', async () => {
+  const auth = await import('./auth');
+  expect(auth.subject()).toBeNull();
+  await auth.initializeIdentity();
+  identity.tokenParsed = { sub: 'abc-123' };
+  expect(auth.subject()).toBe('abc-123');
+  identity.tokenParsed = { sub: 42 };
+  expect(auth.subject()).toBeNull();
 });

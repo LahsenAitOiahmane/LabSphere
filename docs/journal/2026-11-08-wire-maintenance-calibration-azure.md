@@ -54,3 +54,29 @@ through HTTPS, anonymous 401 responses, and container health. The controller kee
 prior Compose manifest for application rollback. Database restore is a separate operation.
 
 No new Azure resources or pricing changes are required. Routine CI and VM usage applies.
+
+## Verification after opening the PR
+
+- The gateway and platform-security Maven reactor passed again on Java 21 after the
+  measurement batch change. The gateway's seven tests passed, including the Unicode
+  batch, oversized rejection and route isolation. A changed-line check scoped to
+  the gateway reported 57 of 57 covered. The repository-wide local coverage command
+  requires JaCoCo reports from all modules, which the targeted reactor did not build.
+  The full check runs in GitHub CI.
+- Read-only `docker exec` network probes from both current service containers proved
+  PostgreSQL TCP connectivity and HTTP 200 from equipment readiness over private
+  service DNS. An initial equipment probe's shell status check failed. Capturing
+  DNS, TCP and the HTTP status line separately confirmed the network was reachable.
+- Jira comment 10179 records the PR and the deployment acceptance steps on SCRUM-76.
+- Final PR head `d18591dc2f393bfcfbe77bdc8ad97c986cec2e65` passed all four
+  required jobs in [CI run 42507464314](https://github.com/LahsenAitOiahmane/LabSphere/actions/runs/42507464314)
+  and Jira linkage in run 42507464304. GitHub still reported the protected PR as
+  open. Requested owner merge and moved SCRUM-76 to In Review without changing its
+  sprint or assignee.
+- Compared the installed controller's Git blob with repository history. It is the
+  known equipment profile revision `722e59f`. The difference from the current
+  main baseline is equipment configuration placement, already superseded by the
+  tested follow-up. The controller still needs the accepted upgrade after merge.
+- The final VM health snapshot showed all 12 services up on the previous release.
+  The new migrations and Azure API smoke tests remain pending owner merge and
+  promotion. No live migration, controller replacement or timer change was made.

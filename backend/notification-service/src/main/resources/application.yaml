@@ -1,4 +1,19 @@
 spring:
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:15673}
+    virtual-host: labsphere
+    username: svc_notification
+    password: ${notification_rabbitmq_password:}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 10
+        missing-queues-fatal: true
   config:
     import: optional:configtree:${NOTIFICATION_SECRETS_DIR:./.labsphere-local/labsphere-local/secrets/}
   datasource:
@@ -38,6 +53,11 @@ server:
   port: ${PORT:8087}
   shutdown: graceful
 management:
+  health:
+    rabbit:
+      enabled: ${NOTIFICATION_DELIVERY_ENABLED:false}
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:
@@ -47,10 +67,9 @@ management:
       show-details: never
       probes:
         enabled: true
-  health:
-    mail:
-      enabled: false
 labsphere:
+  messaging:
+    notifications-enabled: ${NOTIFICATION_DELIVERY_ENABLED:false}
   security:
     audience: ${OIDC_AUDIENCE:labsphere-api}
   notification:

@@ -16,15 +16,32 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { subject } from './auth';
 import { ApiError } from './gateway';
 
+import { locale, t } from './i18n';
 export function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(' ');
 }
 
+const ACCOUNT_SUBJECT =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * People are recorded by their Keycloak subject. Without a user directory
+ * API, show "Vous" for the signed-in person and a short readable account
+ * reference for others, never the raw identifier.
+ */
+export function formatPerson(value: string | null | undefined, empty = '—') {
+  if (!value) return empty;
+  if (!ACCOUNT_SUBJECT.test(value)) return value;
+  if (value === subject()) return t('Vous');
+  return t('Compte {slice}', { slice: value.slice(0, 8) });
+}
+
 export function formatNumber(value: number | null | undefined, digits = 0) {
   if (value === null || value === undefined || Number.isNaN(value)) return '—';
-  return new Intl.NumberFormat('fr-FR', {
+  return new Intl.NumberFormat(locale(), {
     maximumFractionDigits: digits,
     minimumFractionDigits: 0,
   }).format(value);
@@ -35,7 +52,7 @@ export function formatDate(value: string | null | undefined) {
   const date =
     value.length === 10 ? new Date(`${value}T12:00:00`) : new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString('fr-FR', {
+  return date.toLocaleDateString(locale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -46,7 +63,7 @@ export function formatDateTime(value: string | null | undefined) {
   if (!value) return '—';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString('fr-FR', {
+  return date.toLocaleString(locale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -55,35 +72,40 @@ export function formatDateTime(value: string | null | undefined) {
   });
 }
 
+/**
+ * Page title banner. The module photo and colour come from the surrounding
+ * `.workspace[data-module]` in CSS, so every page gets its identity without
+ * passing images around. `eyebrow` is accepted for compatibility only.
+ */
 export function PageHeader({
-  eyebrow,
   title,
   description,
   icon: Icon,
   actions,
   meta,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   actions?: ReactNode;
   meta?: ReactNode;
 }) {
   return (
     <header className="page-header">
       <div className="page-header-copy">
-        <p className="eyebrow">{eyebrow}</p>
-        <h1>{title}</h1>
+        <div className="page-title-row">
+          {Icon && (
+            <span className="page-header-icon" aria-hidden="true">
+              <Icon size={22} strokeWidth={1.8} />
+            </span>
+          )}
+          <h1>{title}</h1>
+        </div>
         <p className="page-description">{description}</p>
         {meta && <div className="page-meta">{meta}</div>}
       </div>
-      <div className="page-header-side">
-        <span className="heading-emblem" aria-hidden="true">
-          <Icon size={28} strokeWidth={1.5} />
-        </span>
-        {actions && <div className="page-actions">{actions}</div>}
-      </div>
+      {actions && <div className="page-actions">{actions}</div>}
     </header>
   );
 }
@@ -109,7 +131,7 @@ export function StatusBadge({
 
 export function CopyButton({
   value,
-  label = 'Copier',
+  label = t('Copier'),
 }: {
   value: string;
   label?: string;
@@ -131,7 +153,7 @@ export function CopyButton({
       aria-label={`${label} ${value}`}
     >
       {copied ? <Check size={14} /> : <Copy size={14} />}
-      <span>{copied ? 'Copié' : label}</span>
+      <span>{copied ? t('Copié') : label}</span>
     </button>
   );
 }
@@ -151,14 +173,14 @@ export function ProblemPanel({
   const message =
     error instanceof Error
       ? error.message
-      : 'Le chargement a échoué. Réessayez dans quelques instants.';
+      : t('Le chargement a échoué. Réessayez dans quelques instants.');
   const heading =
     title ??
     (permission
-      ? 'Accès non autorisé'
+      ? t('Accès non autorisé')
       : session
-        ? 'Session expirée'
-        : 'Impossible de charger les données');
+        ? t('Session expirée')
+        : t('Impossible de charger les données'));
   const fieldErrors = Object.entries(apiError?.fieldErrors ?? {});
   return (
     <section
@@ -182,7 +204,7 @@ export function ProblemPanel({
         )}
         {apiError?.traceId && (
           <p className="problem-trace">
-            Identifiant de requête <code>{apiError.traceId}</code>
+            {t('Identifiant de requête')} <code>{apiError.traceId}</code>
             <CopyButton value={apiError.traceId} />
           </p>
         )}
@@ -194,12 +216,12 @@ export function ProblemPanel({
                 type="button"
                 onClick={onRetry}
               >
-                <RefreshCw size={16} /> Réessayer
+                <RefreshCw size={16} /> {t('Réessayer')}
               </button>
             )}
             {session && (
               <a className="button button-primary" href="/">
-                Recharger la session
+                {t('Recharger la session')}
               </a>
             )}
           </div>
@@ -235,7 +257,7 @@ export function EmptyState({
 export function SkeletonTable({
   columns = 6,
   rows = 5,
-  label = 'Chargement des données…',
+  label = t('Chargement des données…'),
 }: {
   columns?: number;
   rows?: number;
@@ -278,10 +300,12 @@ export function Pagination({
 }) {
   const pages = Math.max(1, Math.ceil(total / size));
   return (
-    <nav className="pagination" aria-label="Pagination des résultats">
+    <nav className="pagination" aria-label={t('Pagination des résultats')}>
       <p>
-        <strong>{formatNumber(total)}</strong> résultat{total > 1 ? 's' : ''} ·
-        page {page} sur {pages}
+        <strong>{formatNumber(total)}</strong>{' '}
+        {total > 1
+          ? t('résultats · page {page} sur {pages}', { page, pages })
+          : t('résultat · page {page} sur {pages}', { page, pages })}
       </p>
       <div className="pagination-actions">
         <button
@@ -290,7 +314,7 @@ export function Pagination({
           disabled={busy || page <= 1}
           onClick={() => onPage(page - 1)}
         >
-          Précédent
+          {t('Précédent')}
         </button>
         <button
           className="button button-secondary"
@@ -298,7 +322,7 @@ export function Pagination({
           disabled={busy || page >= pages}
           onClick={() => onPage(page + 1)}
         >
-          Suivant
+          {t('Suivant')}
         </button>
       </div>
     </nav>
@@ -313,12 +337,17 @@ export function MockBanner({
   detail: string;
 }) {
   return (
-    <aside className="mock-banner" aria-label={`Données fictives ${module}`}>
+    <aside
+      className="mock-banner"
+      aria-label={t('Données fictives {module}', { module })}
+    >
       <span className="mock-icon" aria-hidden="true">
         <FlaskConical size={20} />
       </span>
       <div>
-        <strong>{module} · maquette explicitement fictive</strong>
+        <strong>
+          {t('{module} · maquette explicitement fictive', { module })}
+        </strong>
         <p>{detail}</p>
       </div>
       <span className="mock-tag">MOCK</span>
@@ -418,7 +447,7 @@ export function Drawer({
             className="icon-button"
             type="button"
             onClick={onClose}
-            aria-label="Fermer le panneau"
+            aria-label={t('Fermer le panneau')}
             ref={close}
           >
             <X size={20} />

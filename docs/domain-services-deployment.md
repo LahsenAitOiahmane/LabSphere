@@ -1,8 +1,7 @@
-# Déploiement des services stock, documents et notifications, maintenance V2 et preuve via la gateway
+# Déploiement du service stock, maintenance V2 et preuve via la gateway
 
 Tickets : SCRUM-90, SCRUM-91 (stock), SCRUM-76 (routes gateway), SCRUM-83 (approbation
-indépendante, maintenance V2), SCRUM-92 (documents versionnés, Azure Blob), SCRUM-94 (alertes et
-envoi des notifications).
+indépendante, maintenance V2).
 Maintenance et étalonnage (#48) sont déjà câblés sur Azure par #49
 ([journal](journal/2026-11-08-wire-maintenance-calibration-azure.md),
 [revue](reviews/2026-11-08-pr48-backend-review.md)). Cette PR ajoute le service stock
@@ -15,8 +14,6 @@ la VM reste une action opérateur (§6).
 | Service | Migration | Schéma / rôle | Contenu |
 |---|---|---|---|
 | stock-service | `V1__stock_ledger.sql` | `stock` / `svc_stock` | produits, données chimiques, lots, mouvements*, inbox d’événements, idempotence, alertes de lot, audit*, outbox |
-| document-service | `V1__documents.sql` | `document` / `svc_document` | documents, versions* (nom de stockage unique, type, taille, SHA-256), idempotence, audit*, outbox |
-| notification-service | `V1__alerts.sql` | `notification` / `svc_notification` | événements reçus* (inbox), alertes (clé de dédoublonnage unique), abonnements e-mail, envois (unique par alerte et destinataire), audit* |
 | maintenance-service | `V2__intervention_resolver.sql` | `maintenance` / `svc_maintenance` | colonne `resolu_par`, trigger qui la tient à jour depuis l’historique, contrainte « le résolveur n’est jamais l’approbateur » |
 
 \* append-only, protégées par trigger (UPDATE/DELETE refusés). Flyway au démarrage avec le
@@ -63,18 +60,6 @@ recréer (`dev.py`) — la somme de contrôle Flyway a changé. Aucune base Azur
 | Secret Compose | Fichier hôte | Monté dans | Lu par |
 |---|---|---|---|
 | `stock_db_password` | `/srv/labsphere/config/secrets/stock_db_password` (déjà généré par `deploy-dev-dependencies.sh`) | `/run/secrets/` | stock-service uniquement |
-| `document_db_password` | `/srv/labsphere/config/secrets/document_db_password` (déjà généré) | `/run/secrets/` | document-service uniquement |
-| `notification_db_password` | `/srv/labsphere/config/secrets/notification_db_password` (déjà généré) | `/run/secrets/` | notification-service uniquement |
-
-**E-mail désactivé** pour l’instant (`NOTIFICATION_MAIL_ENABLED=false`) : aucun serveur SMTP,
-adresse ni secret n’est configuré, aucun envoi n’est mis en file. L’activation demandera un
-fournisseur SMTP revu, un secret `notification_smtp_password` et un serveur de test d’abord.
-
-**Stockage des fichiers : aucun secret.** document-service accède au conteneur Blob `documents`
-de `stlabspheredev01` avec l’**identité managée de la VM** (rôle *Storage Blob Data Contributor*
-limité au conteneur, déjà attribué, ADR-002) : jeton Entra ID demandé au point de métadonnées
-`169.254.169.254`, mis en cache, jamais de clé de compte, SAS ni chaîne de connexion.
-`test_delivery.py` refuse toute variable de type clé/SAS/chaîne de connexion.
 
 La gateway ne reçoit aucun secret. `test_delivery.py` vérifie qu’un service base de données ne
 reçoit que **son** secret et que les autres n’en reçoivent aucun.
@@ -84,12 +69,9 @@ reçoit que **son** secret et que les autres n’en reçoivent aucun.
 | Conteneur | Variables |
 |---|---|
 | stock-service | `STOCK_DB_URL=jdbc:postgresql://postgres:5432/cac?currentSchema=stock`, `STOCK_DB_USER=svc_stock`, `STOCK_SECRETS_DIR=/run/secrets/` (pas d’URL équipements : stock ne l’appelle pas) |
-| document-service | `DOCUMENT_DB_URL=jdbc:postgresql://postgres:5432/cac?currentSchema=document`, `DOCUMENT_DB_USER=svc_document`, `DOCUMENT_SECRETS_DIR=/run/secrets/`, `EQUIPMENT_SERVICE_URL=http://equipment-service:8080`, `DOCUMENT_STORAGE=azure`, `DOCUMENT_BLOB_ENDPOINT=https://stlabspheredev01.blob.core.windows.net`, `DOCUMENT_BLOB_CONTAINER=documents` |
-| notification-service | `NOTIFICATION_DB_URL=jdbc:postgresql://postgres:5432/cac?currentSchema=notification`, `NOTIFICATION_DB_USER=svc_notification`, `NOTIFICATION_SECRETS_DIR=/run/secrets/`, `NOTIFICATION_MAIL_ENABLED=false` |
-| api-gateway | `STOCK_SERVICE_URL=http://stock-service:8080`, `DOCUMENT_SERVICE_URL=http://document-service:8080`, `NOTIFICATION_SERVICE_URL=http://notification-service:8080` (en plus des URL équipements/maintenance/étalonnage de #49) |
+| api-gateway | `STOCK_SERVICE_URL=http://stock-service:8080` (en plus des URL équipements/maintenance/étalonnage de #49) |
 
-Ports hôte loopback 8085 (stock), 8086 (documents) et 8087 (notifications) ; readiness
-`/actuator/health/readiness` comme les autres backends.
+Port hôte loopback 8085 ; readiness `/actuator/health/readiness` comme les autres backends.
 
 ## 4. Routes de la gateway (ajoutées à `DomainApiProxy`)
 
@@ -101,20 +83,9 @@ en-têtes Authorization/Content-Type/Accept/If-Match/Idempotency-Key, cookies ja
 | `/api/v1/stock-products`, `/api/v1/stock-products/{id}` | GET, POST, PUT, DELETE |
 | `/api/v1/stock-products/{id}/lots|movements|receipts|consumptions|adjustments` | GET, POST |
 | `/api/v1/stock-lots/expiring` | GET |
-| `/api/v1/documents`, `/api/v1/documents/{id}`, `/api/v1/documents/{id}/versions`, `/api/v1/documents/{id}/versions/{n}/content` | GET, POST, DELETE |
-| `/api/v1/alerts`, `/api/v1/alerts/{id}`, `/api/v1/alerts/{id}/acknowledgement`, `/api/v1/notification-preferences` | GET, POST, PUT |
 
-Comme `PieceUsed`, les **événements de domaine ne sont jamais acceptés par HTTP** : aucune
-route de la gateway ni de notification-service ne les reçoit ; seul le consommateur interne
-(RabbitMQ, suivi séparément) appellera `AlertIntake.receive`.
-
-Les documents ont leurs propres limites : requête 11 Mio (fichier de 10 Mio + en-têtes
-multipart), réponse 10 Mio + 64 Kio, délai de lecture 60 s ; le corps multipart est relayé octet
-par octet (`spring.servlet.multipart.enabled=false` dans la gateway, qui ne l’analyse jamais).
-`Content-Disposition` est relayé pour les téléchargements.
-
-Un contrôle automatique vérifie que les 48 chemins des contrats OpenAPI maintenance, étalonnage,
-stock, documents et notifications sont tous routés ; tout autre chemin répond 404 sans atteindre un service.
+Un contrôle automatique vérifie que les 40 chemins des contrats OpenAPI maintenance, étalonnage
+et stock sont tous routés ; tout autre chemin répond 404 sans atteindre un service.
 
 **Événements de maintenance : jamais publics.** `PieceUsed.v1` n’a pas de route HTTP : ni la
 gateway ni stock-service ne l’exposent. Seul le consommateur d’événements interne (RabbitMQ,
@@ -130,19 +101,13 @@ manuelle reste disponible (`…/consumptions`).
    technicien authentifié qui envoie un faux `PieceUsed` (`/api/v1/stock-events/piece-used`,
    variantes de casse, slash final, `;param`) est refusé et rien n’atteint stock-service, alors
    que sa consommation manuelle est bien relayée.
-2. **`DomainRoutesTest` (CI)** : chacune des 49 routes maintenance/étalonnage/stock atteint
+2. **`DomainRoutesTest` (CI)** : chacune des 41 routes maintenance/étalonnage/stock atteint
    uniquement son service ; cookies non relayés ; chemins inconnus ou traversée refusés et
-   jamais relayés. Un envoi multipart de 5 Mio arrive intact à document-service, le même
-   corps est refusé (413) sur une route JSON, et au-delà de 11 Mio rien n’est relayé.
-   `EquipmentProxyTest` (#49) reste inchangé hormis les origines stock et documents.
+   jamais relayés. `EquipmentProxyTest` (#49) reste inchangé hormis l’origine stock.
 3. **Services** : stock revalide le jeton ; tests sans jeton, mauvais rôle (technicien sur le
    catalogue → 403, utilisateur sur une consommation → 403) ; faux événement de maintenance
    envoyé directement à stock-service par un technicien, un responsable ou le directeur → 404,
-   aucun mouvement ni changement de stock. Documents : faux PDF/script → 415, > 10 Mio → 413,
-   autre pôle → 404, utilisateur simple qui dépose → 403, technicien qui archive → 403, fichier
-   altéré dans le stockage → jamais servi. Notifications : événement rejoué → une seule alerte,
-   autre pôle → 404, technicien qui acquitte → 403, adresse e-mail non vérifiée → 400, échec
-   SMTP → nouvelles tentatives puis `ECHEC` au bout de 5, aucune route HTTP pour les événements.
+   aucun mouvement ni changement de stock.
 4. **Bout en bout réel en local** : `infra/local/gateway_proof.py` (vrai Keycloak, gateway,
    services, PostgreSQL) — imprime seulement les statuts, se termine par `GATEWAY_PROOF_PASSED`.
 
@@ -168,12 +133,8 @@ d’étalonnage et feu ORANGE, produit et réception de stock, technicien refus�
 1. Revue et CI du commit exact.
 2. Suspendre le timer, installer le `delivery.py` revu (`infra/delivery/README.md`).
 3. Vérifier schéma/rôle `stock` et le secret sans les imprimer, relancer la livraison.
-4. Contrôler Flyway V1 dans `stock` et `document`, V2 dans `maintenance` (requêtes §1), la
-   readiness de stock-service, document-service, notification-service et maintenance-service. Pour les documents,
-   vérifier depuis le **conteneur** (pas seulement depuis l’hôte) l’accès au point de
-   métadonnées et au compte de stockage : dépôt d’un PDF de test, téléchargement identique
-   (même SHA-256), puis archivage. Si le pare-feu du compte refuse, vérifier la règle du
-   sous-réseau de la VM, jamais en ouvrant l’accès public. Puis avec un compte réel :
+4. Contrôler Flyway V1 dans `stock` et V2 dans `maintenance` (requêtes §1), la readiness de
+   stock-service et de maintenance-service, puis avec un compte réel :
    `GET /api/v1/stock-products` 200, sans jeton 401, création d’un produit par un responsable
    201, refus pour un technicien 403.
 
@@ -184,8 +145,6 @@ place (pas de Flyway clean, DROP SCHEMA ni suppression de volume). Maintenance V
 ## 7. Suites de la revue #48
 
 Approbation indépendante de l’intervention : traitée dans cette PR (maintenance V2, §1).
-Documents versionnés : document-service (SCRUM-92). Alertes : notification-service (SCRUM-94).
-Restent dans des PR distinctes : relais outbox → RabbitMQ et consommateurs (`PieceUsed` pour le
-stock, `AlertIntake` pour les notifications), activation de l’e-mail avec un fournisseur SMTP
-revu, panne critique → feu rouge (SCRUM-87), rattachement du certificat d’étalonnage à son
-document (`certificat_document_id`), exports PDF/Excel.
+Restent dans des PR distinctes : panne critique → feu rouge (SCRUM-87), certificat PDF de bout
+en bout (document-service), livraison des alertes et consommateur `PieceUsed`
+(notification-service, RabbitMQ).

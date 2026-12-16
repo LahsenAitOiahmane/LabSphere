@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { CornerDownLeft, Search, type LucideIcon } from 'lucide-react';
 import { cx } from './ui';
 
+import { t } from './i18n';
 export type CommandItem = {
   id: string;
   label: string;
@@ -110,7 +111,7 @@ export function CommandPalette({
             className="palette"
             role="dialog"
             aria-modal="true"
-            aria-label="Palette de commandes"
+            aria-label={t('Palette de commandes')}
             initial={{ opacity: 0, y: -12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -141,8 +142,8 @@ export function CommandPalette({
                     choose(active);
                   }
                 }}
-                placeholder="Rechercher un module ou une action…"
-                aria-label="Rechercher un module ou une action"
+                placeholder={t('Rechercher un module ou une action…')}
+                aria-label={t('Rechercher un module ou une action')}
                 aria-controls="palette-results"
                 aria-activedescendant={
                   filtered[active]
@@ -150,7 +151,7 @@ export function CommandPalette({
                     : undefined
                 }
               />
-              <kbd>Échap</kbd>
+              <kbd>{t('Échap')}</kbd>
             </div>
             <div
               className="palette-results"
@@ -159,8 +160,10 @@ export function CommandPalette({
             >
               {filtered.length === 0 && (
                 <p className="palette-empty">
-                  Aucun résultat pour « {query} ». Essayez « stock », «
-                  étalonnage » ou « santé ».
+                  {t(
+                    'Aucun résultat pour « {query} ». Essayez « stock », « étalonnage » ou « santé ».',
+                    { query },
+                  )}
                 </p>
               )}
               {filtered.map((item, index) => {
@@ -187,7 +190,9 @@ export function CommandPalette({
                       <small>{item.detail}</small>
                     </span>
                     <span className="palette-group">{item.group}</span>
-                    {index === active && <CornerDownLeft size={15} />}
+                    {index === active && (
+                      <CornerDownLeft className="flip-rtl" size={15} />
+                    )}
                   </button>
                 );
               })}
@@ -195,14 +200,14 @@ export function CommandPalette({
             <footer className="palette-footer">
               <span>
                 <kbd>↑</kbd>
-                <kbd>↓</kbd> naviguer
+                <kbd>↓</kbd> {t('naviguer')}
               </span>
               <span>
-                <kbd>↵</kbd> ouvrir
+                <kbd>↵</kbd> {t('ouvrir')}
               </span>
               <span>
                 <kbd>⌘</kbd>
-                <kbd>K</kbd> palette
+                <kbd>K</kbd> {t('palette')}
               </span>
             </footer>
           </motion.div>

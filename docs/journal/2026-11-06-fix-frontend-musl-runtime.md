@@ -63,3 +63,34 @@ Git revert of the patch can restore its prior source for investigation, but the
 older image has a known finding; retain the blocking scan and resolve the package
 issue rather than ignoring it. Existing running images are not changed by this
 task. No credentials/secrets logged or file/volume cleanup needed.
+
+## Final reviewed source and actual image proof
+
+PR47 https://github.com/LahsenAitOiahmane/LabSphere/pull/47 is on exact source
+cfbadb94f9695a3862cb5a9dfbb6957660c1971f. Both PR CI42292463681 and push
+CI42292450349 pass all four checks: Backend quality, Frontend quality, Platform
+safety and Secret scan. Jira linkage42292463601 also passes on that same source.
+No application test or vulnerability gate bypassed. Source patch is two Dockerfile
+minimums plus requested task journals/technical handoff; no domain feature changed.
+
+Downloaded the patched PR's frontend-image-security artifact into a separate
+ignored local directory. Parsed report proves musl1.2.6-r3 and musl-utils1.2.6-r3,
+with zero High/Critical findings. Actual complete-image build, nonroot/read-only
+syntax, HTTP/assets and full-image scan succeeded; these are hosted Linux image
+results, not a claim of a live VM patch.
+
+SCRUM-127 is In Review, S1/id15, owner Lahsen; PR created/attached and results
+recorded in Jira/PR. No automatic merge. Existing developer branch CI failures
+remain truthful historical baseline evidence; latest branches still match
+accepted main905e6167 until the owner merges this separately reviewed fix.
+After merge, integrate the newly accepted main normally and verify actual VM
+deployment when reachable. No Terraform apply or new cloud configuration.
+
+Final run-result notes are appended locally after the passing source commit and
+also posted in PR/Jira, to avoid recursive CI reruns solely for their own result.
+The substantive journal, synchronization recovery and technical roadmap are
+already versioned in PR47. Owner review/merge remains the only acceptance action.
+
+After updating the PR description with actual passing results, the new Jira-linkage
+run42293507566 passed too, on unchanged source. SCRUM-127 final comment10169 and
+SCRUM-67 checkpoint10170 record the correction and source-vs-live boundary.

@@ -232,7 +232,7 @@ offline parity tests guard drift, while CI builds/scans the real base. All
 resulting images still require the complete High/Critical scan.
 
 Before changing running apps, each built image is scanned from a saved image tar
-by pinned Trivy0.76.0 with High/Critical blockers. Scanner has no Docker socket,
+by pinned Trivy0.77.0 with High/Critical blockers. Scanner has no Docker socket,
 root privileges or host secrets. `TMPDIR=/cache` puts large database/download
 temporary files on the existing private persistent scanner cache, not RAM. Both
 128MiB and1GiB tmpfs-only attempts failed the real Java DB download; do not solve

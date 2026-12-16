@@ -1,0 +1,4341 @@
+{
+  "capturedDate": "2026-12-07",
+  "timezone": "Africa/Casablanca",
+  "note": "Before Jira reconciliation; source snapshot for rollback, not an assertion that issue statuses are correct.",
+  "issues": [
+    {
+      "id": "10003",
+      "key": "SCRUM-4",
+      "fields": {
+        "summary": "Subtask 2.1",
+        "description": "",
+        "assignee": null,
+        "updated": "2026-10-16T21:13+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10031",
+      "key": "SCRUM-6",
+      "fields": {
+        "summary": "[Historique — voir SCRUM-58] E1 Fondations et CI/CD",
+        "description": "## Entrée historique / doublon de périmètre\n\nLe suivi actif correspondant est SCRUM-58. Conserver ce ticket pour historique, ne pas compter deux fois le même périmètre et ne pas le marquer Done comme travail réalisé. Les technologies de la description ci-dessous reflètent l’ancienne proposition, pas l’implémentation actuelle Azure. Aucun déplacement de sprint ni suppression.\n\n## Description historique\n\nDepot, pipelines, Docker, Terraform OCI, staging",
+        "assignee": null,
+        "updated": "2026-10-16T21:13+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10030",
+      "key": "SCRUM-7",
+      "fields": {
+        "summary": "[Historique — voir SCRUM-59] E2 Authentification et RBAC",
+        "description": "## Entrée historique / doublon de périmètre\n\nLe suivi actif correspondant est SCRUM-59. Conserver ce ticket pour historique, ne pas compter deux fois le même périmètre et ne pas le marquer Done comme travail réalisé. Les technologies de la description ci-dessous reflètent l’ancienne proposition, pas l’implémentation actuelle Azure. Aucun déplacement de sprint ni suppression.\n\n## Description historique\n\nKeycloak, gateway JWT, connexion front, audit",
+        "assignee": null,
+        "updated": "2026-10-16T21:13+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10007",
+      "key": "SCRUM-8",
+      "fields": {
+        "summary": "[Historique — voir SCRUM-60] E3 Equipements et fiche de vie",
+        "description": "## Entrée historique / doublon de périmètre\n\nLe suivi actif correspondant est SCRUM-60. Conserver ce ticket pour historique, ne pas compter deux fois le même périmètre et ne pas le marquer Done comme travail réalisé. Les technologies de la description ci-dessous reflètent l’ancienne proposition, pas l’implémentation actuelle Azure. Aucun déplacement de sprint ni suppression.\n\n## Description historique\n\nM1 + M2 : equipements, codification, fiche de vie",
+        "assignee": null,
+        "updated": "2026-10-16T21:13+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10008",
+      "key": "SCRUM-9",
+      "fields": {
+        "summary": "[Historique — voir SCRUM-61] E4 Maintenance",
+        "description": "## Entrée historique / doublon de périmètre\n\nLe suivi actif correspondant est SCRUM-61. Conserver ce ticket pour historique, ne pas compter deux fois le même périmètre et ne pas le marquer Done comme travail réalisé. Les technologies de la description ci-dessous reflètent l’ancienne proposition, pas l’implémentation actuelle Azure. Aucun déplacement de sprint ni suppression.\n\n## Description historique\n\nM3 : preventif, correctif, criticite",
+        "assignee": null,
+        "updated": "2026-10-16T21:13+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10033",
+      "key": "SCRUM-10",
+      "fields": {
+        "summary": "[Historique — voir SCRUM-62] E5 Etalonnage et qualite",
+        "description": "## Entrée historique / doublon de périmètre\n\nLe suivi actif correspondant est SCRUM-62. Conserver ce ticket pour historique, ne pas compter deux fois le même périmètre et ne pas le marquer Done comme travail réalisé. Les technologies de la description ci-dessous reflètent l’ancienne proposition, pas l’implémentation actuelle Azure. Aucun déplacement de sprint ni suppression.\n\n## Description historique\n\nM4 + M6 : mesures, certificats, feux, non-conformites",
+        "assignee": null,
+        "updated": "2026-10-16T21:13+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10035",
+      "key": "SCRUM-11",
+      "fields": {
+        "summary": "[Historique — voir SCRUM-63] E6 Stocks",
+        "description": "## Entrée historique / doublon de périmètre\n\nLe suivi actif correspondant est SCRUM-63. Conserver ce ticket pour historique, ne pas compter deux fois le même périmètre et ne pas le marquer Done comme travail réalisé. Les technologies de la description ci-dessous reflètent l’ancienne proposition, pas l’implémentation actuelle Azure. Aucun déplacement de sprint ni suppression.\n\n## Description historique\n\nM5 : produits, mouvements, lien intervention-stock",
+        "assignee": null,
+        "updated": "2026-10-16T21:13+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10005",
+      "key": "SCRUM-12",
+      "fields": {
+        "summary": "[Historique — voir SCRUM-64] E7 Tableau de bord et documents",
+        "description": "## Entrée historique / doublon de périmètre\n\nLe suivi actif correspondant est SCRUM-64. Conserver ce ticket pour historique, ne pas compter deux fois le même périmètre et ne pas le marquer Done comme travail réalisé. Les technologies de la description ci-dessous reflètent l’ancienne proposition, pas l’implémentation actuelle Azure. Aucun déplacement de sprint ni suppression.\n\n## Description historique\n\nM7 : KPI, exports, notifications",
+        "assignee": null,
+        "updated": "2026-10-16T21:13+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10006",
+      "key": "SCRUM-13",
+      "fields": {
+        "summary": "[Historique — voir SCRUM-65] E8 ELK et SIEM",
+        "description": "## Entrée historique / doublon de périmètre\n\nLe suivi actif correspondant est SCRUM-65. Conserver ce ticket pour historique, ne pas compter deux fois le même périmètre et ne pas le marquer Done comme travail réalisé. Les technologies de la description ci-dessous reflètent l’ancienne proposition, pas l’implémentation actuelle Azure. Aucun déplacement de sprint ni suppression.\n\n## Description historique\n\nCollecte, regles de detection, DAST",
+        "assignee": null,
+        "updated": "2026-10-16T21:13+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10009",
+      "key": "SCRUM-14",
+      "fields": {
+        "summary": "[Historique — voir SCRUM-66] E9 Recette et documentation",
+        "description": "## Entrée historique / doublon de périmètre\n\nLe suivi actif correspondant est SCRUM-66. Conserver ce ticket pour historique, ne pas compter deux fois le même périmètre et ne pas le marquer Done comme travail réalisé. Les technologies de la description ci-dessous reflètent l’ancienne proposition, pas l’implémentation actuelle Azure. Aucun déplacement de sprint ni suppression.\n\n## Description historique\n\nTests E2E, charge, docs, demo finale",
+        "assignee": null,
+        "updated": "2026-10-16T21:13+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10058",
+      "key": "SCRUM-58",
+      "fields": {
+        "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+        "description": "## Checkpoint actuel — 17/10/2026\n\nMain96f74ce accepté/déployé, branches développeurs synchronisées sans perte; HTTPS Nginx/Let's Encrypt IP/Certbot et renouvellement automatique effectifs (SCRUM-120). Collecteur systemd fixe avec JSON sanitizé installé; UI /health en PR23 attend CI/acceptation puis livraison main. Les anciennes mentions TLS non déployé ci-dessous sont historiques. OIDC/DAST99 non terminé; Terraform113/budget118/SSH119/off-VM103 restent ouverts. Pas de AKS/ELK/production ou runner Actions privilégié. Voir docs/reports/2026-10-17-developer-handoff-checklist.md.\n\n## Cadrage précédent conservé pour traçabilité\n\n## Périmètre actuel — réconciliation du 16/10/2026\n\nPérimètre actuel : dépôt LabSphere/main et branches personnelles protégées (SCRUM-67/116), Java21/Spring Boot4, frontend React19/TypeScript/Vite, CI GitHub-hosted (Maven/tests/Checkstyle/SpotBugs/JaCoCo, frontend, Semgrep CE/Gitleaks/Trivy/npm/Dependabot), dépendances Docker Compose, VM Azure/dev avec disque persistant et Azure Blob via identité managée. Déploiement automatique exact-main par contrôleur systemd de la VM, pas de runner Actions privilégié (SCRUM-79). Edge Nginx/public preview SCRUM-115; Terraform adoption existant113 encore To Do; budget118 non vérifié. AKS/ELK/production/TLS ne sont pas déclarés déployés. OCI est remplacé par Azure. Index des journaux et tâches rétrospectives : docs/reports/2026-10-16-jira-evidence-index.md.\n\n## Description antérieure conservée pour traçabilité\n\nDepot GitHub, conventions, squelette Spring Boot, pipelines CI/CD, Docker Compose, Terraform OCI et deploiement staging automatique.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-17T17:25+0000",
+        "status": {
+          "name": "In Progress",
+          "id": "10001",
+          "statusCategory": {
+            "key": "indeterminate",
+            "name": "In Progress"
+          }
+        },
+        "labels": [
+          "devsecops",
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10064",
+      "key": "SCRUM-59",
+      "fields": {
+        "summary": "E2 Authentification et RBAC",
+        "description": "Keycloak OIDC (5 roles RBAC), API Gateway JWT, connexion frontend, gardes de routes et journal d'audit immuable.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-15T13:03+0000",
+        "status": {
+          "name": "In Progress",
+          "id": "10001",
+          "statusCategory": {
+            "key": "indeterminate",
+            "name": "In Progress"
+          }
+        },
+        "labels": [
+          "epic",
+          "security"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10057",
+      "key": "SCRUM-60",
+      "fields": {
+        "summary": "E3 Equipements et fiche de vie",
+        "description": "Modules M1 + M2 : CRUD equipements, codification normalisee CAC-POLE-TYPE-NNN, recherche multicritere, fiche de vie chronologique et indicateurs MTBF/MTTR.",
+        "assignee": {
+          "accountId": "712020:d2739963-bbd6-4f70-9b12-1a033835f96e",
+          "displayName": "Anas AOURIK"
+        },
+        "updated": "2026-11-04T21:02+0000",
+        "status": {
+          "name": "In Progress",
+          "id": "10001",
+          "statusCategory": {
+            "key": "indeterminate",
+            "name": "In Progress"
+          }
+        },
+        "labels": [
+          "backend",
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10059",
+      "key": "SCRUM-61",
+      "fields": {
+        "summary": "E4 Maintenance",
+        "description": "Module M3 : Plans de maintenance preventive, alertes J-30 et depassees, interventions correctives, niveaux de criticite et workflow de validation.",
+        "assignee": {
+          "accountId": "712020:d2739963-bbd6-4f70-9b12-1a033835f96e",
+          "displayName": "Anas AOURIK"
+        },
+        "updated": "2026-10-14T15:37+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "backend",
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10060",
+      "key": "SCRUM-62",
+      "fields": {
+        "summary": "E5 Etalonnage et qualite",
+        "description": "Modules M4 + M6 : Saisie des mesures d'etalonnage, calcul d'ecart et conformite, certificats PDF, moteur de statut tricolore et gestion des non-conformites.",
+        "assignee": {
+          "accountId": "712020:e2eef19a-8575-4ab6-ac1a-7d88e7bd8d3b",
+          "displayName": "Mohamed Ait Ourajli"
+        },
+        "updated": "2026-10-14T15:37+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "backend",
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10095",
+      "key": "SCRUM-63",
+      "fields": {
+        "summary": "E6 Stocks",
+        "description": "Module M5 : Produits chimiques, consommables et pieces detachees, seuils d'alerte, mouvements de stock et decrementation automatique via RabbitMQ.",
+        "assignee": {
+          "accountId": "712020:e2eef19a-8575-4ab6-ac1a-7d88e7bd8d3b",
+          "displayName": "Mohamed Ait Ourajli"
+        },
+        "updated": "2026-10-14T15:37+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "backend",
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10063",
+      "key": "SCRUM-64",
+      "fields": {
+        "summary": "E7 Tableau de bord, documents et notifications",
+        "description": "## Périmètre actuel — réconciliation du 16/10/2026\n\nPérimètre corrigé Azure : stockage documentaire versionné Azure Blob Storage via adaptateur du document-service et identité managée, sans MinIO/S3 imposé au domaine (ADR-002, SCRUM-92/110). Notifications e-mail, dashboard Directeur et exports PDF/Excel restent des fonctionnalités à développer; le smoke test depuis l’hôte ne les implémente pas.\n\n## Description antérieure conservée pour traçabilité\n\nModule M7 + transversal : Stockage versionne MinIO, notifications e-mail hebdomadaires, tableau de bord Directeur anime et exports PDF/Excel.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-10-16T21:12+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "epic",
+          "fullstack"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10065",
+      "key": "SCRUM-65",
+      "fields": {
+        "summary": "E8 ELK et SIEM",
+        "description": "Supervision et SIEM : Collecte centralisee des logs (Filebeat, Logstash, Elasticsearch, Kibana), regles de detection Elastic Security et scan DAST OWASP ZAP.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-14T15:37+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "devsecops",
+          "epic"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10061",
+      "key": "SCRUM-66",
+      "fields": {
+        "summary": "E9 Recette et documentation",
+        "description": "Cloture du projet : Tests E2E Playwright, tests de charge k6, documentation OpenAPI et guides, test de restauration des sauvegardes et soutenance finale.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-10-15T13:03+0000",
+        "status": {
+          "name": "In Progress",
+          "id": "10001",
+          "statusCategory": {
+            "key": "indeterminate",
+            "name": "In Progress"
+          }
+        },
+        "labels": [
+          "epic",
+          "qa"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10096",
+      "key": "SCRUM-67",
+      "fields": {
+        "summary": "Initialiser le depot, branches protegees, CODEOWNERS, conventions",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Criteres d'acceptation — clarification du proprietaire, 2026-10-15\n\nLa demande explicite du proprietaire remplace le critere historique « 1 revue approuvee » et les anciennes references CAC/develop. Le depot est LabSphere, le projet Jira SCRUM, et la branche d'integration est main.\n\n* Chaque membre ne peut pousser que sur sa branche : Sultan-zd -> sultan ; MAITO465 -> mohamed ; 4n4s2l2rn -> anas. LahsenAitOiahmane conserve le controle de toutes les branches.\n* Les autres membres peuvent lire/pull main, mais ni pousser directement ni fusionner une PR vers main.\n* Toute modification de main passe par une PR ; seul LahsenAitOiahmane decide de l'accepter et effectue le merge.\n* Aucun accord d'un autre membre n'est obligatoire, y compris pour une PR de Lahsen. GitHub interdit l'auto-approbation formelle : pour sa propre PR, l'action explicite de merge du proprietaire constitue son acceptation.\n* Les quatre controles CI stricts restent obligatoires : Backend quality, Frontend quality, Platform safety, Secret scan. Conversations resolues, historique lineaire, protections appliquees aux admins, aucun force-push ni suppression de main.\n* Approbations obligatoires=0 ; revue CODEOWNER obligatoire desactivee ; approbation obligatoire du dernier push desactivee ; exigence de PR maintenue. CODEOWNERS dirige la revue vers le proprietaire sans bloquer sa propre PR.\n* Synchroniser main dans la branche personnelle avant soumission, sans reset destructif ni force-push. Les branches ne sont pas une arborescence automatiquement synchronisee.\n* Exception deja approuvee : seule l'application Dependabot verifiee29110, avec le proprietaire, peut gerer dependabot/\\*\\* ; aucun droit bot sur main, les branches humaines ou les tags.\n* Documenter les regles actives, leurs lectures de validation et les commandes dans docs/github et un journal Markdown. Les regles serveur, pas CODEOWNERS seul, font respecter les droits d'ecriture.\n\n## Historique / limites\n\nL'ancien critere exigeait une revue independante ; le proprietaire l'a explicitement remplace pour ne pas attendre les autres membres. Les autres criteres CI/securite ne sont pas supprimes. La modification de politique n'accepte ni ne fusionne automatiquement PR2 et ne termine pas S0. Statut de revue/acceptation du travail conserve tant que le proprietaire n'a pas accepte la livraison.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-11-06T21:45+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "ci-cd",
+          "devops"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 16,
+                "name": "S0 - Cadrage et fondations",
+                "state": "active",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10097",
+      "key": "SCRUM-68",
+      "fields": {
+        "summary": "Intégration Jira–GitHub (clés SCRUM) et automatisation des PR",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Périmètre actuel — réconciliation du 16/10/2026\n\nClés de tickets SCRUM-n dans commits/titres PR; CAC est le domaine/realm, pas la clé de projet Jira. Connexion GitHub limitée à LabSphere. Règle native vérifiée PR créée vers main + issue In Progress + URL du dépôt -> In Review. Pas de revendication de règle merge->Done : accepter Done selon critères/preuves, pas juste un événement de merge. Tests et limites documentés dans les journaux d’automatisation, fixture114 hors sprint. Statut Done actuel conservé tel qu’accepté extérieurement; les audit-skips négatifs ne deviennent pas prouvés par ce renommage.\n\n## Description antérieure conservée pour traçabilité\n\nCriteres d'acceptation : Given une PR ou branche avec cle CAC-n When ouverte ou fusionnee Then le ticket Jira passe automatiquement En revue puis Termine.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-16T21:20+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "devops",
+          "jira"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 16,
+                "name": "S0 - Cadrage et fondations",
+                "state": "active",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10067",
+      "key": "SCRUM-69",
+      "fields": {
+        "summary": "Docker Compose local portable (PostgreSQL 16, RabbitMQ, Redis, Keycloak)",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Objectif\n\nUn developpeur peut initialiser des secrets exclusivement locaux puis demarrer les dependances LabSphere depuis un checkout propre, sans les chemins/identifiants de la VM Azure.\n\n## Criteres d'acceptation\n\n- [ ] Commande documentee et portable Windows/macOS/Linux pour initialiser, valider et demarrer la stack locale.\n- [ ] PostgreSQL16, RabbitMQ, Redis et Keycloak deviennent healthy ; preuves de tests reels, pas seulement docker compose config.\n- [ ] Secrets aleatoires par projet, ignores par Git, proteges sur l'hote, jamais affiches par le helper ni copies de la VM. Reexecution conserve les secrets existants.\n- [ ] Ports publies uniquement sur127.0.0.1 ; projet, reseau et volumes distincts de la VM ; refus des contextes Docker distants.\n- [ ] Verifications fonctionnelles PostgreSQL/schema/isolation, Redis avec/sans authentification, RabbitMQ et OIDC/roles/PKCE ; aucune donnee metier requise.\n- [ ] Tests de securite/erreurs/idempotence du helper et smoke de demarrage a partir d'un environnement propre en CI ; documentation des limites de validation sur les OS non testes.\n- [ ] Arret/recreation preserve les volumes ; aucune suppression globale, reset de la VM, down -v ou rotation implicite de secrets.\n- [ ] Guide local, variables non secretes, prerequis, liens frontend/backend et depannage ; revue/acceptation finale du proprietaire.\n\n## Decision approuvee et historique\n\nLe critere historique mentionnait PostgreSQL/RabbitMQ/MinIO/Redis. Azure Blob Storage a explicitement remplace MinIO dans la decision utilisateur/ADR-002. MinIO n'est pas reinstalle pour satisfaire un texte obsolete. Keycloak rejoint le bootstrap local comme dans les dependances dev deja deployees. La connectivite Blob de la VM est prouvee par SCRUM-110 ; le futur adaptateur document-service et son integration locale sont des travaux distincts, pas des services locaux factices.\n\n## Limites\n\nLe Compose operateur de la VM reste distinct et non modifie. Aucun deploiement Azure, changement de comptes/roles, import de donnees reelles ou merge main dans cette tache. Main reste en attente de l'acceptation explicite du proprietaire. Le demarrage frontend/backend et la vraie connexion SPA/gateway ne doivent pas etre confondus avec la sante des dependances.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-16T21:20+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "devops",
+          "docker"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 16,
+                "name": "S0 - Cadrage et fondations",
+                "state": "active",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10062",
+      "key": "SCRUM-70",
+      "fields": {
+        "summary": "Creer les squelettes Spring Boot 4.1.1 / Java 21 (Actuator, logs JSON, tests)",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given le service squelette When build et deploiement Then /actuator/health repond 200 OK et les logs structures JSON sont emis.",
+        "assignee": {
+          "accountId": "712020:e2eef19a-8575-4ab6-ac1a-7d88e7bd8d3b",
+          "displayName": "Mohamed Ait Ourajli"
+        },
+        "updated": "2026-10-16T21:20+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "backend",
+          "spring-boot"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 16,
+                "name": "S0 - Cadrage et fondations",
+                "state": "active",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10069",
+      "key": "SCRUM-71",
+      "fields": {
+        "summary": "Pipeline CI backend (Maven build, tests, Checkstyle, SpotBugs, JaCoCo)",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given une PR backend When le workflow ci-backend.yml tourne Then la couverture JaCoCo est >= 80 % sur le code nouveau sinon echec.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-16T21:20+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "ci-cd",
+          "devops"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 16,
+                "name": "S0 - Cadrage et fondations",
+                "state": "active",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10072",
+      "key": "SCRUM-73",
+      "fields": {
+        "summary": "Pipelines securite : Semgrep CE, Gitleaks, Dependabot, Trivy",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Decision approuvee par le proprietaire le 15/10/2026 : utiliser Semgrep Community Edition pour le controle SAST du depot prive, sans abonnement scanner ni nouveau serveur SonarQube. CodeQL reste indisponible/desactive, jamais compte comme reussi.\n\nCritere initial conserve pour historique : Given une PR When un secret (Gitleaks) ou une vulnerabilite critique/haute (CodeQL/Trivy) est detecte Then la PR est bloquee.\n\nRecette actualisee :\n\n1. Given une PR vers main ou un push de branche personnelle, When Gitleaks detecte un secret, Trivy/npm audit detecte une vulnerabilite High/Critical, ou Semgrep CE detecte une violation des regles de securite bloqueuses du projet, Then un check CI obligatoire echoue et la fusion reste bloquee.\n2. Scanner Semgrep et regles locaux versionnes/epingles; aucune inscription SaaS, token scanner ou envoi du code. Analyse conteneurisee hors reseau sur une copie des seuls fichiers Java backend et JS/TS/JSX/TSX frontend suivis, montage lecture seule.\n3. Une erreur moteur/parser, configuration invalide, regle manquante, fichier attendu non analyse ou timeout echoue. Tests positifs/negatifs reels prouvent le blocage; suppressions inline desactivees.\n4. Rapport expurge de code/valeurs sensibles avec version, regles, fichiers analyses et positions des findings, conserve 7 jours. Aucun rapport brut/SARIF contenant le code publie automatiquement.\n5. Gitleaks, Trivy, SpotBugs, couverture et droits owner-only restent actifs. Dependabot reste configure pour propositions, sans fusion automatique. Aucun changement de sprint, d'assigne ou de licence payante.\n\nLimites explicites : Semgrep CE et les regles versionnees sont un controle SAST borne, pas une equivalence CodeQL, une couverture OWASP exhaustive, une analyse inter-fichiers, un Sonar rating, un audit dynamique ou une garantie d'absence de vulnerabilite. Le plan de controle qualite Sonar reste une decision distincte. Validation CI reelle et acceptation du proprietaire requises avant Done.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-11-04T21:25+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "devsecops",
+          "sec-pipeline"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 15,
+                "name": "S1 - Identite et equipements",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10073",
+      "key": "SCRUM-74",
+      "fields": {
+        "summary": "Deployer Keycloak avec realm CAC et les 5 roles RBAC",
+        "parent": {
+          "key": "SCRUM-59",
+          "fields": {
+            "summary": "E2 Authentification et RBAC",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Périmètre actuel — réconciliation du 16/10/2026\n\nClarification de portée : Keycloak26.8, realm cac, cinq rôles et administration permanente OTP ont été vérifiés (SCRUM-111). Statut Done actuel conservé tel qu’accepté extérieurement. Le parcours réel SPA OIDC/émission JWT et guards reste à prouver dans SCRUM-80; ne pas le déclarer testé via cette seule correction de texte.\n\n## Description antérieure conservée pour traçabilité\n\nCriteres d'acceptation : Given Keycloak configure avec les 5 profils (Directeur, Qualite, Resp. pole, Technicien, Utilisateur) When connexion OIDC Then un JWT valide avec roles est emis.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-16T21:20+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "devsecops",
+          "keycloak"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 15,
+                "name": "S1 - Identite et equipements",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10098",
+      "key": "SCRUM-75",
+      "fields": {
+        "summary": "Frontend React 19 + TypeScript/Vite : layout responsive et navigation",
+        "parent": {
+          "key": "SCRUM-59",
+          "fields": {
+            "summary": "E2 Authentification et RBAC",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Périmètre actuel — réconciliation du 16/10/2026\n\nStack réellement présente : React19, TypeScript/TSX, Vite, CSS explicite et IBM Plex Sans, tests Vitest/Testing Library, ESLint/Prettier/typecheck/build. Tailwind et React Router ne sont pas installés. Layout/sidebar et navigation du squelette existent; API/OIDC/données métier non connectés. Critères restants : navigation/URL et comportement responsive/accessibilité testés selon les routes retenues; ne pas déclarer le routage applicatif achevé par un simple frontend200.\n\n## Description antérieure conservée pour traçabilité\n\nCriteres d'acceptation : Given l'application SPA React 19 + Tailwind When on navigue entre les routes principales Then la Sidebar, la Navbar et le layout responsive s'affichent.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-04T21:02+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "frontend",
+          "react"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 15,
+                "name": "S1 - Identite et equipements",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10074",
+      "key": "SCRUM-76",
+      "fields": {
+        "summary": "API Gateway Spring Boot : routage des services, validation JWT et CORS",
+        "parent": {
+          "key": "SCRUM-59",
+          "fields": {
+            "summary": "E2 Authentification et RBAC",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Périmètre actuel — réconciliation du 16/10/2026\n\nPrésent : squelette Spring Boot4/Java21 avec platform-security, Resource Server JWT (signature/issuer/audience/expiry), refus401 et health probes. Spring Cloud Gateway n’est PAS dans le pom actuel; ne pas le présenter comme installé. À implémenter : routage des vraies API domaine vers les services avec contrats/tests, propagation sûre des identités, CORS allowlist/same-origin explicite et erreurs. Choix d’une bibliothèque de routage compatible à confirmer avant ajout. Edge Nginx /api/ ne remplace pas le routage métier. SCRUM-80 pour SPA OIDC.\n\n## Description antérieure conservée pour traçabilité\n\nCriteres d'acceptation : Given une requete vers /api/v1/\\* sans JWT valide When appel API Then l'API Gateway rejette la requete avec HTTP 401.",
+        "assignee": {
+          "accountId": "712020:c7946090-1d40-4d4b-a447-7d5209aee694",
+          "displayName": "Aourik Anas"
+        },
+        "updated": "2026-11-08T21:13+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "backend",
+          "gateway"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 15,
+                "name": "S1 - Identite et equipements",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10066",
+      "key": "SCRUM-77",
+      "fields": {
+        "summary": "CRUD equipements et codification automatique CAC-POLE-TYPE-NNN",
+        "parent": {
+          "key": "SCRUM-60",
+          "fields": {
+            "summary": "E3 Equipements et fiche de vie",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given un nouvel equipement renseigne When cree en base Then un code unique CAC-POLE-TYPE-NNN est genere et les 4 etats sont geres.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-05T13:54+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "backend",
+          "equipment"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 15,
+                "name": "S1 - Identite et equipements",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10082",
+      "key": "SCRUM-78",
+      "fields": {
+        "summary": "Recherche et filtres multicriteres des equipements (pole, type, etat)",
+        "parent": {
+          "key": "SCRUM-60",
+          "fields": {
+            "summary": "E3 Equipements et fiche de vie",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Périmètre actuel — réconciliation du 16/10/2026\n\nCritère actualisé : sur la page Équipements React/TypeScript (.tsx, nom de composant à choisir), filtrer par pôle/type/statut avec URL/état cohérent, pagination et contrats API/test. Ne pas imposer EquipementsPage.jsx dans une base TypeScript; comportement métier initial inchangé.\n\n## Description antérieure conservée pour traçabilité\n\nCriteres d'acceptation : Given la page EquipementsPage.jsx When l'utilisateur filtre par pole, type ou statut Then la liste est filtree dynamiquement.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-04T21:02+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "equipment",
+          "frontend"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 15,
+                "name": "S1 - Identite et equipements",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10075",
+      "key": "SCRUM-79",
+      "fields": {
+        "summary": "Build et deploiement automatiques de main sur la VM Azure de dev",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Périmètre actuel — réconciliation du 16/10/2026\n\nCheckpoint après acceptation source : PR20 MERGED par le propriétaire16/10/2026 à21:46:50 Africa/Casablanca. Main eeaf5c61f0daa2189e4340511e6186bddfe44271, CI push38964704133 quatre jobs SUCCESS; CodeQL SKIPPED. Le timer normal a attendu CI puis DELIVERY_HEALTHY et DELIVERY_UNCHANGED à ce SHA. current.json et huit images/revisions correspondent; huit apps saines, probes200/API401, zéro restart/OOM. La correction Docker config est désormais dans main; les paragraphes antérieurs 'PR ouverte/In Review' sont historiques. Statut Done actuel conservé. Edge public séparé SCRUM-115; HTTPS99 et fonctionnalités80/76 restent ouvertes. Aucun nouveau runner privilégié.\n\n## Description antérieure conservée pour traçabilité\n\n## Updated Azure/main scope requested by owner, 2026-10-16\n\nThe user explicitly requests automatic source build and service startup on the existing Azure VM after accepted main changes. Azure replaces OCI; main replaces historical develop. Do not duplicate this existing deployment story or silently move its sprint/assignee.\n\nImplementation approach: existing GitHub-hosted CI validates exact main push; a fixed root-owned VM pull controller polls only current main after all four required jobs succeed, then performs source Docker builds/tests on the VM, blocks High/Critical image findings, deploys immutable image IDs on loopback with health checks and restores prior images on failure. A generic repository-scoped privileged self-hosted runner is NOT acceptable because teammates can target it from their personal-branch workflows. The VM controller is installed separately from source and not auto-updated from a PR.\n\n## Acceptance criteria\n\n- [x] Exact repository/main SHA and latest successful main-push CI/four distinct required jobs are verified; PR/manual/fork/skipped/incomplete evidence fails closed. No main auto-merge or weakened protections.\n- [x] Source snapshot/build inputs and pinned images/tools reviewed; source builds/tests execute on the VM, each runtime image passes High/Critical scan. No credentials/Git metadata/host socket in build context.\n- [x] All intended private app containers run non-root/read-only with resource/log limits, loopback endpoints and working health checks; dependency data/secrets/networks preserved.\n- [x] Failed candidate/scan leaves last release intact; failed rollout restores recorded previous image IDs, with actual recovery evidence. No broad prune or volume deletion.\n- [x] Private repo authentication is least-privilege, stored root-only by operator, no admin/SSH key in GitHub workflows. Exposed credentials must be revoked/replaced; never paste token in chat or Jira.\n- [x] On an owner-accepted main change, hosted CI then authenticated VM poll/build/scan/run succeeds at exact SHA, with safe journal/health evidence. Polling coalesces intermediate revisions and depends on VM being running. No Done merely for files/unit tests/manual image build.\n- [x] Operator runbook covers install, private credential entry/rotation, enable/disable, disk/image retention, failure/backoff, rollback, VM shutdown, costs and limitations. Repository task journal and actual results linked.\n\n## Current validation / remaining boundaries\n\nOwner merged PR2. Current accepted main is c653c81fb6e38bfd1a3bb56c4b2b57daa1ef1d3a; main-push CI38958156343 passed all four required jobs. Authenticated Git main fetch/export succeeded. First real hardened-service build failed because Docker tried to create /root/.docker. Owner explicitly approved the operator repair: root-private DOCKER_CONFIG/BUILDX_CONFIG under the already-writable persistent delivery state. ProtectHome=true, ProtectSystem=strict, NoNewPrivileges and narrow ReadWritePaths remain intact. Original failed log/retry marker preserved; one deliberate systemd retry, no CI or image gate bypass.\n\nActual systemd delivery returned DELIVERY_HEALTHY for that exact main SHA at21:18:20 Africa/Casablanca (20:18:20Z), after source builds and all8 High/Critical image scans. Persisted current SHA, every container image identity/revision label and scan summary matched. All8 apps healthy/non-root/read-only/cap-dropALL/loopback-only, zero restarts/no OOM. Seven backends: health/liveness/readiness200/UP,12 actual ECS JSON records each, unauthenticated API401. Frontend200. Naturally scheduled21:20:36 poll returned DELIVERY_UNCHANGED. Four dependency services/data preserved; applications remain running, not temporary candidates.\n\n19 offline tests pass on Windows/Linux, plus real root directory fixtures and a live installer refusal while oneshot service was activating. Installer now guards activating/building as well as active states. Source correction74f811f68be0642878fc1a99a52d227b0496e31f is open in PR20: https://github.com/LahsenAitOiahmane/LabSphere/pull/20 . Fresh push/PR CI is being verified; metadata passes and CodeQL remains skipped/not a passing scan.\n\nImplementation/runtime acceptance checks above are now evidenced, but final owner source review/merge remains pending: the VM has the approved operator fix, while main does not yet contain the reproducible installer/unit correction. Story remains In Review after the real repair PR opened; do not mark Done merely from a merge event or manually bypass the owner's review. Controller updates remain separately operator-installed, never executed automatically from a PR.\n\nCredential stored root-only; replacement API/Git read access verified, and owner explicitly confirmed exposed credential revoked/replaced. Fine-grained permission selection/revocation remains operator-reported, not independent personal-account-settings inspection. No secret values exposed by tooling.\n\nNo new Azure resource/role/public ingress or paid runner; no teammate branch synchronized. Private dev only, not production HA, real user OIDC or business features. Existing23:00 Morocco shutdown and alert-only budget remain. About108GiB disk free/12GiB RAM available after deployment, a snapshot not load-capacity proof.\n\nEvidence: docs/journal/2026-10-16-fix-delivery-docker-state.md, infra/delivery/README.md, refreshed readiness report and comments10060-10061. Scope/assignee/sprint unchanged.\n\n## Original criterion retained for history\n\nGiven a merge on develop, deploy-staging.yml updates and verifies staging OCI. This obsolete provider/branch wording is superseded by the owner's Azure/main request, not claimed as implemented. Sprint S2 and assignee remain unchanged; this work is being prepared early for developer readiness.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-11-05T15:21+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "devops",
+          "staging"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 10,
+                "name": "S2 - Fiche de vie et maintenance",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10076",
+      "key": "SCRUM-80",
+      "fields": {
+        "summary": "Connexion frontend via OIDC et gardes de routes par role RBAC",
+        "parent": {
+          "key": "SCRUM-59",
+          "fields": {
+            "summary": "E2 Authentification et RBAC",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given un utilisateur connecte avec le role Technicien When il tente d'ouvrir une route reservee au Directeur ou Qualite Then l'acces est refuse (403).",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-05T20:09+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "frontend",
+          "rbac"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 10,
+                "name": "S2 - Fiche de vie et maintenance",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10068",
+      "key": "SCRUM-81",
+      "fields": {
+        "summary": "Journal d'audit horodate non modifiable (qui, quoi, avant/apres)",
+        "parent": {
+          "key": "SCRUM-59",
+          "fields": {
+            "summary": "E2 Authentification et RBAC",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given toute operation d'ecriture (POST/PUT/PATCH/DELETE) When validee Then une entree immuable avec JSON avant/apres est enregistree dans audit_log.",
+        "assignee": {
+          "accountId": "712020:e2eef19a-8575-4ab6-ac1a-7d88e7bd8d3b",
+          "displayName": "Mohamed Ait Ourajli"
+        },
+        "updated": "2026-11-04T21:02+0000",
+        "status": {
+          "name": "In Progress",
+          "id": "10001",
+          "statusCategory": {
+            "key": "indeterminate",
+            "name": "In Progress"
+          }
+        },
+        "labels": [
+          "audit",
+          "backend"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 10,
+                "name": "S2 - Fiche de vie et maintenance",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10099",
+      "key": "SCRUM-82",
+      "fields": {
+        "summary": "Plans de maintenance preventive et alertes automatiques J-30 / depassee",
+        "parent": {
+          "key": "SCRUM-61",
+          "fields": {
+            "summary": "E4 Maintenance",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given un plan preventif avec echeance <= 30 jours ou depassee When le planificateur quotidien s'execute Then une alerte orange (J-30) ou rouge (depassee) est emise.",
+        "assignee": {
+          "accountId": "712020:c7946090-1d40-4d4b-a447-7d5209aee694",
+          "displayName": "Aourik Anas"
+        },
+        "updated": "2026-11-08T18:30+0000",
+        "status": {
+          "name": "In Review",
+          "id": "10002",
+          "statusCategory": {
+            "key": "indeterminate",
+            "name": "In Progress"
+          }
+        },
+        "labels": [
+          "backend",
+          "maintenance"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 10,
+                "name": "S2 - Fiche de vie et maintenance",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10077",
+      "key": "SCRUM-83",
+      "fields": {
+        "summary": "Interventions correctives : niveaux de criticite et workflow de statuts",
+        "parent": {
+          "key": "SCRUM-61",
+          "fields": {
+            "summary": "E4 Maintenance",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given une panne declaree avec code INT-AAAA-NNNN et criticite When traitee Then elle suit le workflow Declaree -> Prise en charge -> En cours -> Resolue -> Validee.",
+        "assignee": {
+          "accountId": "712020:c7946090-1d40-4d4b-a447-7d5209aee694",
+          "displayName": "Aourik Anas"
+        },
+        "updated": "2026-11-08T17:41+0000",
+        "status": {
+          "name": "In Review",
+          "id": "10002",
+          "statusCategory": {
+            "key": "indeterminate",
+            "name": "In Progress"
+          }
+        },
+        "labels": [
+          "backend",
+          "maintenance"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 10,
+                "name": "S2 - Fiche de vie et maintenance",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10084",
+      "key": "SCRUM-84",
+      "fields": {
+        "summary": "Fiche de vie : chronologie complete et tracabilite d'un appareil",
+        "parent": {
+          "key": "SCRUM-60",
+          "fields": {
+            "summary": "E3 Equipements et fiche de vie",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given un appareil selectionne When on ouvre sa Fiche de vie Then tous ses evenements (mise en service, pannes, maintenances, etalonnages) s'affichent par ordre chronologique.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-11T22:29+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "fiche-de-vie",
+          "fullstack"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 10,
+                "name": "S2 - Fiche de vie et maintenance",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10100",
+      "key": "SCRUM-85",
+      "fields": {
+        "summary": "Etalonnage : saisie des mesures, calcul d'ecart et conformite automatique",
+        "parent": {
+          "key": "SCRUM-62",
+          "fields": {
+            "summary": "E5 Etalonnage et qualite",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given une valeur de reference (ex. 520,7 cm-1) et une valeur mesuree (520,5 cm-1) When l'ecart est inferieur a la tolerance Then le statut est calcule automatiquement a Conforme.",
+        "assignee": {
+          "accountId": "712020:c7946090-1d40-4d4b-a447-7d5209aee694",
+          "displayName": "Aourik Anas"
+        },
+        "updated": "2026-12-07T17:39+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "backend",
+          "calibration"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 11,
+                "name": "S3 - Etalonnage et feux",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10101",
+      "key": "SCRUM-86",
+      "fields": {
+        "summary": "Certificat PDF d'etalonnage et decision de conformite signee par la Qualite",
+        "parent": {
+          "key": "SCRUM-62",
+          "fields": {
+            "summary": "E5 Etalonnage et qualite",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given un etalonnage avec certificat PDF rattache When le Responsable Qualite valide la conformite Then la date du prochain etalonnage est calculee automatiquement.",
+        "assignee": {
+          "accountId": "712020:c7946090-1d40-4d4b-a447-7d5209aee694",
+          "displayName": "Aourik Anas"
+        },
+        "updated": "2026-11-08T17:41+0000",
+        "status": {
+          "name": "In Review",
+          "id": "10002",
+          "statusCategory": {
+            "key": "indeterminate",
+            "name": "In Progress"
+          }
+        },
+        "labels": [
+          "calibration",
+          "fullstack"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 11,
+                "name": "S3 - Etalonnage et feux",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10070",
+      "key": "SCRUM-87",
+      "fields": {
+        "summary": "Moteur de statut tricolore unifie (Vert / Orange / Rouge)",
+        "parent": {
+          "key": "SCRUM-62",
+          "fields": {
+            "summary": "E5 Etalonnage et qualite",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given les regles unifiees (section 2.11) When une echeance est a exactement 30 jours Then le statut passe a Orange ; si expiree ou appareil en panne critique Then Rouge.",
+        "assignee": {
+          "accountId": "712020:c7946090-1d40-4d4b-a447-7d5209aee694",
+          "displayName": "Aourik Anas"
+        },
+        "updated": "2026-12-07T17:38+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "backend",
+          "tricolore"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 11,
+                "name": "S3 - Etalonnage et feux",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10081",
+      "key": "SCRUM-88",
+      "fields": {
+        "summary": "Declaration et suivi des non-conformites et actions correctives (CAPA)",
+        "parent": {
+          "key": "SCRUM-62",
+          "fields": {
+            "summary": "E5 Etalonnage et qualite",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given un etalonnage non conforme When valide Then une fiche de non-conformite (NC-AAAA-NNN) avec plan d'action corrective et echeance est ouverte.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-12-01T22:04+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "fullstack",
+          "qualite"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 11,
+                "name": "S3 - Etalonnage et feux",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10083",
+      "key": "SCRUM-89",
+      "fields": {
+        "summary": "Produits chimiques, consommables et pieces : CRUD et seuils minimum",
+        "parent": {
+          "key": "SCRUM-63",
+          "fields": {
+            "summary": "E6 Stocks",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given un produit, consommable ou piece en stock When la quantite atteint le seuil minimum ou la date de peremption approche Then une alerte Orange/Rouge est generee.",
+        "assignee": {
+          "accountId": "712020:e2eef19a-8575-4ab6-ac1a-7d88e7bd8d3b",
+          "displayName": "Mohamed Ait Ourajli"
+        },
+        "updated": "2026-10-14T15:37+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "backend",
+          "stock"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 12,
+                "name": "S4 - Stocks",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10102",
+      "key": "SCRUM-90",
+      "fields": {
+        "summary": "Mouvements de stock (entree, sortie, ajustement) et recalcul du solde",
+        "parent": {
+          "key": "SCRUM-63",
+          "fields": {
+            "summary": "E6 Stocks",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given une sortie ou entree de stock enregistree When validee Then le solde disponible est recalcule de maniere transactionnelle et trace par utilisateur.",
+        "assignee": {
+          "accountId": "712020:c7946090-1d40-4d4b-a447-7d5209aee694",
+          "displayName": "Aourik Anas"
+        },
+        "updated": "2026-11-08T21:13+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "backend",
+          "stock"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 12,
+                "name": "S4 - Stocks",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10085",
+      "key": "SCRUM-91",
+      "fields": {
+        "summary": "Lien intervention-stock par evenement RabbitMQ et alerte de reappro",
+        "parent": {
+          "key": "SCRUM-63",
+          "fields": {
+            "summary": "E6 Stocks",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given une piece detachee utilisee dans une intervention When l'evenement PieceUtilisee est publie sur RabbitMQ Then stock-service decremente le stock et alerte si stock_actuel <= stock_min.",
+        "assignee": {
+          "accountId": "712020:c7946090-1d40-4d4b-a447-7d5209aee694",
+          "displayName": "Aourik Anas"
+        },
+        "updated": "2026-11-08T21:13+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "backend",
+          "rabbitmq"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 12,
+                "name": "S4 - Stocks",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10078",
+      "key": "SCRUM-92",
+      "fields": {
+        "summary": "Pièces jointes versionnées via document-service et Azure Blob Storage",
+        "parent": {
+          "key": "SCRUM-64",
+          "fields": {
+            "summary": "E7 Tableau de bord, documents et notifications",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Périmètre actuel — réconciliation du 16/10/2026\n\nGiven manuel/certificat PDF/facture, When upload via document-service autorisé, Then MIME/taille contrôlés, SHA-256 calculé, métadonnées/versions explicites et objet/version Azure Blob privé. Adaptateur Azure SDK/identité managée derrière port applicatif; aucun secret de compte/S3 ni URL publique permanente. Tester autorisation RBAC, versions, erreurs et restauration selon politique retenue. SCRUM-110 prouve uniquement le smoke test depuis l’hôte, pas l’adaptateur applicatif. Azure remplace MinIO (ADR-002).\n\n## Description antérieure conservée pour traçabilité\n\nCriteres d'acceptation : Given un manuel, certificat PDF ou facture When televerse via document-service Then le type MIME et la taille sont controles, le hash SHA-256 est calcule et une nouvelle version est stockee dans MinIO.",
+        "assignee": {
+          "accountId": "712020:c7946090-1d40-4d4b-a447-7d5209aee694",
+          "displayName": "Aourik Anas"
+        },
+        "updated": "2026-11-10T16:23+0000",
+        "status": {
+          "name": "In Review",
+          "id": "10002",
+          "statusCategory": {
+            "key": "indeterminate",
+            "name": "In Progress"
+          }
+        },
+        "labels": [
+          "backend",
+          "minio"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 14,
+                "name": "S5 - Documents et tableau de bord",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10087",
+      "key": "SCRUM-93",
+      "fields": {
+        "summary": "Indicateurs par appareil : calcul automatique MTBF, MTTR et cout cumule",
+        "parent": {
+          "key": "SCRUM-60",
+          "fields": {
+            "summary": "E3 Equipements et fiche de vie",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given l'historique des pannes et interventions d'un appareil When on consulte sa fiche ou le dashboard Then le MTBF, le MTTR et le cout cumule en DH sont calcules exactement.",
+        "assignee": {
+          "accountId": "712020:d2739963-bbd6-4f70-9b12-1a033835f96e",
+          "displayName": "Anas AOURIK"
+        },
+        "updated": "2026-10-14T15:37+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "backend",
+          "kpi"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 14,
+                "name": "S5 - Documents et tableau de bord",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10089",
+      "key": "SCRUM-94",
+      "fields": {
+        "summary": "Notifications e-mail automatiques des echeances (resume hebdomadaire)",
+        "parent": {
+          "key": "SCRUM-64",
+          "fields": {
+            "summary": "E7 Tableau de bord, documents et notifications",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given des echeances d'etalonnage ou de maintenance a venir When le job hebdomadaire du lundi 08h00 s'execute Then un e-mail de synthese est envoye aux responsables concernes.",
+        "assignee": {
+          "accountId": "712020:e2eef19a-8575-4ab6-ac1a-7d88e7bd8d3b",
+          "displayName": "Mohamed Ait Ourajli"
+        },
+        "updated": "2026-10-14T15:37+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "backend",
+          "notifications"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 14,
+                "name": "S5 - Documents et tableau de bord",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10086",
+      "key": "SCRUM-95",
+      "fields": {
+        "summary": "Tableau de bord Directeur : KPI et graphiques React/TypeScript",
+        "parent": {
+          "key": "SCRUM-64",
+          "fields": {
+            "summary": "E7 Tableau de bord, documents et notifications",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Périmètre actuel — réconciliation du 16/10/2026\n\nFonctionnalité future : profils Directeur/Qualité, KPI tricolores et graphiques équip./étalonnages/stocks/coûts, rendu visé<3s sur jeu/conditions mesurés. Composant TSX plutôt que DashboardPage.jsx. Recharts et GSAP ne sont pas installés; ce sont des options futures à évaluer, pas des réalisations. Choisir la bibliothèque avant implémentation, respecter reduced-motion/accessibilité et tester les données/performances.\n\n## Description antérieure conservée pour traçabilité\n\nCriteres d'acceptation : Given le profil Directeur ou Qualite When il ouvre DashboardPage.jsx Then les KPI tricolores (equipements, etalonnages, stocks, couts) et graphiques animes s'affichent en moins de 3 s.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-11T22:29+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "dashboard",
+          "frontend"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 14,
+                "name": "S5 - Documents et tableau de bord",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10079",
+      "key": "SCRUM-96",
+      "fields": {
+        "summary": "Exports PDF/Excel (Apache POI / OpenPDF) et fiche de vie imprimable",
+        "parent": {
+          "key": "SCRUM-64",
+          "fields": {
+            "summary": "E7 Tableau de bord, documents et notifications",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given une fiche de vie ou une vue d'echeances/stocks When l'utilisateur clique sur Exporter PDF ou Excel Then un rapport complet horodate conforme ISO 17025 est telecharge.",
+        "assignee": {
+          "accountId": "712020:e2eef19a-8575-4ab6-ac1a-7d88e7bd8d3b",
+          "displayName": "Mohamed Ait Ourajli"
+        },
+        "updated": "2026-10-14T15:37+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "exports",
+          "fullstack"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 14,
+                "name": "S5 - Documents et tableau de bord",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10103",
+      "key": "SCRUM-97",
+      "fields": {
+        "summary": "Deploiement de la pile ELK (Filebeat, Logstash, Elasticsearch, Kibana)",
+        "parent": {
+          "key": "SCRUM-65",
+          "fields": {
+            "summary": "E8 ELK et SIEM",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Périmètre actuel — réconciliation du 16/10/2026\n\nTravail futur non déployé : collecter les logs JSON ECS Spring Boot, accès/erreurs Nginx (frontend ET edge hôte), Keycloak et PostgreSQL avec Filebeat/Logstash vers Elasticsearch/Kibana. Traefik n’est pas utilisé actuellement. Définir ressources/volumes/rétention/accès privés/coûts et compatibilité/licences avant installation; ne pas alourdir implicitement la VM16GiB. Éviter credentials/PII dans logs. Les logs Docker bornés/JSON existants ne sont pas une pile ELK/SIEM.\n\n## Description antérieure conservée pour traçabilité\n\nCriteres d'acceptation : Given les microservices Spring Boot, Traefik, Keycloak et PostgreSQL When ils emettent des logs Then Filebeat et Logstash les indexent dans Elasticsearch et ils sont visibles dans Kibana.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-16T21:12+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "devsecops",
+          "elk"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 9,
+                "name": "S6 - Securite et observabilite",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10091",
+      "key": "SCRUM-98",
+      "fields": {
+        "summary": "Configuration des regles de detection SIEM prioritaires (UC-01, 02, 04, 08, 09)",
+        "parent": {
+          "key": "SCRUM-65",
+          "fields": {
+            "summary": "E8 ELK et SIEM",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given Elastic Security actif When un scenario d'attaque survient (ex. brute force Keycloak UC-01, elevation de role UC-04, suppression massive UC-08, SSH root UC-09) Then une alerte SIEM est declenchee.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-14T15:37+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "devsecops",
+          "siem"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 9,
+                "name": "S6 - Securite et observabilite",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10104",
+      "key": "SCRUM-99",
+      "fields": {
+        "summary": "HTTPS Let's Encrypt (IP ou DNS), durcissement OIDC et scan DAST OWASP ZAP",
+        "parent": {
+          "key": "SCRUM-65",
+          "fields": {
+            "summary": "E8 ELK et SIEM",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Mise à jour actuelle — 17/10/2026\n\nHTTPS sur IP172.208.106.244 désormais reconnu avec certificat Let's Encrypt shortlived (pas de DNS obligatoire), HTTP308, renouvellement automatique validé et hook nginx -t/reload. Réalisation et source UI/health sous SCRUM-120. Les règles NSG seules ne constituent toujours pas une preuve TLS. Reste à faire dans cette story : issuer/client OIDC public, redirections/origines/cookies et durcissement final, scan DAST ZAP autorisé et remédiations. Pas de HSTS longue durée sur cette VM dev auto-shutdown; politique production à revalider. Story In Progress, non Done.\n\n## Ancien cadrage conservé (TLS en attente alors, supersédé ci-dessus)\n\n## Périmètre actuel — réconciliation du 16/10/2026\n\nPriorité préalable à l’authentification publique : nom DNS contrôlé, certificat TLS reconnu/renouvellement, port443 réellement servi, redirectHTTP, secure OIDC issuer/client/cookies et validation des en-têtes (HSTS seulement après HTTPS). HTTP public actuel = aperçu non sensible, aucun login/JWT/document réel. Puis ZAP baseline/API sur staging explicitement autorisé, aucune Haute/Critique ouverte; conserver preuves et remédiations. Ne pas confondre règle NSG443 et service HTTPS/certificat installé. Pas de test d’attaque actif contre prod par défaut.\n\n## Description antérieure conservée pour traçabilité\n\nCriteres d'acceptation : Given l'environnement staging deploye When le scan OWASP ZAP baseline et API tourne Then aucune vulnerabilite Haute ou Critique n'est ouverte et les en-tetes de securite (HSTS, CSP) sont valides.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-11-04T11:27+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "dast",
+          "devsecops"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 9,
+                "name": "S6 - Securite et observabilite",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10088",
+      "key": "SCRUM-100",
+      "fields": {
+        "summary": "Tests E2E Playwright des 4 parcours critiques metier",
+        "parent": {
+          "key": "SCRUM-66",
+          "fields": {
+            "summary": "E9 Recette et documentation",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given les 4 cas d'usage principaux (equipement/fiche de vie, panne->intervention->stock, etalonnage->certificat->feux, export audit/dashboard) When la suite Playwright tourne Then 100 % des tests passent.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-12-01T22:04+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "playwright",
+          "qa"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 13,
+                "name": "S7 - Recette et cloture",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10105",
+      "key": "SCRUM-101",
+      "fields": {
+        "summary": "Tests de charge k6 (50 utilisateurs simultanes, p95 < 500 ms)",
+        "parent": {
+          "key": "SCRUM-66",
+          "fields": {
+            "summary": "E9 Recette et documentation",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given un scenario k6 simulant 50 utilisateurs simultanes sur l'API Gateway When le test s'execute Then 95 % des requetes repondent en moins de 500 ms sans erreur 5xx.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-14T15:37+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "k6",
+          "qa"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 13,
+                "name": "S7 - Recette et cloture",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10080",
+      "key": "SCRUM-102",
+      "fields": {
+        "summary": "Documentation finale (README, OpenAPI, guides d'installation et utilisateur)",
+        "parent": {
+          "key": "SCRUM-66",
+          "fields": {
+            "summary": "E9 Recette et documentation",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Périmètre actuel — réconciliation du 16/10/2026\n\nDépôt final LabSphere (domaine CAC), TypeScript/React et Java21/Boot4. Documentation README/démarrage, OpenAPI lorsque les vraies API existent, architecture C4, exploitation/reprise, guides utilisateurs. Journaux techniques déjà dans docs/journal; index de traçabilité Jira dans docs/reports/2026-10-16-jira-evidence-index.md; publication Confluence117 faite, pas la documentation finale de fonctionnalités non implémentées. Préserver les décisions historiques comme telles.\n\n## Description antérieure conservée pour traçabilité\n\nCriteres d'acceptation : Given le depot final CAC When un nouvel ingenieur ou auditeur consulte /docs et Swagger OpenAPI Then il dispose du guide d'installation en une commande, du dossier d'architecture C4 et du manuel utilisateur.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-12-01T22:04+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "docs",
+          "documentation"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 13,
+                "name": "S7 - Recette et cloture",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10093",
+      "key": "SCRUM-103",
+      "fields": {
+        "summary": "Restauration complète chiffrée hors VM sur Azure (RTO ≤ 4 h) et démonstration",
+        "parent": {
+          "key": "SCRUM-66",
+          "fields": {
+            "summary": "E9 Recette et documentation",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Périmètre actuel — réconciliation du 16/10/2026\n\nGiven sauvegarde PostgreSQL/configuration et inventaire des documents Azure Blob selon politique chiffrée/indépendante, When restauration isolée complète testée, Then données/identités/permissions/objets et intégrité restaurés, RTO mesuré≤4h. Azure remplace OCI/MinIO. Les dumps locaux et deux restaurations isolées de SCRUM-112 sont réalisés mais restent sur le même disque : ni sauvegarde hors VM complète, ni restauration de documents/configuration ni exercice RTO global prouvés. Définir stockage backup séparé/rétention/auth minimales et coûts avant provisioning; ne pas utiliser le conteneur documents pour exposer des dumps. Démonstration finale prévue30/12/2026, pas déclarée prête.\n\n## Description antérieure conservée pour traçabilité\n\nCriteres d'acceptation : Given une sauvegarde quotidienne pg_dump + MinIO chiffree sur OCI Object Storage When la procedure de restauration est testee Then toutes les donnees sont restaurees en moins de 4h et l'environnement de soutenance du 30/12/2026 est pret.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-16T21:20+0000",
+        "status": {
+          "name": "In Progress",
+          "id": "10001",
+          "statusCategory": {
+            "key": "indeterminate",
+            "name": "In Progress"
+          }
+        },
+        "labels": [
+          "backup",
+          "devsecops"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 13,
+                "name": "S7 - Recette et cloture",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10090",
+      "key": "SCRUM-104",
+      "fields": {
+        "summary": "Import initial Excel/CSV du parc d'equipements avec rapport d'erreurs",
+        "parent": {
+          "key": "SCRUM-60",
+          "fields": {
+            "summary": "E3 Equipements et fiche de vie",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given un fichier Excel/CSV fourni par le CAC When importe Then les equipements valides sont crees avec leur code normalise et un rapport detaille des lignes en erreur est genere.",
+        "assignee": {
+          "accountId": "712020:d2739963-bbd6-4f70-9b12-1a033835f96e",
+          "displayName": "Anas AOURIK"
+        },
+        "updated": "2026-10-14T15:37+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "backend",
+          "import-excel"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10092",
+      "key": "SCRUM-105",
+      "fields": {
+        "summary": "Indicateur d'aide a la decision reparer ou remplacer",
+        "parent": {
+          "key": "SCRUM-60",
+          "fields": {
+            "summary": "E3 Equipements et fiche de vie",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given un equipement dont le cout cumule de maintenance depasse le seuil paramametrable du prix d'acquisition When consulte sur la fiche de vie Then une recommandation de remplacement est affichee.",
+        "assignee": {
+          "accountId": "712020:d2739963-bbd6-4f70-9b12-1a033835f96e",
+          "displayName": "Anas AOURIK"
+        },
+        "updated": "2026-10-14T15:37+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "backend",
+          "decision-aid"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10094",
+      "key": "SCRUM-106",
+      "fields": {
+        "summary": "Fiche de donnees de securite (FDS) et pictogrammes lies aux produits chimiques",
+        "parent": {
+          "key": "SCRUM-63",
+          "fields": {
+            "summary": "E6 Stocks",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given un produit chimique en stock When on ouvre sa fiche Then sa FDS PDF est telechargeable et les pictogrammes de danger / incompatibilites sont affiches.",
+        "assignee": {
+          "accountId": "712020:e2eef19a-8575-4ab6-ac1a-7d88e7bd8d3b",
+          "displayName": "Mohamed Ait Ourajli"
+        },
+        "updated": "2026-10-14T15:37+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "fds",
+          "fullstack"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10106",
+      "key": "SCRUM-107",
+      "fields": {
+        "summary": "Generation d'etiquette QR code par equipement renvoyant a sa fiche de vie",
+        "parent": {
+          "key": "SCRUM-60",
+          "fields": {
+            "summary": "E3 Equipements et fiche de vie",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given la fiche d'un equipement When on clique sur Generer QR Code Then une etiquette imprimable contenant l'URL directe vers sa fiche est generee.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-11T22:29+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "fullstack",
+          "qrcode"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10107",
+      "key": "SCRUM-108",
+      "fields": {
+        "summary": "Interface bilingue francais / arabe avec support RTL complet",
+        "parent": {
+          "key": "SCRUM-64",
+          "fields": {
+            "summary": "E7 Tableau de bord, documents et notifications",
+            "status": {
+              "name": "To Do",
+              "statusCategory": {
+                "key": "new"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Criteres d'acceptation : Given le selecteur de langue dans la Navbar When l'utilisateur choisit Arabe Then toute l'interface bascule en arabe avec disposition Right-to-Left (RTL).",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-12-01T22:04+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "frontend",
+          "i18n-rtl"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10108",
+      "key": "SCRUM-109",
+      "fields": {
+        "summary": "Configurer et valider la VM Azure de développement et son disque persistant",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Périmètre actuel — réconciliation du 16/10/2026\n\nRéférence IaC actuelle : SCRUM-113 (récupération du périmètre de l’ancienne SCRUM-72 absente). La VM/dev manuelle validée ne satisfait pas Terraform113. Aucun environnement production revendiqué.\n\n## Description antérieure conservée pour traçabilité\n\nTravail d’exploitation terminé le 15/10/2026. VM vm-labsphere-dev-01, rg-labsphere-dev, East US, Ubuntu 24.04, D4as_v4. Disque de données monté sur /srv/labsphere ; Docker/containerd sur disque persistant ; services/montages validés après redémarrage. Configuration manuelle, pas Terraform. Aucun environnement de production revendiqué. Preuves : docs/journal/2026-10-15-azure-vm-creation.md et 2026-10-15-persistent-storage-and-docker.md. Ce ticket ne remplace pas l’exigence IaC de SCRUM-72.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-16T21:20+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "status-audit-2026-10-15",
+          "verified-operations"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 16,
+                "name": "S0 - Cadrage et fondations",
+                "state": "active",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10109",
+      "key": "SCRUM-110",
+      "fields": {
+        "summary": "Valider Azure Blob documents avec l’identité managée de la VM",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Test réalisé : accès conteneur documents, upload synthétique, lecture et SHA-256, version, refus anonyme et suppression de la copie courante. Une version historique de 150 octets reste conservée ; aucun rôle élargi pour la purger. Test depuis l’hôte VM, pas depuis le futur document-service. Preuve : docs/journal/2026-10-15-blob-managed-identity-verification.md. Ne vaut pas implémentation du service documents ni sauvegarde hors VM.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-16T21:20+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "status-audit-2026-10-15",
+          "verified-operations"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 16,
+                "name": "S0 - Cadrage et fondations",
+                "state": "active",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10110",
+      "key": "SCRUM-111",
+      "fields": {
+        "summary": "Sécuriser l’administration Keycloak : compte permanent et OTP, retrait du compte temporaire",
+        "parent": {
+          "key": "SCRUM-59",
+          "fields": {
+            "summary": "E2 Authentification et RBAC",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Compte permanent lahsen-admin, OTP vérifié et bootstrap-admin supprimé. Interfaces privées via tunnel SSH, pas de nouveau port public. Aucun mot de passe, QR OTP ou jeton dans le ticket. Preuves : docs/journal/2026-10-15-keycloak-admin-handover-verified.md et 2026-10-15-otp-verified-and-blob-setup-plan.md. La recette des utilisateurs applicatifs OIDC reste dans SCRUM-74/80.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-16T21:20+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "status-audit-2026-10-15",
+          "verified-operations"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 16,
+                "name": "S0 - Cadrage et fondations",
+                "state": "active",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10111",
+      "key": "SCRUM-112",
+      "fields": {
+        "summary": "Automatiser les sauvegardes PostgreSQL locales et tester la restauration isolée",
+        "parent": {
+          "key": "SCRUM-66",
+          "fields": {
+            "summary": "E9 Recette et documentation",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Trois bases cac/keycloak/postgres et rôles sauvegardés ; fichiers root-only, checksums, sept jeux vérifiés retenus ; timer quotidien 20:30 Africa/Casablanca. Deux restaurations isolées sans réseau réussies, OTP admin et limites DB vérifiés ; sept tests de sûreté réussis. Tous les conteneurs de test retirés. Preuve : docs/journal/2026-10-15-postgres-backups-and-budget-alerts.md. Local seulement : même disque que les volumes vivants, aucune copie cloud/configuration/documents restaurée. La recette de reprise complète reste dans SCRUM-103.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-16T21:20+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "status-audit-2026-10-15",
+          "verified-operations"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 16,
+                "name": "S0 - Cadrage et fondations",
+                "state": "active",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10112",
+      "key": "SCRUM-113",
+      "fields": {
+        "summary": "Gerer l'infrastructure Azure existante avec Terraform sans recreer les ressources",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Contexte\n\nLe besoin historique d'infrastructure-as-code de S0 n'est plus accessible sous l'ancienne cle SCRUM-72 (anciennement une cible OCI). Le 15 octobre 2026, l'utilisateur confirme l'absence de cette issue et approuve explicitement cette nouvelle tache Azure. C'est une nouvelle issue de recuperation de perimetre, pas une restauration de l'ancien historique. La cause de disparition de l'ancienne issue n'est pas etablie.\n\nAzure a remplace OCI pour LabSphere. SCRUM-109 et SCRUM-110 documentent des validations manuelles de la VM et du stockage Blob ; elles ne prouvent pas que Terraform gere ces ressources. Ne pas les dupliquer ni les reouvrir.\n\n## Objectif\n\nVersionner une configuration Terraform reproductible et un processus de reprise de l'existant, avec etat protege et plan relu, sans suppression, remplacement ou creation involontaire de ressources.\n\n## Perimetre\n\n* Inventorier les ressources existantes de rg-labsphere-dev : VM vm-labsphere-dev-01, disques persistants, reseau/subnet, NSG, NIC/IP, identite managée et droits utiles, compte Blob stlabspheredev01 et protections reseau/donnees. Relever les identifiants/configurations reels ; ne pas supposer que tous les details historiques sont encore exacts.\n* Definir les ressources gerees, les ressources referencees seulement et les exclusions. Documenter le budget/alertes existants sans creer de doublon.\n* Epingler les versions Terraform/providers compatibles, committer le lockfile et fournir variables/exemple non secrets, outputs sans donnees sensibles et separation dev/futurs environnements.\n* Definir un etat distant protege : droits minimaux, authentification sans cle longue duree dans Git, verrouillage, chiffrement, recuperation/versionnement et procedure de bootstrap. Tout besoin de nouvelle ressource, permission ou cout doit etre presente avant execution.\n* Preparer les imports des ressources existantes et leur configuration. Executer les imports seulement via un processus approuve, avec sauvegarde de l'etat ; ne jamais importer/recreer une ressource a l'aveugle.\n* Ajouter CI Terraform format/validation et analyse de securite IaC, avec versions/outils epingles et rapports nettoyes. Les PR non fiables ne doivent pas recevoir d'identite Azure privilegiee. Aucun apply automatique ni secret/state/plan sensible dans le depot ou les logs publics.\n* Produire un plan rapproche de l'existant, relu independamment, puis un guide exploitation/recuperation et couts.\n\n## Criteres d'acceptation\n\n- [ ] Inventaire verifie avec IDs, region, SKU, disques, reseau/NSG, stockage, identites et ecarts entre configuration reelle et documents.\n- [ ] Perimetre Terraform et exclusions explicites ; aucun doublon des ressources existantes ni du budget.\n- [ ] Sources non secretes, versions et lockfile revus ; controles de format, validation et securite IaC passent en CI depuis un checkout propre.\n- [ ] Strategie d'etat/authentification validee, acces limites, verrouillage et recuperation testes sur un environnement/etat de test sans toucher l'etat reel de production.\n- [ ] Procedure d'import sauvegardee et testable ; les ressources gerees sont rapprochees de la configuration, avec preuves expurgees.\n- [ ] Plan final revu par un autre membre : aucune suppression ni aucun remplacement. Pour les ressources reprises sans changement voulu, aucun changement prevu. Tout changement additionnel est separe et approuve avant execution.\n- [ ] Runbook documente : prerequis, commandes et leur but, initialisation, import, verification du plan, arret en cas de drift/destruction, recuperation de l'etat, limites et estimation de cout.\n- [ ] Journal Markdown sous docs/journal et liens PR/CI/preuves ajoutes a cette issue. Aucune declaration Done avant validation de tous les criteres.\n\n## Hors perimetre / garde-fous\n\nAucune modification Azure, aucun terraform apply, aucun nouveau cluster AKS, aucune migration de donnees ni aucun deploiement applicatif n'est autorise par la seule creation de cette tache. Ne pas remettre OCI, les VM ARM ou un bucket S3 dans le perimetre. Toute execution ulterieure doit respecter les validations et l'autorisation applicables. La creation de cette issue ne termine pas S0.\n\n## Sources et dependances\n\n* Epic : SCRUM-58.\n* Configuration manuelle : SCRUM-109, SCRUM-110.\n* Pipeline et controles : SCRUM-71, SCRUM-73 ; utiliser les mecanismes de revue de SCRUM-67.\n* Decisions et preuves : journaux du depot docs/journal ; commentaire 10029 de SCRUM-58.\n* Proposition et criteres presentes puis explicitement approuves par l'utilisateur le 2026-10-15.\n\n## Cout\n\nLa creation de la tache n'ajoute aucune ressource Azure. L'implementation peut consommer des minutes CI et occasionner des frais de stockage d'etat ; les quantifier et les faire valider avant tout provisionnement. Les alertes de budget ne plafonnent pas la depense.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-12-07T17:35+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "azure",
+          "infrastructure-as-code",
+          "s0",
+          "scope-recovery",
+          "terraform"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 15,
+                "name": "S1 - Identite et equipements",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10113",
+      "key": "SCRUM-114",
+      "fields": {
+        "summary": "[AUTOMATION TEST] PR created moves an isolated task to In Review",
+        "description": "Disposable verification fixture authorized by Lahsen on 2026-10-16. Related implementation: SCRUM-68. Keep outside all sprints and without story points; this is not a product feature.\n\nTest: manually prepare this task In Progress; open exactly one documentation-only PR targeting LabSphere/main with this task's key in the title. The enabled native Jira PR-created rule should move this task to In Review. Inspect field-change history and the native automation audit log; do not manually perform the expected In Review transition.\n\nDo not merge the test PR or PR #2. Close the test PR after collecting results; retain task/history as evidence. Do not infer that closing the PR, CI, or manual comments satisfy automation. No automatic Done is expected. This fixture does not complete SCRUM-68 or any S0 acceptance by itself.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-11-06T20:55+0000",
+        "status": {
+          "name": "In Review",
+          "id": "10002",
+          "statusCategory": {
+            "key": "indeterminate",
+            "name": "In Progress"
+          }
+        },
+        "labels": [
+          "automation-test",
+          "disposable-fixture",
+          "scrum-68-verification"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10114",
+      "key": "SCRUM-115",
+      "fields": {
+        "summary": "Publier l’interface de développement sur l’IP Azure via Nginx (HTTP, sans accès admin)",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Demande propriétaire du 16/10/2026. Cause prouvée : frontend uniquement 127.0.0.1:8088 et aucun listener80. Ajouter un edge Nginx hôte80 vers frontend8088 et /api/ vers gateway8080; conserver Keycloak/admin/diagnostics/DB/services individuels privés. Configuration versionnée infra/edge avec installation contrôlée, sauvegarde/validation/rollback et tests CI. Compléter la règle NSG TCP80 seulement via session Azure autorisée; aucune permission de gestion accordée à la VM.\n\nCritères : tests locaux/CI et nginx -t passent; HTTP public affiche le vrai frontend/assets; API sans JWT401; admin/actuator/realms404; raw ports privés; main merge -> CI exact SHA -> build/scan/run VM -> edge montre la version déployée. PR source à accepter uniquement par Lahsen. HTTP est aperçu non sensible seulement : aucun login/JWT/données réelles avant HTTPS (SCRUM-99/80). Ne pas confondre frontend squelette et fonctionnalités métier.\n\nJournal : docs/journal/2026-10-16-developer-handoff-public-web-and-jira.md. Aucun nouveau SKU ni LB; trafic sortant/CPU/disque existants. Statut non Done avant tests publics et acceptation source.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-17T17:21+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10115",
+      "key": "SCRUM-116",
+      "fields": {
+        "summary": "Synchroniser les branches développeurs avec main en préservant leur historique",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Exécution autorisée le16/10/2026. Main accepté eeaf5c61f0daa2189e4340511e6186bddfe44271. Sultan et Mohamed fast-forward depuis03c3fa7. Anas1ce072d a exactement le même arbre que l’ancien main c653c81; aucun code métier indépendant dans son commit. Fusion non destructive746ff358ab3d5dec39dd5c070317eb1141749a6a, deux parents anas/main, conflits obsolètes fondation résolus vers main accepté. Push atomique NON forcé, aucun commit perdu. Contrôles de droits inchangés; owner autorisé, aucune écriture main.\n\nValidation : git diff --quiet main contre sultan/mohamed/anas =0; main ancêtre d’anas. Les trois arbres sont identiques au main accepté. La branche de travail Lahsen peut porter la nouvelle PR sans diffuser des modifications non encore acceptées. Toute future synchronisation doit préserver les travaux locaux, sans reset/force.\n\nPreuve : docs/journal/2026-10-16-developer-handoff-public-web-and-jira.md et futur index de preuves Jira. Ne signifie pas que les ordinateurs locaux des développeurs ont exécuté git pull.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-17T18:05+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10116",
+      "key": "SCRUM-117",
+      "fields": {
+        "summary": "Publier et vérifier le rapport de préparation LabSphere dans Confluence",
+        "parent": {
+          "key": "SCRUM-66",
+          "fields": {
+            "summary": "E9 Recette et documentation",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Publication exécutée16/10/2026 à21:44:28 Africa/Casablanca après résolution de disponibilité wiki. Page425986 version1 sous Software Development/SD229380, parent229492 : https://lahsenaitoihmane.atlassian.net/wiki/spaces/SD/pages/425986 . Lecture complète après écriture, six sections/tableau/cinq étapes et liens GitHub/Jira vérifiés; lien public DISABLED, permissions existantes conservées. Pas de nouveau plan/espace ni invitations. Snapshot initial précédant mergePR20, à actualiser avec checkpoints ultérieurs sans effacer l’historique.\n\nPreuves : docs/journal/2026-10-16-publish-confluence-readiness-report.md et journaux de tentative/erreur/explication. Ce ticket borne la publication effective, pas la documentation finale SCRUM-102 ni l’accès testé de chaque coéquipier.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-16T21:20+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10117",
+      "key": "SCRUM-118",
+      "fields": {
+        "summary": "Créer et vérifier le budget Azure 50 USD et les alertes 25/40/50 USD",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Besoin explicitement approuvé par le propriétaire; montant50 USD/mois pour rg-labsphere-dev, seuils50/80/100%. Le journal docs/journal/2026-10-15-postgres-backups-and-budget-alerts.md indique qu’aucun budget Azure n’a été créé et qu’aucune livraison e-mail n’a été testée. Ne pas déclarer la demande terminée sans preuve management-plane.\n\nCritères : inventorier budgets existants pour éviter doublon; valider scope/devise/période/montant et destinataire en privé; créer seulement si absent; GET de validation et vérifier destinataire/seuils. Pas d’adresse/jeton sensible en logs. Aucun rôle de facturation ajouté à l’identité VM. Les alertes ne plafonnent ni n’arrêtent les dépenses. Garder To Do tant que session Azure authentifiée et preuves manquent.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-16T21:20+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10118",
+      "key": "SCRUM-119",
+      "fields": {
+        "summary": "Restreindre SSH Azure aux IP de confiance sans perte d’accès opérateur",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Capture NSG propriétaire du16/10/2026 : nsg-labsphere-dev, NIC vm-labsphere-dev-01339, default-allow-ssh priorité1000 TCP22 sourceAny. Ce n’est pas la restriction /32 souhaitée. Critères : identifier IP/CIDR de confiance avec propriétaire; inspecter NIC/subnet/effectiveNSG; ajouter/vérifier accès étroit depuis seconde session avant retrait du large; garder clé publique, désactiver password/rootlogin selon contrôle sshd effectif; préserver récupération opérateur et journal avant/après. Aucun changement de règle/SSH exécuté par ce ticket, aucun mot de passe/clé privée demandé. Ne pas fermer22 aveuglément. Pas de nouveau service payant/Bastion implicitement.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-16T21:14+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10119",
+      "key": "SCRUM-120",
+      "fields": {
+        "summary": "HTTPS Azure par certificat IP Let's Encrypt et tableau /health sécurisé",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Demande du propriétaire du17/10/2026. Complément borné à SCRUM-99 (qui conserve OIDC/DAST). Critères : HTTPS reconnu sur172.208.106.244, redirectHTTP308 et exception ACME; renouvellement automatique testé avec reload nginx validé; seuls80/443 publics pour application, services/données/admin privés; /health UI responsive avec12 états sanitizés, fraîcheur90s, timeout8s et inconnu sur erreur; collecteur systemd fixe, aucun socket Docker dans les services web; tests/CI et documentation; PR acceptée uniquement par Lahsen puis déploiement exact-main et resynchronisation sans perte. Ne pas déclarer les parcours métier ou OIDC terminés. Preuve : docs/journal/2026-10-17-https-health-developer-handoff.md. Aucun secret, nouveau service Azure payant ou DNS acheté.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-17T17:39+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "developer-handoff",
+          "devsecops"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10120",
+      "key": "SCRUM-121",
+      "fields": {
+        "summary": "Diagnostiquer les timeouts de démarrage Vitest sur le poste Windows natif",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Limite observée pendant SCRUM-120 : workers fork/threads ne démarrent pas toujours sous Windows; une tentative isolée11 tests passe, d'autres échouent avant assertions. Node22.18 puis Node24.19 testés, pas de correction prouvée. Typecheck/build locaux réussis; même source dans CI Linux Node24 :13 tests,100% couverture et4 jobs requis passent. Ne pas confondre avec une régression fonctionnelle ou un test passé. Critères : reproduire proprement avec versions/runtime consignés; diagnostiquer I/O/concurrence/processus/cache sans désactiver sécurité OS; obtenir plusieurs runs npm test consécutifs13/13 avec seuils80% inchangés et cleanup correct; confirmer chemin WSL/Linux si choisi et documenter. Pas de suppression de données, désactivation antivirus, upgrade global ou baisse de couverture implicite. To Do, hors sprint par défaut. Preuve : docs/journal/2026-10-17-post-pr23-health-handoff-verification.md.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-10-17T17:40+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "developer-experience",
+          "windows"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10153",
+      "key": "SCRUM-122",
+      "fields": {
+        "summary": "Moderniser l’interface LabSphere et le registre connecté sur desktop/mobile",
+        "parent": {
+          "key": "SCRUM-59",
+          "fields": {
+            "summary": "E2 Authentification et RBAC",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Objectif\n\nRefonte visuelle complémentaire au socle SCRUM-75 : navigation bleu encre/turquoise, icônes, fil d’Ariane, écran de connexion illustré, cartes de synthèse réelles, badges, tableaux et formulaires harmonisés.\n\n## Critères et réalisation\n\n* Interface cohérente desktop/mobile et tableaux défilants dans leur cadre.\n* Respect du focus clavier et de la réduction des animations.\n* Parcours équipements connecté préservé.\n* Tests frontend, build, lint et format réussis.\n\n## Preuves\n\nRéalisé avec Sultan : commit bb5e206, https://github.com/LahsenAitOiahmane/LabSphere/commit/bb5e206 . Journal docs/journal/2026-11-04-frontend-design.md. 33 tests frontend réussis ; rendu Edge inspecté et absence de débordement de page à 320/390/768/1440 px ; E2E équipements réexécuté avec succès.\n\nImplémentation terminée et validée localement, à revoir par l’équipe (In Review). Fusion et CI de cette contribution non établies dans cette session.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-04T21:07+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "design",
+          "frontend",
+          "responsive"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10154",
+      "key": "SCRUM-123",
+      "fields": {
+        "summary": "Préparer une démonstration locale reproductible du registre avec Keycloak et PostgreSQL",
+        "parent": {
+          "key": "SCRUM-66",
+          "fields": {
+            "summary": "E9 Recette et documentation",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Objectif\n\nPermettre à l’équipe de lancer et présenter le registre connecté avec deux comptes synthétiques, en complément de la documentation globale SCRUM-102 et des tests E2E SCRUM-100.\n\n## Critères et réalisation\n\n* Script infra/local/equipment_demo.py : mappers audience/pôles, attributs administrateur uniquement, comptes directeur et technicien CHIM.\n* Relancement préservant les mots de passe et refus d’adopter des comptes non identifiés comme démo.\n* Guide docs/equipment-demo.md : architecture, lancement Windows/WSL et scénario de démonstration.\n* Aucun secret versionné ; données utilisateur conservées.\n\n## Preuves\n\nCommit bb5e206 : https://github.com/LahsenAitOiahmane/LabSphere/commit/bb5e206 . Journal docs/journal/2026-11-04-equipment-browser-integration.md. Préparation exécutée deux fois ; 26 tests Python bootstrap/démo et 21 livraison réussis ; parcours réel Edge PKCE → gateway → équipements → PostgreSQL validé.\n\nImplémentation terminée et validée localement, à revoir par l’équipe (In Review). Ce ticket concerne localhost ; MFA et déploiement production ne sont pas revendiqués.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-05T20:10+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "demo",
+          "documentation",
+          "equipment"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10155",
+      "key": "SCRUM-124",
+      "fields": {
+        "summary": "Provisionner les comptes de développement et valider les 5 rôles RBAC sur Azure",
+        "parent": {
+          "key": "SCRUM-59",
+          "fields": {
+            "summary": "E2 Authentification et RBAC",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## User story\n\nEn tant que responsable LabSphere, je veux des comptes applicatifs de développement avec les cinq rôles et des droits par pôle vérifiés sur Azure, afin que l’équipe puisse tester le registre connecté avant la définition finale des identités et responsabilités du centre CAC.\n\n## Autorisation et limites\n\nDemandé explicitement par Lahsen le 5 novembre 2026. Les rôles de l’équipe sont des affectations de TEST/DÉVELOPPEMENT ; ils ne représentent pas des fonctions réelles au CAC. Le compte master lahsen-admin et son OTP sont distincts et restent protégés. Aucun nouveau rôle ADMIN fictif ni droit Keycloak master n’est donné aux utilisateurs applicatifs.\n\n## Matrice provisoire\n\n* lahsen : DIRECTEUR, lecture/gestion applicative globale.\n* sultan : RESPONSABLE_POLE, seul pôle synthétique DEVTESTA.\n* mohamed : TECHNICIEN, seul pôle DEVTESTA, lecture/prix masqué.\n* anas : QUALITE, lecture globale, pas d’écriture.\n* qa-utilisateur : compte de test clairement identifié, UTILISATEUR, seul pôle DEVTESTA, lecture/prix masqué.  \n  Les utilisateurs, coordonnées de démonstration et affectations devront être remplacés/revalidés avant production réelle.\n\n## Critères d’acceptation\n\n1. Créer uniquement les comptes attendus ; ne pas adopter/réinitialiser un compte préexistant non identifié comme appartenant à cette opération. Rôles exacts et pole_codes administrables uniquement par l’administration.\n2. Mots de passe initiaux uniques, fichiers VM root-only, aucun secret dans Git/Jira/chat/logs ; changement obligatoire à la première utilisation humaine après les tests. Aucun envoi automatique de mots de passe.\n3. Pour chaque rôle : vrai flux HTTPS authorization-code/PKCE S256, issuer/audience/claims et accès API vérifiés ; refresh et logout testés. Ne pas activer le password grant du client SPA.\n4. Valider création/lecture/modification/archivage DIRECTEUR, écriture RESPONSABLE_POLE seulement dans son pôle, lecture QUALITE sans écriture, refus d’écriture TECHNICIEN/UTILISATEUR, masquage des prix et refus de lecture/filtrage de l’autre pôle. Vérifier idempotence et conflit ETag.\n5. Utiliser uniquement des références et équipements marqués TEST ; archiver ces équipements via l’API après vérification. Conserver volontairement audit/outbox et références liées ; pas de suppression SQL contournant la traçabilité.\n6. Administration temporaire bornée pour le provisionnement : pas de nouveau reset du mot de passe master ni retrait OTP ; supprimer/vérifier l’identité opérateur temporaire après l’opération. Ports/admin privés et timer/12 services sains restaurés.\n7. Sauvegardes/restaurations isolées, journal Markdown précis, preuves nettoyées de tout secret, guide de prise en main et rollback. Distinguer test de protocole/API et validation visuelle/navigateur réellement exécutée.\n\n## Étapes\n\n* Inventaire, sauvegarde et définition des affectations.\n* Provisionnement contrôlé des comptes et secrets de remise.\n* Tests publics OIDC et matrice RBAC/CRUD avec données synthétiques.\n* Archivage des données de test, fermeture des accès opérateur temporaires, contrôle santé et restauration de sauvegarde.\n* Documentation, revue et suivi du remplacement des comptes/rôles avant production.\n\n## État initial\n\nMain déployé d60c7bb après PR43/31 ;12 conteneurs sains, migration V1 réussie, aucun utilisateur applicatif CAC avant cette tâche. Dépendances : SCRUM-74, SCRUM-77, SCRUM-78, SCRUM-80. Le résultat ne doit pas être marqué Done sans preuves de critères satisfaits.\n\nJournal prévu : docs/journal/2026-11-05-provision-development-accounts-rbac.md. Aucun résultat futur n’est revendiqué ici.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-11-05T20:09+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "acceptance",
+          "azure",
+          "development-accounts",
+          "keycloak",
+          "rbac"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 15,
+                "name": "S1 - Identite et equipements",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10156",
+      "key": "SCRUM-125",
+      "fields": {
+        "summary": "Remplacer les comptes et rôles de test par les identités CAC validées avant production",
+        "parent": {
+          "key": "SCRUM-59",
+          "fields": {
+            "summary": "E2 Authentification et RBAC",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "Suivi explicite demandé par Lahsen : les affectations de développement créées dans SCRUM-124 ne représentent pas les personnes/responsabilités réelles du centre CAC.\n\nAvant toute promotion en production :\n\n* Obtenir la matrice approuvée nominative des personnes, rôles et pôles du CAC.\n* Revalider moindre privilège, procédures d’entrée/sortie et politique d’authentification/MFA des comptes sensibles avec les responsables CAC.\n* Révoquer/remplacer les comptes et droits de test, notamment qa-utilisateur ; supprimer/renouveler les secrets initiaux de remise selon la procédure approuvée.\n* Traiter les références/équipements synthétiques et leurs traces d’audit selon la politique de conservation, sans effacer des journaux immuables arbitrairement.\n* Rejouer les tests OIDC/RBAC/isolement et faire approuver la recette par CAC.\n\nSprint S6 sécurité/observabilité (id9), distinct de S1 où le provisionnement de développement est exécuté. Statut To Do : aucune identité CAC finale ni autorité métier réelle n’est inventée. Bloque la déclaration de préparation production finale, pas les essais de développement.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-11-05T16:36+0000",
+        "status": {
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "key": "new",
+            "name": "To Do"
+          }
+        },
+        "labels": [
+          "identity-review",
+          "production-gate",
+          "rbac"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 9,
+                "name": "S6 - Securite et observabilite",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10157",
+      "key": "SCRUM-126",
+      "fields": {
+        "summary": "Personnaliser les écrans de connexion Keycloak aux couleurs de LabSphere",
+        "parent": {
+          "key": "SCRUM-59",
+          "fields": {
+            "summary": "E2 Authentification et RBAC",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## User story\n\nEn tant qu'utilisateur LabSphere, je veux une connexion cohérente avec l'application, afin de reconnaître mon espace sans modifier la sécurité d'authentification.\n\nDemandé explicitement par Lahsen le 5 novembre 2026 après validation de l'option thème Keycloak.\n\n## Critères et étapes\n\n1. Thème de login versionné, hérite du thème supporté Keycloak26.8 ; palette/typographie/logo cohérents avec le frontend. Responsive, focus clavier visible, contraste et erreurs lisibles.\n2. Conserver les formulaires et actions Keycloak natifs : connexion, mot de passe initial/changement, MFA, erreurs, liens de retour. Aucun password grant, collecte de mot de passe par React, ajout de script distant ou modification de rôle/utilisateur.\n3. Livrer les ressources en lecture seule dans le conteneur, configurer seulement le thème de connexion du realm cac. Console/master/admin privés et MFA administrateur conservés.\n4. Tests de ressources/structure, rendu réel dans Keycloak épinglé, contrôles navigateur desktop/mobile et validation PKCE/erreurs/required actions dans un environnement isolé sans toucher aux mots de passe de l'équipe.\n5. Sauvegarde, installation opérateur Azure contrôlée, vérification public HTTPS/12 services, rollback documenté, source PR avec CI requise et journal sans secrets.\n\nS1 Identité et équipements ; ne pas modifier le cycle du sprint. Affectations de test et remplacement production restent SCRUM-124/125. Statut initial To Do, puis In Progress pendant l'implémentation.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-11-05T20:09+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "frontend",
+          "identity",
+          "keycloak",
+          "login-theme"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 15,
+                "name": "S1 - Identite et equipements",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10158",
+      "key": "SCRUM-127",
+      "fields": {
+        "summary": "Corriger musl-utils vulnérable dans l'image frontend (CVE-2026-107891)",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Problème observé le 6 novembre 2026\n\nAprès synchronisation des branches avec main905e6167, Frontend quality échoue au scan Trivy complet : CVE-2026-107891 HIGH, musl-utils1.2.6-r2, fixé1.2.6-r3. Tests/build frontend passent. Aucun doublon Jira trouvé. Type Task utilisé car ce projet ne propose pas Bug.\n\nPreuve CI : https://github.com/LahsenAitOiahmane/LabSphere/actions/runs/42290909044 ; artifact frontend-image-security. musl principal estr3, musl-utils rester2.  \nÉditeur : https://security.alpinelinux.org/vuln/CVE-2026-107891 (Alpine3.24 fixé1.2.6-r3).\n\n## Correction et critères\n\n* Minimums musl/musl-utils>=1.2.6-r3 dans le stage runtime frontend, dépôts stables signés.\n* Garder images épinglées, Node24, nonroot/read-only, scan HIGH/CRITICAL bloquant sans ignore.\n* Build complet, Nginx nonroot/read-only, HTTP/assets, scan complet et tous contrôles requis passent sur le head exact de PR.\n* PR propriétaire, pas de fusion automatique ; les branches développeurs restent égales au main accepté jusqu'à la nouvelle fusion.\n* Après merge, vérifier main CI/CD puis SHA/paquets/health VM ; SSH timeout actuellement, aucun déploiement live prétendu.\n\nJournal : docs/journal/2026-11-06-fix-frontend-musl-runtime.md. Anciennes exécutions rouges conservées comme preuves. Pas de nouvelle ressource Azure ou credential modifié.",
+        "assignee": {
+          "accountId": "712020:f5ed3312-1dc8-478d-973d-16a41f6f80fb",
+          "displayName": "Lahsen Ait Oihmane"
+        },
+        "updated": "2026-11-06T21:45+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "container",
+          "cve-2026-107891",
+          "frontend",
+          "security"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020",
+            "value": [
+              {
+                "id": 15,
+                "name": "S1 - Identite et equipements",
+                "state": "future",
+                "boardId": 1,
+                "startDate": "2026-10-14T15:37Z",
+                "endDate": "2026-10-28T15:37Z",
+                "completeDate": "2026-10-28T15:37Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "10159",
+      "key": "SCRUM-128",
+      "fields": {
+        "summary": "Masquer le bouton « Fermer la navigation » du menu latéral sur ordinateur",
+        "parent": {
+          "key": "SCRUM-59",
+          "fields": {
+            "summary": "E2 Authentification et RBAC",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Problème\n\nSur ordinateur, une croix « Fermer la navigation » apparaissait à côté du logo dans le menu latéral alors que ce menu ne se ferme pas (elle n'a de sens que sur mobile, où le menu est un tiroir).\n\nCause : la règle CSS générique `.icon-button { display: grid }` écrasait `.sidebar-close { display: none }`.\n\n## Correction\n\nSélecteur plus précis `.sidebar .sidebar-close` dans `frontend/src/design.css` (masqué par défaut, affiché sous 860 px).\n\n## Critères d'acceptation\n\n* Ordinateur (≥ 860 px) : pas de croix dans le menu latéral.\n* Mobile : la croix ferme toujours le tiroir.\n\n## Preuve\n\nBranche `sultan`, commit `c2f54c1` ; captures à 1440 px et 390 px vérifiées ; 203 tests frontend OK.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-11T22:30+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "bug",
+          "frontend"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10160",
+      "key": "SCRUM-129",
+      "fields": {
+        "summary": "Vérifier la pile complète en local et rendre les tests E2E compatibles avec une pile locale isolée",
+        "parent": {
+          "key": "SCRUM-66",
+          "fields": {
+            "summary": "E9 Recette et documentation",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Contexte\n\nKeycloak local refusait de démarrer : le volume PostgreSQL existant ne correspondait plus aux secrets locaux régénérés (`password authentication failed for user \"keycloak\"`). Les tests navigateur lisaient les mots de passe uniquement dans le projet local par défaut.\n\n## Réalisé\n\n* Pile isolée créée sans rien supprimer : `py -3 infra/local/dev.py --project labsphere-local-uca up` → `LOCAL_VERIFICATION_PASSED`.\n* Gateway + services équipements, maintenance, étalonnage, stock démarrés : 5 `/actuator/health` = UP.\n* Piège documenté : sous Windows, `*_SECRETS_DIR` doit se terminer par `/`.\n* `frontend/e2e/equipment.mjs` accepte `LABSPHERE_LOCAL_PROJECT` → `EQUIPMENT_BROWSER_PASSED`.\n* Nouveau `frontend/e2e/life-record.mjs` (appareil + panne + plan préventif + étalonnage + non-conformité, puis lecture de la fiche de vie et de l'URL du QR) → `LIFE_RECORD_E2E_PASSED`.\n* Maintenance, étalonnages, stocks, équipements, tableau de bord ouverts connecté : aucune erreur d'API.\n\n## Règles métier confirmées par l'essai\n\n* Validation d'une intervention par une autre personne que le réalisateur (HTTP 403).\n* Intervention préventive obligatoirement rattachée à un plan (HTTP 400).\n\n## Preuve\n\nBranche `sultan`, commit `f507bc9`, journal `docs/journal/2026-11-11-live-verification-and-dashboard-api.md`.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-11T22:30+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "e2e",
+          "local",
+          "recette"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10161",
+      "key": "SCRUM-130",
+      "fields": {
+        "summary": "Corriger libxslt (2 failles HIGH) dans l'image frontend qui bloque « Frontend quality »",
+        "parent": {
+          "key": "SCRUM-66",
+          "fields": {
+            "summary": "E9 Recette et documentation",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Problème\n\nSur la PR #58, le job CI « Frontend quality » échouait au scan Trivy de l'image : `libxslt` 1.1.43-r3 (image `nginx:stable-alpine` épinglée) est touchée par CVE-2026-87636 et CVE-2026-9947, classées HIGH. Ce n'est pas lié au code de la branche : `main` échouerait de la même façon.\n\n## Correction\n\n`frontend/Dockerfile` : ajout de `'libxslt>=1.1.43-r4'` aux paquets corrigés (même mécanisme que SCRUM-127).\n\n## Critères d'acceptation\n\n* Trivy 0.76.0 sur l'image frontend : 0 HIGH/CRITICAL.\n* Test de fumée `build-config/check_frontend_image.sh` et `nginx -t` OK.\n* « Frontend quality » vert sur GitHub.\n\n## Preuve locale\n\nMêmes outils que la CI : Trivy 0 vulnérabilité, `FRONTEND_PRIVATE_RUNTIME_AND_ASSETS_OK`, `nginx -t` OK. Journal : `docs/journal/2026-11-12-frontend-image-libxslt.md`.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-27T22:15+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "ci",
+          "frontend",
+          "security"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10162",
+      "key": "SCRUM-131",
+      "fields": {
+        "summary": "Interface sobre et professionnelle, menu latéral repliable sans séparateurs",
+        "parent": {
+          "key": "SCRUM-59",
+          "fields": {
+            "summary": "E2 Authentification et RBAC",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Objectif\n\nRendre l'interface claire, professionnelle et moderne, sans effets décoratifs. Le menu latéral doit pouvoir se replier et se déplier, sans séparateurs.\n\n## Réalisé\n\n* Nouveau thème `frontend/src/theme.css` : palette neutre, un seul accent, IBM Plex Sans, texte 13–14 px, composants harmonisés (boutons, champs, onglets, tableaux, badges, cartes, tiroirs).\n* Menu clair groupé (Pilotage, Laboratoire, Suivi, Plateforme), sans séparateur ; bouton « Replier le menu » + raccourci Ctrl+B ; mode icônes avec info-bulles ; préférence mémorisée.\n* Barre du haut : fil d'Ariane, recherche Ctrl K.\n* En-têtes de page simplifiés (plus de sur-titre en majuscules ni d'icône inclinée).\n* Page d'accueil factuelle : présentation du CAC, modules avec leur état réel, fonctionnement en 3 étapes, étiquette QR. Animations décoratives supprimées.\n* Écrans « Connexion requise » sobres.\n\n## Critères d'acceptation\n\n* Le menu se replie et se déplie (bouton et Ctrl+B) ; le choix est mémorisé ; mobile inchangé.\n* Aucun séparateur dans le menu.\n* Toutes les pages restent fonctionnelles.\n\n## Preuves\n\n* 207 tests OK, couverture 93,8 % ; typecheck, lint, format et build OK.\n* Parcours navigateur réels : `EQUIPMENT_BROWSER_PASSED`, `LIFE_RECORD_E2E_PASSED`.\n* Bundle JS : 185 kB gzip au lieu de 251 kB.\n* Journal : `docs/journal/2026-11-12-sober-interface-and-collapsible-sidebar.md`.\n\n",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-11T23:58+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "frontend",
+          "ui"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10163",
+      "key": "SCRUM-132",
+      "fields": {
+        "summary": "Page publique de présentation et espace de travail filtré selon le rôle",
+        "parent": {
+          "key": "SCRUM-59",
+          "fields": {
+            "summary": "E2 Authentification et RBAC",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Objectif\n\nTout visiteur voit une page publique qui présente LabSphere, avec un bouton « Se connecter » et sans menu latéral. Après connexion, la personne voit son nom et son rôle, et le menu latéral ne contient que les modules de ce rôle.\n\n## Menu par rôle\n\n| Menu | Directeur | Qualité | Resp. pôle | Technicien | Utilisateur |\n| --- | --- | --- | --- | --- | --- |\n| Tableau de bord | oui | oui | — | — | — |\n| Équipements | oui | oui | oui | oui | oui |\n| Maintenance, Étalonnages, Stocks | oui | oui | oui | oui | — |\n| Documents, Alertes | oui | oui | oui | oui | oui |\n| Santé de la plateforme | oui | — | — | — | — |\n\nPage d'arrivée : tableau de bord (Directeur, Qualité), registre des équipements (autres). Le serveur reste l'autorité : le menu n'est qu'un confort d'affichage.\n\n## Critères d'acceptation\n\n* Visiteur non connecté : page publique, aucun menu latéral, aucune donnée du laboratoire.\n* Après connexion : menu limité au rôle, nom et rôle affichés, déconnexion depuis le menu utilisateur.\n* Module hors rôle saisi à la main : écran « Accès non autorisé ».\n* Mode démonstration (`demo=true`) toujours utilisable sans connexion.\n\n## Preuves\n\n* 226 tests frontend OK, couverture 94,2 % ; typecheck, lint, format et build OK.\n* Nouveau parcours réel `frontend/e2e/roles.mjs` sur les 5 rôles (vrais écrans Keycloak) : `ROLES_E2E_PASSED`. Les parcours registre et fiche de vie passent toujours.\n* 3 comptes locaux ajoutés (`infra/local/role_demo.py`).\n* Journal : `docs/journal/2026-11-12-public-landing-and-role-based-workspace.md`.\n\n",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-12T09:54+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "frontend",
+          "rbac",
+          "ui"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10164",
+      "key": "SCRUM-133",
+      "fields": {
+        "summary": "Page de connexion Keycloak v4 : mise en page professionnelle avec photo du laboratoire",
+        "parent": {
+          "key": "SCRUM-59",
+          "fields": {
+            "summary": "E2 Authentification et RBAC",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Objectif\n\nAligner la page de connexion sur le nouveau design du site.\n\n## Réalisé (apparence uniquement)\n\n* `labsphere-v4.css` (renommé depuis v3 pour éviter le cache) : photo du laboratoire à gauche sous le vert de l'application, avec titre d'accueil et étiquette CAC · UCA ; formulaire épuré à droite. Sur mobile, la photo devient un bandeau.\n* Couleurs du site, champs arrondis, focus vert, encadré d'information.\n* `resources/img/labsphere-lab.jpg` : photo locale ; liste fixe des fichiers et vérifications mises à jour (`login_theme.py`, tests, `check_login_theme.py`, `check_public.py`, `LOGIN-THEME.md`).\n* Formulaires natifs, mots de passe, MFA, erreurs et PKCE inchangés ; aucun script ni ressource externe.\n\n## Preuves\n\n* `infra/identity/check_login_theme.py` (Keycloak jetable) : erreurs, changement de mot de passe, MFA, PKCE, refresh, déconnexion OK.\n* Tests unitaires `infra/identity` OK ; parcours des 5 rôles `ROLES_E2E_PASSED`.\n* Captures : `docs/reports/login-theme/2026-11-12-desktop.jpg` et `-mobile.jpg`.\n\n## Reste à faire (hors de ce ticket)\n\nL'installation sur Azure est une action opérateur (`install_login_theme.py`, voir `LOGIN-THEME.md`) à faire par Lahsen après fusion ; `check_public.py --theme-ready` attend désormais la v4.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-11-12T10:18+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "identity",
+          "keycloak",
+          "ui"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10165",
+      "key": "SCRUM-134",
+      "fields": {
+        "summary": "Afficher « Vous » ou « Compte … » au lieu des identifiants bruts des personnes",
+        "parent": {
+          "key": "SCRUM-66",
+          "fields": {
+            "summary": "E9 Recette et documentation",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Problème\n\nPendant l'exécution des parcours E2E (SCRUM-100), on a vu que les écrans Stocks, Maintenance et Étalonnages affichaient l'identifiant Keycloak brut des personnes (une longue suite de caractères, peu lisible).\n\n## Correction\n\nNouvelle fonction `formatPerson` (`frontend/src/ui.tsx`) :\n\n* si la personne est l'utilisateur connecté → **« Vous »** ;\n* sinon → **« Compte xxxxxxxx »** (8 premiers caractères de l'identifiant).\n\nUtilisée dans `StockPage.tsx`, `MaintenancePage.tsx` et `CalibrationPage.tsx`. Le sujet de l'utilisateur connecté est lu dans `auth.ts`.\n\n## Preuve\n\n* Tests unitaires ajoutés (`ui.test.tsx`, `auth.test.ts`) ; Vitest OK.\n* Suite E2E 7/7 après le changement.\n* Commit `39edda5` (branche `sultan`, PR pas encore ouverte). Journal : `docs/journal/2026-11-24-e2e-critical-journeys.md`.\n\n## Suite possible\n\nAfficher le vrai nom de la personne : nécessite une API d'annuaire.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-12-01T22:04+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "frontend"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10166",
+      "key": "SCRUM-135",
+      "fields": {
+        "summary": "Améliorer les scripts de démarrage et d'arrêt locaux (start-all / stop-all)",
+        "parent": {
+          "key": "SCRUM-58",
+          "fields": {
+            "summary": "E1 Fondations et CI/CD — Azure, Docker Compose et GitHub Actions",
+            "status": {
+              "name": "In Progress",
+              "statusCategory": {
+                "key": "indeterminate"
+              }
+            },
+            "priority": {
+              "name": "High"
+            },
+            "issuetype": {
+              "name": "Epic"
+            }
+          }
+        },
+        "description": "## Problème\n\n* Le flux RabbitMQ « pièce utilisée » (panne → stock) n'était pas activé en local, alors qu'il l'est en CI : le stock ne se décomptait pas.\n* Quand un autre projet Docker occupait les ports de LabSphere (8080, 8081…), le démarrage échouait sans explication claire.\n* Les accents s'affichaient mal sous Windows PowerShell 5.1.\n\n## Correction\n\n`infra/local/start-all.ps1` :\n\n* prépare la file RabbitMQ (`provision_piece_used.py`) et active `PIECE_USED_DELIVERY_ENABLED=true`, comme la CI ;\n* vérifie les ports 5173 et 8080–8085 ; s'ils sont pris par un autre conteneur, il affiche son nom et la commande à lancer (`docker stop …`, puis `docker start …` pour le relancer plus tard).\n\n`start-all.ps1` et `stop-all.ps1` : enregistrés en UTF-8 avec BOM (accents corrects sous PowerShell 5.1).\n\n## Preuve\n\n* Pile locale complète démarrée avec le script ; parcours « Panne → intervention → stock » réussi (stock 5 → 3), suite E2E 7/7.\n* Commit `0aebb01` (branche `sultan`, PR pas encore ouverte). Journal : `docs/journal/2026-11-24-e2e-critical-journeys.md`.\n\n",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-12-01T22:04+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "devops",
+          "local"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10167",
+      "key": "SCRUM-136",
+      "fields": {
+        "summary": "Corriger les failles npm audit haute et critique qui bloquent la CI frontend",
+        "description": "La vérification CI « Frontend quality » de la PR #66 échouait à l'étape `npm audit --audit-level=high` : 14 vulnérabilités, dont 1 haute et 1 critique.\n\n**Correction** (commit 8635fc3, branche `sultan`, PR #66)\n\n* `cross-spawn` passe de 7.0.6 à 7.1.2 (critique, GHSA-ghv9-86vm-4v8m) ;\n* `ws` passe de 8.22.0 à 8.23.1 (haute, GHSA-37g9-w4hg-h9qr).\n\nCe sont deux dépendances de développement, indirectes, mises à jour dans leurs plages autorisées, avec les mêmes dépendances et la même licence MIT. `package.json` n'a pas changé.\n\n**Vérification locale**\n\n* `npm audit --audit-level=high` : code de sortie 0 ;\n* lint, typecheck et format : OK ;\n* Vitest : 33 fichiers, 238 tests réussis (couverture 94,3 %) ;\n* build : OK.\n\n**Reste** : 12 vulnérabilités modérées (vitest, typescript-eslint/eslint via minimatch). Elles ne bloquent pas la CI ; leur correction demande des montées de version hors des plages actuelles (`npm audit fix --force`). C'est à traiter séparément.",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-12-01T22:55+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "ci",
+          "frontend",
+          "security"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    },
+    {
+      "id": "10168",
+      "key": "SCRUM-137",
+      "fields": {
+        "summary": "Mettre à jour l'image Nginx du frontend : failles critiques nginx, libxml2 et OpenSSL bloquant la CI",
+        "description": "Après SCRUM-136, la vérification CI « Frontend quality » de la PR #66 échouait toujours, cette fois au scan Trivy (0.76.0, sévérités HIGH et CRITICAL) de l'image d'exécution du frontend.\n\n**Failles trouvées** (Alpine 3.24.2)\n\n* `nginx` 1.30.6-r1 : 6 failles, dont 4 critiques. Corrigé à partir de 1.30.7.\n* `libxml2` 2.13.9-r2 : 7 failles hautes. Corrigé en 2.13.9-r5.\n* `libssl3` et `libcrypto3` 3.5.9-r0 : 1 faille haute chacun. Corrigé en 3.5.9-r2.\n\n**Correction** (`frontend/Dockerfile`)\n\n* L'image de base `nginx:stable-alpine` est épinglée sur la nouvelle empreinte `sha256:8eb04fe3…`, qui contient nginx 1.30.8 sur Alpine 3.24.4.\n* Ajout des versions minimales `libcrypto3>=3.5.9-r2`, `libssl3>=3.5.9-r2` et `libxml2>=2.13.9-r5` à la liste `apk add --upgrade` existante. Le build échoue si les dépôts signés ne les fournissent pas.\n\n**Vérification locale**, avec les mêmes commandes que la CI :\n\n* `docker build` : OK ;\n* `nginx -t`, exécuté en non-root, en lecture seule et sans capacités : OK ;\n* `build-config/check_frontend_image.sh` : `FRONTEND_PRIVATE_RUNTIME_AND_ASSETS_OK` ;\n* Trivy 0.76.0, HIGH et CRITICAL : **0 vulnérabilité**, code de sortie 0.\n\n",
+        "assignee": {
+          "accountId": "712020:3d032ada-2b05-40bf-b1c9-bbc4f6b4af0a",
+          "displayName": "Sultan ZEINEDDINE"
+        },
+        "updated": "2026-12-01T23:21+0000",
+        "status": {
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "key": "done",
+            "name": "Done"
+          }
+        },
+        "labels": [
+          "ci",
+          "docker",
+          "frontend",
+          "security"
+        ],
+        "customFields": {
+          "Sprint": {
+            "id": "customfield_10020"
+          }
+        }
+      }
+    }
+  ]
+}

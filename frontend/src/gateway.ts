@@ -1,5 +1,6 @@
 import { accessToken } from './auth';
 
+import { t } from './i18n';
 export type Problem = {
   type?: string;
   title?: string;
@@ -46,19 +47,24 @@ function readProblem(value: unknown): Problem {
 
 function messageFor(status: number, problem: Problem) {
   if (status === 400)
-    return problem.detail || 'La requête est invalide. Vérifiez les champs.';
-  if (status === 401) return 'Session expirée. Reconnectez-vous.';
+    return problem.detail || t('La requête est invalide. Vérifiez les champs.');
+  if (status === 401) return t('Session expirée. Reconnectez-vous.');
   if (status === 403)
     return (
       problem.detail ||
-      'Accès refusé. Votre rôle ou votre pôle ne couvre pas cette ressource.'
+      t('Accès refusé. Votre rôle ou votre pôle ne couvre pas cette ressource.')
     );
-  if (status === 404) return problem.detail || 'Ressource introuvable.';
+  if (status === 404) return problem.detail || t('Ressource introuvable.');
   if (status === 409)
-    return 'Conflit : rechargez la fiche avant de réessayer (version ou doublon).';
+    return t(
+      'Conflit : rechargez la fiche avant de réessayer (version ou doublon).',
+    );
   if (status === 422)
-    return problem.detail || 'La transition demandée est invalide.';
-  return problem.detail || `La requête a échoué (HTTP ${status}).`;
+    return problem.detail || t('La transition demandée est invalide.');
+  return (
+    problem.detail ||
+    t('La requête a échoué (HTTP {status}).', { status: status })
+  );
 }
 
 /**
@@ -74,7 +80,8 @@ export async function api<T>(
   const headers = new Headers(options.headers);
   headers.set('Authorization', `Bearer ${token}`);
   headers.set('Accept', 'application/json, application/problem+json');
-  if (options.body) headers.set('Content-Type', 'application/json');
+  if (options.body && !(options.body instanceof FormData))
+    headers.set('Content-Type', 'application/json');
   let response: Response;
   try {
     response = await fetch('/api/v1/' + path, { ...options, headers });
@@ -82,7 +89,7 @@ export async function api<T>(
     if (error instanceof DOMException && error.name === 'AbortError')
       throw error;
     throw new Error(
-      'API inaccessible. Vérifiez la gateway et le service concerné.',
+      t('API inaccessible. Vérifiez la gateway et le service concerné.'),
       { cause: error },
     );
   }

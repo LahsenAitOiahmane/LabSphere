@@ -48,7 +48,7 @@ Lahsen can accept/merge any PR after its CI passes. Voluntary feedback is allowe
 | `ci-backend.yml` | PR/personal push | Maven, tests, Checkstyle, SpotBugs, JaCoCo |
 | `ci-frontend.yml` | PR/personal push | install, typecheck, lint/format, tests and build |
 | `contract-tests.yml` | PR | OpenAPI/AsyncAPI lint and breaking-change checks |
-| `security-fast.yml` | PR | Gitleaks, Semgrep, CodeQL, dependency/license review |
+| `security-fast.yml` | PR | Gitleaks, Semgrep, dependency/license review |
 | `iac.yml` | IaC/Helm change | fmt/validate/plan, tflint, Checkov, Helm/kube-linter |
 | `images.yml` | merge to main | multi-arch build, tests, Trivy, SBOM, sign and GHCR |
 | `deploy-staging.yml` | image success | exact digest, migration, smoke, integration, E2E and ZAP |

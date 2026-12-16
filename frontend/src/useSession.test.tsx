@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { initializeIdentity, login, logout, roles } from './auth';
+import { initializeIdentity, login, logout, profile, roles } from './auth';
 import { useSession } from './useSession';
 
 vi.mock('./auth', () => ({
@@ -8,12 +8,18 @@ vi.mock('./auth', () => ({
   login: vi.fn(),
   logout: vi.fn(),
   roles: vi.fn(),
+  profile: vi.fn(),
 }));
 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(initializeIdentity).mockResolvedValue(true);
   vi.mocked(roles).mockReturnValue(['DIRECTEUR']);
+  vi.mocked(profile).mockReturnValue({
+    username: 'lahsen',
+    name: 'Lahsen Ait Oihmane',
+    poles: [],
+  });
   vi.mocked(login).mockResolvedValue(undefined);
   vi.mocked(logout).mockResolvedValue(undefined);
 });
@@ -24,6 +30,9 @@ describe('useSession', () => {
     expect(result.current.status).toBe('loading');
     await waitFor(() => expect(result.current.status).toBe('authenticated'));
     expect(result.current.roles).toEqual(['DIRECTEUR']);
+    expect(result.current.profile).toMatchObject({
+      name: 'Lahsen Ait Oihmane',
+    });
   });
 
   it('reports anonymous sessions without roles', async () => {

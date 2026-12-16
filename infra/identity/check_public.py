@@ -65,7 +65,7 @@ def main():
             assert get(asset)[0] == 200, 'Login static resource inaccessible'
         if args.theme_ready:
             assert b'LabSphere' in body and b'labsphere-footer' in body
-            styles=[asset for asset in assets if asset.endswith('/css/labsphere-v3.css')]
+            styles=[asset for asset in assets if asset.endswith('/css/labsphere-v4.css')]
             assert len(styles)==1, 'Expected LabSphere login theme'
             status,_,css=get(styles[0])
             assert status==200 and b'#087f73' in css

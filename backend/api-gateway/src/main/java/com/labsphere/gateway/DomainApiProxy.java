@@ -29,7 +29,14 @@ public final class DomainApiProxy {
   private static final List<String> REQUEST_HEADERS =
       List.of("Authorization", "Content-Type", "Accept", "If-Match", "Idempotency-Key");
   private static final List<String> RESPONSE_HEADERS =
-      List.of("Content-Type", "ETag", "Location", "WWW-Authenticate", "Content-Disposition");
+      List.of(
+          "Content-Type",
+          "ETag",
+          "Location",
+          "WWW-Authenticate",
+          "Content-Disposition",
+          "X-Content-SHA256",
+          "X-Content-Type-Options");
   private final URI equipmentOrigin;
   private final URI maintenanceOrigin;
   private final URI calibrationOrigin;
@@ -67,6 +74,7 @@ public final class DomainApiProxy {
 
   @RequestMapping(
       value = {
+        "/api/v1/audit/equipment",
         "/api/v1/equipments",
         "/api/v1/equipments/{id:[0-9]+}",
         "/api/v1/equipment-references/{catalog:poles|types}"
@@ -78,6 +86,7 @@ public final class DomainApiProxy {
 
   @RequestMapping(
       value = {
+        "/api/v1/audit/maintenance",
         "/api/v1/maintenance-plans",
         "/api/v1/maintenance-plans/{id:[0-9]+}",
         "/api/v1/maintenance-providers",
@@ -93,13 +102,14 @@ public final class DomainApiProxy {
 
   @RequestMapping(
       value = {
+        "/api/v1/audit/calibration",
         "/api/v1/calibration-plans",
         "/api/v1/calibration-plans/{id:[0-9]+}",
         "/api/v1/calibration-standards",
         "/api/v1/calibration-standards/{id:[0-9]+}",
         "/api/v1/calibrations",
         "/api/v1/calibrations/{id:[0-9]+}",
-        "/api/v1/calibrations/{id:[0-9]+}/{step:submission|decision|signature}",
+        "/api/v1/calibrations/{id:[0-9]+}/{step:submission|decision|signature|certificate}",
         "/api/v1/non-conformities",
         "/api/v1/non-conformities/{id:[0-9]+}",
         "/api/v1/non-conformities/{id:[0-9]+}/{step:analysis|actions|treatment|verification-request|verification}",
@@ -121,6 +131,7 @@ public final class DomainApiProxy {
   // Maintenance PieceUsed events are internal only (event consumer); never relayed from users.
   @RequestMapping(
       value = {
+        "/api/v1/audit/stock",
         "/api/v1/stock-products",
         "/api/v1/stock-products/{id:[0-9]+}",
         "/api/v1/stock-products/{id:[0-9]+}/{step:lots|movements|receipts|consumptions|adjustments}",
@@ -134,10 +145,12 @@ public final class DomainApiProxy {
   /** Alerts and e-mail preferences. Domain events are never accepted from users. */
   @RequestMapping(
       value = {
+        "/api/v1/audit/notification",
         "/api/v1/alerts",
         "/api/v1/alerts/{id:[0-9]+}",
         "/api/v1/alerts/{id:[0-9]+}/acknowledgement",
-        "/api/v1/notification-preferences"
+        "/api/v1/notification-preferences",
+        "/api/v1/notification-preferences/digest"
       },
       method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT})
   public ResponseEntity<byte[]> relayNotifications(HttpServletRequest incoming) {
@@ -147,8 +160,11 @@ public final class DomainApiProxy {
   /** Multipart bodies are relayed byte for byte; the gateway never parses them. */
   @RequestMapping(
       value = {
+        "/api/v1/audit/document",
         "/api/v1/documents",
         "/api/v1/documents/{id:[0-9]+}",
+        "/api/v1/documents/{id:[0-9]+}/content",
+        "/api/v1/documents/{id:[0-9]+}/archive",
         "/api/v1/documents/{id:[0-9]+}/versions",
         "/api/v1/documents/{id:[0-9]+}/versions/{number:[0-9]+}/content"
       },

@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { parseHealth, services, type HealthSnapshot } from './health';
 
-const labels = { up: 'Actif', down: 'Indisponible', unknown: 'Inconnu' };
+import { locale, t } from './i18n';
+const labels = {
+  up: t('Actif'),
+  down: t('Indisponible'),
+  unknown: t('Inconnu'),
+};
 const symbols = { up: '✓', down: '!', unknown: '?' };
 
 export function HealthPage() {
@@ -59,31 +64,34 @@ export function HealthPage() {
   ).length;
   return (
     <>
-      <h1>Santé de la plateforme</h1>
+      <h1>{t('Santé de la plateforme')}</h1>
       <p className="page-description">
-        État des services du laboratoire. Actualisation automatique toutes les
-        30 secondes.
+        {t(
+          'État des services du laboratoire. Actualisation automatique toutes les 30 secondes.',
+        )}
       </p>
-      <section className="health-register" aria-label="État des services">
+      <section className="health-register" aria-label={t('État des services')}>
         <div className="health-toolbar">
           <div role="status" aria-live="polite">
             <strong>
               {snapshot
                 ? `${active} services actifs sur ${services.length}`
                 : loading
-                  ? 'Vérification en cours…'
-                  : 'État indisponible'}
+                  ? t('Vérification en cours…')
+                  : t('État indisponible')}
             </strong>
             <p>
               {snapshot ? (
                 <>
-                  Dernière vérification :{' '}
+                  {t('Dernière vérification :')}{' '}
                   <time dateTime={snapshot.checkedAt}>
-                    {new Date(snapshot.checkedAt).toLocaleString('fr-FR')}
+                    {new Date(snapshot.checkedAt).toLocaleString(locale())}
                   </time>
                 </>
               ) : (
-                'Aucune mesure récente. Vérifiez la connexion puis réessayez.'
+                t(
+                  'Aucune mesure récente. Vérifiez la connexion puis réessayez.',
+                )
               )}
             </p>
           </div>
@@ -96,17 +104,17 @@ export function HealthPage() {
               setAttempt((value) => value + 1);
             }}
           >
-            Actualiser
+            {t('Actualiser')}
           </button>
         </div>
         <table className="health-table">
           <caption className="visually-hidden">
-            Disponibilité des douze services, sans détails internes
+            {t('Disponibilité des douze services, sans détails internes')}
           </caption>
           <thead>
             <tr>
-              <th scope="col">Service</th>
-              <th scope="col">État</th>
+              <th scope="col">{t('Service')}</th>
+              <th scope="col">{t('État')}</th>
             </tr>
           </thead>
           <tbody>
@@ -128,10 +136,9 @@ export function HealthPage() {
         </table>
       </section>
       <p className="health-note">
-        Ces contrôles vérifient la santé des conteneurs, pas les parcours métier
-        ni les services Azure externes. Une mesure de plus de 90 secondes est
-        rejetée. Aucun journal, secret ou accès d’administration n’est publié
-        ici.
+        {t(
+          'Ces contrôles vérifient la santé des conteneurs, pas les parcours métier ni les services Azure externes. Une mesure de plus de 90 secondes est rejetée. Aucun journal, secret ou accès d’administration n’est publié ici.',
+        )}
       </p>
     </>
   );

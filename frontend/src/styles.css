@@ -423,7 +423,7 @@ button:disabled {
 
 .live-equipment [role='alert'] {
   color: #8b1a1a;
-  border-left: 4px solid currentcolor;
+  border-inline-start: 4px solid currentcolor;
   padding: 0.75rem;
 }
 
@@ -491,7 +491,7 @@ main {
   letter-spacing: 1.9px;
   font-weight: 600;
   color: #91a8b8;
-  padding-left: 13px;
+  padding-inline-start: 13px;
   margin-bottom: 16px;
 }
 .sidebar nav {
@@ -590,7 +590,7 @@ main {
   height: 6px;
   background: #29826b;
   border-radius: 50%;
-  margin-right: 8px;
+  margin-inline-end: 8px;
 }
 .workspace {
   max-width: 1480px;
@@ -676,7 +676,7 @@ h1 {
   gap: 6px;
   color: #597568;
   font-size: 11px;
-  margin-left: auto;
+  margin-inline-start: auto;
   white-space: nowrap;
 }
 .security-label svg {
@@ -828,12 +828,12 @@ h1 {
 .table-scroll table {
   width: 100%;
   border-collapse: collapse;
-  text-align: left;
+  text-align: start;
   min-width: 680px;
 }
 .table-scroll caption,
 .equipment-table-scroll caption {
-  text-align: left;
+  text-align: start;
   font-size: 11px;
   padding: 14px 18px;
   color: var(--muted);

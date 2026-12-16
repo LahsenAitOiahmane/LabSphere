@@ -26,7 +26,8 @@ SECRET_NAMES = (
     "document_db_password", "notification_db_password", "rabbitmq_admin_password",
     "redis_password", "keycloak_admin_password",
 )
-APP_AMQP_SECRETS = ("maintenance_rabbitmq_password", "stock_rabbitmq_password")
+APP_AMQP_SECRETS = ("maintenance_rabbitmq_password", "stock_rabbitmq_password",
+                    "calibration_rabbitmq_password", "notification_rabbitmq_password")
 PORT_DEFAULTS = {
     "LABSPHERE_LOCAL_POSTGRES_PORT": "15432",
     "LABSPHERE_LOCAL_REDIS_PORT": "16379",

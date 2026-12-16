@@ -14,12 +14,14 @@ class FrontendRuntimeTest(unittest.TestCase):
 
     def test_patch_is_in_runtime_not_node_builder_and_keeps_pinned_baselines(self):
         self.assertIn("FROM node:24-alpine@sha256:", self.recipe)
-        marker = "FROM nginx:stable-alpine@sha256:ed84151ed2d47ef93c0939eb9b9754c6990db6092cd2081e11988a47a83d47ea AS runtime"
+        marker = "FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3 AS runtime"
         build, runtime = self.recipe.split(marker)
         self.assertNotIn("RUN apk add", build)
         self.assertIn("RUN apk add --no-cache --upgrade", runtime)
         for package in ("brotli-libs>=1.2.1-r0", "curl>=8.23.0-r0", "libcurl>=8.23.0-r0",
-                        "libexpat>=2.10.0-r0", "libx11>=1.8.14-r0"):
+                        "libexpat>=2.10.0-r0", "libx11>=1.8.14-r0", "libcrypto3>=3.5.9-r2",
+                        "libssl3>=3.5.9-r2", "libxml2>=2.13.9-r5", "busybox>=1.37.0-r32",
+                        "busybox-binsh>=1.37.0-r32", "ssl_client>=1.37.0-r32"):
             self.assertIn("'" + package + "'", runtime)
         for unsafe in ("--allow-untrusted", "/edge/", "|| true", "--no-check-certificate"):
             self.assertNotIn(unsafe, runtime)
@@ -32,7 +34,7 @@ class FrontendRuntimeTest(unittest.TestCase):
         scan = self.workflow.split("- name: Scan complete frontend runtime image before accepting main", 1)[1]
         scan = scan.split("\n      - uses:", 1)[0]
         for setting in ("image-ref: labsphere/frontend:ci", "severity: HIGH,CRITICAL",
-                        "exit-code: '1'", "ignore-unfixed: false", "version: v0.76.0",
+                        "exit-code: '1'", "ignore-unfixed: false", "version: v0.77.0",
                         "list-all-pkgs: true", "output: ${{ github.workspace }}/frontend-image-trivy.json"):
             self.assertIn(setting, scan)
         self.assertNotIn("continue-on-error", scan)

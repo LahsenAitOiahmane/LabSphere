@@ -1,7 +1,14 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from './gateway';
 import { CalibrationPage } from './CalibrationPage';
+import { listDocuments, type DocumentItem } from './documentApi';
 import {
   addCorrectiveAction,
   analyseNonConformity,
@@ -32,6 +39,11 @@ vi.mock('./AuthGate', () => ({
     children(['QUALITE', 'DIRECTEUR']),
 }));
 
+vi.mock('./documentApi', () => ({
+  listDocuments: vi.fn(),
+  uploadDocument: vi.fn(),
+  downloadDocument: vi.fn(),
+}));
 vi.mock('./calibrationApi', () => ({
   listCalibrations: vi.fn(),
   getCalibration: vi.fn(),
@@ -210,6 +222,26 @@ beforeEach(() => {
   });
 });
 
+function certificate(overrides: Partial<DocumentItem>): DocumentItem {
+  return {
+    id: 42,
+    name: 'Certificat balance',
+    category: 'CERTIFICAT',
+    pole: 'CHIM',
+    equipmentId: 9,
+    archived: false,
+    version: 2,
+    revision: 2,
+    contentType: 'application/pdf',
+    size: 1024,
+    sha256: 'a'.repeat(64),
+    createdBy: 'demo',
+    createdAt: '2026-11-01T10:00:00Z',
+    updatedAt: '2026-11-02T10:00:00Z',
+    ...overrides,
+  };
+}
+
 describe('CalibrationPage', () => {
   it('shows the loading skeleton then the calibration register', async () => {
     let resolve!: (value: Page<Calibration>) => void;
@@ -360,7 +392,16 @@ describe('CalibrationPage', () => {
     );
   });
 
-  it('submits a calibration with a certificate identifier', async () => {
+  it('submits a calibration with a PDF certificate of the equipment', async () => {
+    vi.mocked(listDocuments).mockResolvedValue({
+      items: [
+        certificate({ id: 41, contentType: 'image/png' }),
+        certificate({ id: 42 }),
+      ],
+      total: 2,
+      page: 1,
+      size: 20,
+    });
     const saisi = { ...calibration, status: 'SAISI' as const };
     vi.mocked(listCalibrations).mockResolvedValue(page([saisi]));
     vi.mocked(getCalibration).mockResolvedValue(saisi);
@@ -372,10 +413,19 @@ describe('CalibrationPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: /Soumettre au contrôle qualité/ }),
     );
-    fireEvent.change(
-      screen.getByLabelText(/Identifiant du certificat \(service Documents\)/),
-      { target: { value: '42' } },
+    const picker = screen.getByLabelText('Certificat PDF');
+    await waitFor(() =>
+      expect(
+        screen.getByRole('option', { name: /Certificat balance · Version 2/ }),
+      ).toBeInTheDocument(),
     );
+    // Only PDF certificates linked to this equipment are offered.
+    expect(within(picker).getAllByRole('option')).toHaveLength(2);
+    expect(listDocuments).toHaveBeenCalledWith(
+      { equipmentId: calibration.equipmentId, category: 'CERTIFICAT', page: 1 },
+      expect.anything(),
+    );
+    fireEvent.change(picker, { target: { value: '42' } });
     fireEvent.click(screen.getByRole('button', { name: 'Soumettre' }));
     await waitFor(() =>
       expect(submitCalibration).toHaveBeenCalledWith(5, 3, 42),

@@ -44,19 +44,21 @@ import {
   formatDate,
   formatDateTime,
   formatNumber,
+  formatPerson,
   toneForLevel,
 } from './ui';
 
+import { t } from './i18n';
 const typeLabels: Record<ProductType, string> = {
-  CHIMIQUE: 'Chimique',
-  CONSOMMABLE: 'Consommable',
-  PIECE_DETACHEE: 'Pièce détachée',
+  CHIMIQUE: t('Chimique'),
+  CONSOMMABLE: t('Consommable'),
+  PIECE_DETACHEE: t('Pièce détachée'),
 };
 
 const levelLabels = {
-  NORMAL: 'Normal',
-  FAIBLE: 'Faible',
-  CRITIQUE: 'Critique',
+  NORMAL: t('Normal'),
+  FAIBLE: t('Faible'),
+  CRITIQUE: t('Critique'),
 };
 
 const initialFilters: ProductQuery = {
@@ -71,20 +73,22 @@ export function StockPage() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow="MODULE · STOCKS"
-        title="Stocks"
-        description="Suivre les produits, les lots et le ledger immuable des entrées, sorties et ajustements."
+        eyebrow={t('MODULE · STOCKS')}
+        title={t('Stocks')}
+        description={t(
+          'Suivre les produits, les lots et le ledger immuable des entrées, sorties et ajustements.',
+        )}
         icon={Boxes}
         meta={
           <>
-            <StatusBadge tone="success">Allocation FEFO</StatusBadge>
+            <StatusBadge tone="success">{t('Allocation FEFO')}</StatusBadge>
             <span className="page-meta-item">
-              <CalendarClock size={14} /> Péremptions surveillées
+              <CalendarClock size={14} /> {t('Péremptions surveillées')}
             </span>
           </>
         }
       />
-      <AuthGate moduleName="Stocks">
+      <AuthGate moduleName={t('Stocks')}>
         {(roles) => <StockWorkspace roles={roles} />}
       </AuthGate>
     </div>
@@ -96,12 +100,12 @@ function StockWorkspace({ roles }: { roles: string[] }) {
   return (
     <section className="module-workspace">
       <Tabs
-        label="Vues du module stocks"
+        label={t('Vues du module stocks')}
         active={tab}
         onChange={setTab}
         tabs={[
-          { id: 'catalogue', label: 'Catalogue' },
-          { id: 'expiring', label: 'Lots à échéance' },
+          { id: 'catalogue', label: t('Catalogue') },
+          { id: 'expiring', label: t('Lots à échéance') },
         ]}
       />
       {tab === 'catalogue' ? (
@@ -131,29 +135,29 @@ function ProductsPanel({ roles }: { roles: string[] }) {
     <>
       <div className="metrics-grid">
         <MetricCard
-          label="Produits actifs"
+          label={t('Produits actifs')}
           value={
             result.status === 'ready' ? formatNumber(result.data.total) : '—'
           }
-          detail="Catalogue du laboratoire"
+          detail={t('Catalogue du laboratoire')}
           icon={Boxes}
           tone="info"
         />
         <MetricCard
-          label="Sous le minimum"
+          label={t('Sous le minimum')}
           value={result.status === 'ready' ? low : '—'}
-          detail="Sur cette page"
+          detail={t('Sur cette page')}
           icon={SlidersHorizontal}
           tone="warning"
         />
         <MetricCard
-          label="Lots à échéance"
+          label={t('Lots à échéance')}
           value={
             expiring.status === 'ready'
               ? formatNumber(expiring.data.length)
               : '—'
           }
-          detail="Sous 30 jours ou périmés"
+          detail={t('Sous 30 jours ou périmés')}
           icon={CalendarClock}
           tone="danger"
         />
@@ -167,19 +171,19 @@ function ProductsPanel({ roles }: { roles: string[] }) {
             onClick={result.retry}
             disabled={result.status === 'loading'}
           >
-            <RefreshCw size={16} /> Actualiser
+            <RefreshCw size={16} /> {t('Actualiser')}
           </button>
         }
       >
-        <Field label="Recherche">
+        <Field label={t('Recherche')}>
           <input
             value={draft.q}
             maxLength={100}
-            placeholder="Référence ou nom"
+            placeholder={t('Référence ou nom')}
             onChange={(event) => setDraft({ ...draft, q: event.target.value })}
           />
         </Field>
-        <Field label="Type">
+        <Field label={t('Type')}>
           <select
             value={draft.type}
             onChange={(event) =>
@@ -189,7 +193,7 @@ function ProductsPanel({ roles }: { roles: string[] }) {
               })
             }
           >
-            <option value="">Tous les types</option>
+            <option value="">{t('Tous les types')}</option>
             {Object.entries(typeLabels).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -205,9 +209,9 @@ function ProductsPanel({ roles }: { roles: string[] }) {
               setDraft({ ...draft, belowMinimum: event.target.checked })
             }
           />
-          Sous le minimum uniquement
+          {t('Sous le minimum uniquement')}
         </label>
-        <Field label="Par page">
+        <Field label={t('Par page')}>
           <select
             value={draft.size}
             onChange={(event) =>
@@ -226,12 +230,12 @@ function ProductsPanel({ roles }: { roles: string[] }) {
           type="button"
           onClick={() => setFilters({ ...draft, page: 1 })}
         >
-          Filtrer
+          {t('Filtrer')}
         </button>
       </Toolbar>
 
       {result.status === 'loading' && (
-        <SkeletonTable columns={6} label="Chargement des produits…" />
+        <SkeletonTable columns={6} label={t('Chargement des produits…')} />
       )}
       {result.status === 'error' && (
         <ProblemPanel error={result.error} onRetry={result.retry} />
@@ -239,8 +243,10 @@ function ProductsPanel({ roles }: { roles: string[] }) {
       {result.status === 'ready' && result.data.total === 0 && (
         <EmptyState
           icon={Boxes}
-          title="Aucun produit pour ces filtres"
-          description="Élargissez la recherche ou désactivez le filtre « sous le minimum »."
+          title={t('Aucun produit pour ces filtres')}
+          description={t(
+            'Élargissez la recherche ou désactivez le filtre « sous le minimum ».',
+          )}
           action={
             <button
               className="button button-secondary"
@@ -250,7 +256,7 @@ function ProductsPanel({ roles }: { roles: string[] }) {
                 setFilters(initialFilters);
               }}
             >
-              Réinitialiser les filtres
+              {t('Réinitialiser les filtres')}
             </button>
           }
         />
@@ -258,17 +264,17 @@ function ProductsPanel({ roles }: { roles: string[] }) {
       {result.status === 'ready' && result.data.total > 0 && (
         <>
           <DataTable
-            caption="Produits actifs du catalogue"
+            caption={t('Produits actifs du catalogue')}
             head={
               <tr>
-                <th scope="col">Référence</th>
-                <th scope="col">Produit</th>
-                <th scope="col">Type</th>
-                <th scope="col">Stock</th>
-                <th scope="col">Minimum</th>
-                <th scope="col">Niveau</th>
-                <th scope="col">Emplacement</th>
-                <th scope="col">Action</th>
+                <th scope="col">{t('Référence')}</th>
+                <th scope="col">{t('Produit')}</th>
+                <th scope="col">{t('Type')}</th>
+                <th scope="col">{t('Stock')}</th>
+                <th scope="col">{t('Minimum')}</th>
+                <th scope="col">{t('Niveau')}</th>
+                <th scope="col">{t('Emplacement')}</th>
+                <th scope="col">{t('Action')}</th>
               </tr>
             }
           >
@@ -281,7 +287,7 @@ function ProductsPanel({ roles }: { roles: string[] }) {
                   <strong>{product.name}</strong>
                   {product.chemical?.casNumber && (
                     <small className="cell-detail">
-                      CAS {product.chemical.casNumber}
+                      {t('CAS')} {product.chemical.casNumber}
                     </small>
                   )}
                 </td>
@@ -297,7 +303,7 @@ function ProductsPanel({ roles }: { roles: string[] }) {
                       1,
                     )}
                     tone={toneForLevel[product.level] ?? 'success'}
-                    label={`Stock de ${product.name}`}
+                    label={t('Stock de {name}', { name: product.name })}
                   />
                 </td>
                 <td>
@@ -315,7 +321,7 @@ function ProductsPanel({ roles }: { roles: string[] }) {
                     type="button"
                     onClick={() => setSelected(product.id)}
                   >
-                    Ouvrir {product.reference}
+                    {t('Ouvrir')} {product.reference}
                   </button>
                 </td>
               </tr>
@@ -401,7 +407,9 @@ function ProductDetail({
         setNotice(
           response.applied
             ? message
-            : `${message} Rejeu idempotent : le mouvement existait déjà.`,
+            : t('{message} Rejeu idempotent : le mouvement existait déjà.', {
+                message: message,
+              }),
         );
         setMode(null);
         detail.retry();
@@ -413,15 +421,19 @@ function ProductDetail({
 
   return (
     <Drawer
-      title={product ? product.name : 'Produit'}
+      title={product ? product.name : t('Produit')}
       subtitle={
-        product ? `${product.reference} · ${product.unit}` : 'Chargement…'
+        product ? `${product.reference} · ${product.unit}` : t('Chargement…')
       }
       onClose={onClose}
       wide
     >
       {detail.status === 'loading' && (
-        <SkeletonTable columns={3} rows={4} label="Chargement de la fiche…" />
+        <SkeletonTable
+          columns={3}
+          rows={4}
+          label={t('Chargement de la fiche…')}
+        />
       )}
       {detail.status === 'error' && (
         <ProblemPanel error={detail.error} onRetry={detail.retry} />
@@ -433,63 +445,65 @@ function ProductDetail({
               {levelLabels[product.level]}
             </StatusBadge>
             <StatusBadge tone={product.active ? 'success' : 'neutral'}>
-              {product.active ? 'Actif' : 'Inactif'}
+              {product.active ? t('Actif') : t('Inactif')}
             </StatusBadge>
-            <span className="detail-version">Version {product.version}</span>
+            <span className="detail-version">
+              {t('Version')} {product.version}
+            </span>
           </div>
 
           <div className="stock-summary">
             <div>
-              <small>Stock actuel</small>
+              <small>{t('Stock actuel')}</small>
               <strong>{formatNumber(product.currentStock, 3)}</strong>
               <span>{product.unit}</span>
             </div>
             <div>
-              <small>Minimum</small>
+              <small>{t('Minimum')}</small>
               <strong>{formatNumber(product.minimumStock, 3)}</strong>
               <span>{product.unit}</span>
             </div>
             <div>
-              <small>Emplacement</small>
+              <small>{t('Emplacement')}</small>
               <strong className="stock-location">
-                {product.location ?? 'Non renseigné'}
+                {product.location ?? t('Non renseigné')}
               </strong>
             </div>
           </div>
 
           <dl className="detail-grid">
             <div>
-              <dt>Type</dt>
+              <dt>{t('Type')}</dt>
               <dd>{typeLabels[product.type]}</dd>
             </div>
             <div>
-              <dt>Référence fabricant</dt>
+              <dt>{t('Référence fabricant')}</dt>
               <dd>{product.manufacturerReference ?? '—'}</dd>
             </div>
             <div>
-              <dt>Créé le</dt>
+              <dt>{t('Créé le')}</dt>
               <dd>{formatDateTime(product.createdAt)}</dd>
             </div>
             <div>
-              <dt>Modifié le</dt>
+              <dt>{t('Modifié le')}</dt>
               <dd>{formatDateTime(product.updatedAt)}</dd>
             </div>
             {product.chemical && (
               <>
                 <div>
-                  <dt>Formule</dt>
+                  <dt>{t('Formule')}</dt>
                   <dd>{product.chemical.formula ?? '—'}</dd>
                 </div>
                 <div>
-                  <dt>CAS</dt>
+                  <dt>{t('CAS')}</dt>
                   <dd>{product.chemical.casNumber ?? '—'}</dd>
                 </div>
                 <div>
-                  <dt>Classe de stockage</dt>
+                  <dt>{t('Classe de stockage')}</dt>
                   <dd>{product.chemical.storageClass ?? '—'}</dd>
                 </div>
                 <div>
-                  <dt>Pictogrammes</dt>
+                  <dt>{t('Pictogrammes')}</dt>
                   <dd>{product.chemical.hazardPictograms ?? '—'}</dd>
                 </div>
               </>
@@ -498,7 +512,7 @@ function ProductDetail({
 
           {product.chemical?.incompatibilities && (
             <section className="detail-section">
-              <h3>Incompatibilités</h3>
+              <h3>{t('Incompatibilités')}</h3>
               <p>{product.chemical.incompatibilities}</p>
             </section>
           )}
@@ -507,14 +521,14 @@ function ProductDetail({
           {error && <InlineNotice tone="danger">{error}</InlineNotice>}
 
           <Tabs
-            label="Détails du produit"
+            label={t('Détails du produit')}
             active={tab}
             onChange={setTab}
             tabs={[
-              { id: 'lots', label: 'Lots', count: lots.length },
+              { id: 'lots', label: t('Lots'), count: lots.length },
               {
                 id: 'movements',
-                label: 'Mouvements',
+                label: t('Mouvements'),
                 count: detail.data.movements.total,
               },
             ]}
@@ -525,19 +539,21 @@ function ProductDetail({
               {lots.length === 0 ? (
                 <EmptyState
                   icon={PackagePlus}
-                  title="Aucun lot en stock"
-                  description="Réceptionnez un premier lot pour alimenter le ledger."
+                  title={t('Aucun lot en stock')}
+                  description={t(
+                    'Réceptionnez un premier lot pour alimenter le ledger.',
+                  )}
                 />
               ) : (
                 <DataTable
-                  caption="Lots du produit en ordre FEFO"
+                  caption={t('Lots du produit en ordre FEFO')}
                   head={
                     <tr>
-                      <th scope="col">Lot</th>
-                      <th scope="col">Reçu le</th>
-                      <th scope="col">Péremption</th>
-                      <th scope="col">Disponible</th>
-                      <th scope="col">Emplacement</th>
+                      <th scope="col">{t('Lot')}</th>
+                      <th scope="col">{t('Reçu le')}</th>
+                      <th scope="col">{t('Péremption')}</th>
+                      <th scope="col">{t('Disponible')}</th>
+                      <th scope="col">{t('Emplacement')}</th>
                     </tr>
                   }
                 >
@@ -554,7 +570,9 @@ function ProductDetail({
                         <td>
                           {formatDate(lot.expiresOn)}
                           {expired && (
-                            <StatusBadge tone="danger">Périmé</StatusBadge>
+                            <StatusBadge tone="danger">
+                              {t('Périmé')}
+                            </StatusBadge>
                           )}
                         </td>
                         <td>
@@ -571,15 +589,16 @@ function ProductDetail({
 
           {tab === 'movements' && (
             <DataTable
-              caption="Ledger des mouvements du produit"
+              caption={t('Ledger des mouvements du produit')}
               head={
                 <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Type</th>
-                  <th scope="col">Quantité</th>
-                  <th scope="col">Solde</th>
-                  <th scope="col">Motif</th>
-                  <th scope="col">Acteur</th>
+                  <th scope="col">{t('Date')}</th>
+                  <th scope="col">{t('Type')}</th>
+                  <th scope="col">{t('Quantité')}</th>
+                  <th scope="col">{t('Solde')}</th>
+                  <th scope="col">{t('Motif')}</th>
+                  <th scope="col">{t('Intervention')}</th>
+                  <th scope="col">{t('Acteur')}</th>
                 </tr>
               }
             >
@@ -597,10 +616,10 @@ function ProductDetail({
                       }
                     >
                       {movement.type === 'ENTREE'
-                        ? 'Entrée'
+                        ? t('Entrée')
                         : movement.type === 'SORTIE'
-                          ? 'Sortie'
-                          : 'Ajustement'}
+                          ? t('Sortie')
+                          : t('Ajustement')}
                     </StatusBadge>
                   </td>
                   <td>
@@ -609,14 +628,19 @@ function ProductDetail({
                   </td>
                   <td>{formatNumber(movement.balanceAfter, 3)}</td>
                   <td>{movement.reason ?? '—'}</td>
-                  <td>{movement.actor}</td>
+                  <td>
+                    {movement.interventionId
+                      ? `n° ${movement.interventionId}`
+                      : '—'}
+                  </td>
+                  <td>{formatPerson(movement.actor)}</td>
                 </tr>
               ))}
             </DataTable>
           )}
 
           <section className="detail-section action-zone">
-            <h3>Actions autorisées</h3>
+            <h3>{t('Actions autorisées')}</h3>
             <div className="button-row">
               {canReceive && (
                 <>
@@ -625,14 +649,14 @@ function ProductDetail({
                     type="button"
                     onClick={() => setMode('receipt')}
                   >
-                    <PackagePlus size={16} /> Réceptionner un lot
+                    <PackagePlus size={16} /> {t('Réceptionner un lot')}
                   </button>
                   <button
                     className="button button-secondary"
                     type="button"
                     onClick={() => setMode('consumption')}
                   >
-                    <PackageMinus size={16} /> Consommer
+                    <PackageMinus size={16} /> {t('Consommer')}
                   </button>
                 </>
               )}
@@ -642,12 +666,12 @@ function ProductDetail({
                   type="button"
                   onClick={() => setMode('adjustment')}
                 >
-                  <SlidersHorizontal size={16} /> Ajuster un lot
+                  <SlidersHorizontal size={16} /> {t('Ajuster un lot')}
                 </button>
               )}
               {!canReceive && !canAdjust && (
                 <p className="muted">
-                  Votre rôle donne un accès en lecture au stock.
+                  {t('Votre rôle donne un accès en lecture au stock.')}
                 </p>
               )}
             </div>
@@ -666,12 +690,12 @@ function ProductDetail({
                         expiresOn: expiresOn || null,
                         location: lotLocation || null,
                       }),
-                    'Lot réceptionné.',
+                    t('Lot réceptionné.'),
                   );
                 }}
               >
                 <div className="field-row">
-                  <Field label="Numéro de lot">
+                  <Field label={t('Numéro de lot')}>
                     <input
                       required
                       maxLength={60}
@@ -679,7 +703,7 @@ function ProductDetail({
                       onChange={(event) => setLotNumber(event.target.value)}
                     />
                   </Field>
-                  <Field label={`Quantité (${product.unit})`}>
+                  <Field label={t('Quantité ({unit})', { unit: product.unit })}>
                     <input
                       required
                       type="number"
@@ -691,7 +715,7 @@ function ProductDetail({
                   </Field>
                 </div>
                 <div className="field-row">
-                  <Field label="Date de réception">
+                  <Field label={t('Date de réception')}>
                     <input
                       required
                       type="date"
@@ -699,7 +723,7 @@ function ProductDetail({
                       onChange={(event) => setReceivedOn(event.target.value)}
                     />
                   </Field>
-                  <Field label="Péremption (optionnel)">
+                  <Field label={t('Péremption (optionnel)')}>
                     <input
                       type="date"
                       min={receivedOn}
@@ -707,7 +731,7 @@ function ProductDetail({
                       onChange={(event) => setExpiresOn(event.target.value)}
                     />
                   </Field>
-                  <Field label="Emplacement (optionnel)">
+                  <Field label={t('Emplacement (optionnel)')}>
                     <input
                       maxLength={120}
                       value={lotLocation}
@@ -721,14 +745,14 @@ function ProductDetail({
                     type="submit"
                     disabled={busy}
                   >
-                    Réceptionner
+                    {t('Réceptionner')}
                   </button>
                   <button
                     className="button button-secondary"
                     type="button"
                     onClick={() => setMode(null)}
                   >
-                    Annuler
+                    {t('Annuler')}
                   </button>
                 </div>
               </form>
@@ -748,12 +772,12 @@ function ProductDetail({
                           ? Number(interventionId)
                           : null,
                       }),
-                    'Consommation enregistrée.',
+                    t('Consommation enregistrée.'),
                   );
                 }}
               >
                 <div className="field-row">
-                  <Field label={`Quantité (${product.unit})`}>
+                  <Field label={t('Quantité ({unit})', { unit: product.unit })}>
                     <input
                       required
                       type="number"
@@ -763,7 +787,7 @@ function ProductDetail({
                       onChange={(event) => setQuantity(event.target.value)}
                     />
                   </Field>
-                  <Field label="Intervention liée (optionnel)">
+                  <Field label={t('Intervention liée (optionnel)')}>
                     <input
                       type="number"
                       min="1"
@@ -774,7 +798,7 @@ function ProductDetail({
                     />
                   </Field>
                 </div>
-                <Field label="Motif">
+                <Field label={t('Motif')}>
                   <input
                     required
                     maxLength={255}
@@ -788,14 +812,14 @@ function ProductDetail({
                     type="submit"
                     disabled={busy}
                   >
-                    Consommer
+                    {t('Consommer')}
                   </button>
                   <button
                     className="button button-secondary"
                     type="button"
                     onClick={() => setMode(null)}
                   >
-                    Annuler
+                    {t('Annuler')}
                   </button>
                 </div>
               </form>
@@ -813,18 +837,18 @@ function ProductDetail({
                         delta: Number(delta),
                         reason,
                       }),
-                    'Ajustement enregistré.',
+                    t('Ajustement enregistré.'),
                   );
                 }}
               >
                 <div className="field-row">
-                  <Field label="Lot">
+                  <Field label={t('Lot')}>
                     <select
                       required
                       value={lotId}
                       onChange={(event) => setLotId(event.target.value)}
                     >
-                      <option value="">Choisir un lot</option>
+                      <option value="">{t('Choisir un lot')}</option>
                       {lots.map((lot) => (
                         <option key={lot.id} value={lot.id}>
                           {lot.lotNumber} — {formatNumber(lot.available, 3)}{' '}
@@ -833,7 +857,7 @@ function ProductDetail({
                       ))}
                     </select>
                   </Field>
-                  <Field label="Delta signé">
+                  <Field label={t('Delta signé')}>
                     <input
                       required
                       type="number"
@@ -843,7 +867,7 @@ function ProductDetail({
                     />
                   </Field>
                 </div>
-                <Field label="Motif">
+                <Field label={t('Motif')}>
                   <input
                     required
                     maxLength={255}
@@ -857,14 +881,14 @@ function ProductDetail({
                     type="submit"
                     disabled={busy}
                   >
-                    Ajuster
+                    {t('Ajuster')}
                   </button>
                   <button
                     className="button button-secondary"
                     type="button"
                     onClick={() => setMode(null)}
                   >
-                    Annuler
+                    {t('Annuler')}
                   </button>
                 </div>
               </form>
@@ -885,9 +909,11 @@ function ExpiringPanel() {
     <>
       <div className="section-heading">
         <div>
-          <h2>Lots à échéance sous 30 jours</h2>
+          <h2>{t('Lots à échéance sous 30 jours')}</h2>
           <p>
-            Les lots périmés ne sont jamais consommés par l’allocation FEFO.
+            {t(
+              'Les lots périmés ne sont jamais consommés par l’allocation FEFO.',
+            )}
           </p>
         </div>
         <button
@@ -896,11 +922,14 @@ function ExpiringPanel() {
           onClick={result.retry}
           disabled={result.status === 'loading'}
         >
-          <RefreshCw size={16} /> Actualiser
+          <RefreshCw size={16} /> {t('Actualiser')}
         </button>
       </div>
       {result.status === 'loading' && (
-        <SkeletonTable columns={5} label="Chargement des lots à échéance…" />
+        <SkeletonTable
+          columns={5}
+          label={t('Chargement des lots à échéance…')}
+        />
       )}
       {result.status === 'error' && (
         <ProblemPanel error={result.error} onRetry={result.retry} />
@@ -908,28 +937,33 @@ function ExpiringPanel() {
       {result.status === 'ready' && result.data.length === 0 && (
         <EmptyState
           icon={PackageCheck}
-          title="Aucun lot à échéance"
-          description="Les lots sans date de péremption ou expirant après 30 jours ne sont pas listés ici."
+          title={t('Aucun lot à échéance')}
+          description={t(
+            'Les lots sans date de péremption ou expirant après 30 jours ne sont pas listés ici.',
+          )}
         />
       )}
       {result.status === 'ready' && result.data.length > 0 && (
         <DataTable
-          caption="Lots expirant ou périmés"
+          caption={t('Lots expirant ou périmés')}
           head={
             <tr>
-              <th scope="col">Produit</th>
-              <th scope="col">Lot</th>
-              <th scope="col">Péremption</th>
-              <th scope="col">Disponible</th>
-              <th scope="col">Emplacement</th>
-              <th scope="col">État</th>
+              <th scope="col">{t('Produit')}</th>
+              <th scope="col">{t('Lot')}</th>
+              <th scope="col">{t('Péremption')}</th>
+              <th scope="col">{t('Disponible')}</th>
+              <th scope="col">{t('Emplacement')}</th>
+              <th scope="col">{t('État')}</th>
             </tr>
           }
         >
           {result.data.map((lot) => (
             <tr key={lot.id}>
               <td>
-                <strong>Produit #{lot.productId}</strong>
+                <strong>
+                  {t('Produit #')}
+                  {lot.productId}
+                </strong>
               </td>
               <td>
                 <code className="code">{lot.lotNumber}</code>
@@ -946,8 +980,8 @@ function ExpiringPanel() {
                   }
                 >
                   {lot.expiresOn && lot.expiresOn < today
-                    ? 'Périmé'
-                    : 'Bientôt'}
+                    ? t('Périmé')
+                    : t('Bientôt')}
                 </StatusBadge>
               </td>
             </tr>
