@@ -11,8 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Turns domain events into alerts, exactly once per event id (inbox). Internal use case only: it
- * trusts the event, so it is never exposed through the public API or the gateway. Its caller is the
- * event consumer on the internal broker (RabbitMQ delivery is tracked separately).
+ * trusts the event, so it is never exposed through the public API or the gateway. Its caller is
+ * {@link com.labsphere.notification.adapter.in.messaging.AlertEventListener}, the RabbitMQ consumer
+ * on the internal broker.
  */
 @Service
 public class AlertIntake {
