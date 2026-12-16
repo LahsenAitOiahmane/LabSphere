@@ -18,7 +18,11 @@ class DemoTest(unittest.TestCase):
         identity = MagicMock()
         def admin(path, method='GET', data=None):
             if path.startswith('clients?'):
-                return [{'id': 'client', 'publicClient': True, 'directAccessGrantsEnabled': False}]
+                return [{
+                    'id': 'client', 'publicClient': True, 'directAccessGrantsEnabled': False,
+                    'redirectUris': ['http://localhost:5173/*'],
+                    'webOrigins': ['http://localhost:5173'],
+                }]
             if path.endswith('/protocol-mappers/models') and method == 'GET':
                 return []
             if path == 'users/profile' and method == 'GET':
@@ -45,6 +49,19 @@ class DemoTest(unittest.TestCase):
                 with self.assertRaisesRegex(demo.LocalError, 'password file is missing'):
                     demo.prepare(self.project(Path(directory)))
             self.assertFalse(list(Path(directory).rglob('*_password')))
+
+    def test_updates_persisted_web_client_for_capacitor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            identity = self.identity([{'id': 'existing', 'attributes': {}}])
+            with patch.object(demo, 'Identity', return_value=identity):
+                with self.assertRaisesRegex(demo.LocalError, 'not owned'):
+                    demo.prepare(self.project(Path(directory)))
+            client = next(call.args[2] for call in identity.admin.call_args_list
+                          if call.args[:2] == ('clients/client', 'PUT'))
+            self.assertEqual(client['redirectUris'], ['http://localhost:5173/*', 'https://localhost/*'])
+            self.assertEqual(client['webOrigins'], ['http://localhost:5173', 'https://localhost'])
+            self.assertEqual(client['attributes']['post.logout.redirect.uris'],
+                             'http://localhost:5173/*##https://localhost/*')
 
     def test_realm_requires_pkce_and_has_access_token_only_mappers(self):
         realm = json.loads((Path(__file__).resolve().parents[1] / 'compose/keycloak/cac-realm.json').read_text())
