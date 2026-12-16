@@ -2,6 +2,7 @@ import { arCalibration } from './ar-calibration';
 import { arCommon } from './ar-common';
 import { arDashboard } from './ar-dashboard';
 import { arEquipment } from './ar-equipment';
+import { arIntegration } from './ar-integration';
 import { arLanding } from './ar-landing';
 import { arOperations } from './ar-operations';
 
@@ -16,4 +17,5 @@ export const ar: Record<string, string> = {
   ...arOperations,
   ...arCalibration,
   ...arDashboard,
+  ...arIntegration,
 };

@@ -15,8 +15,10 @@ avec des données de test (appareils « E2E … »).
 6. [Étalonnages et qualité](#6-étalonnages-et-qualité)
 7. [Stocks](#7-stocks)
 8. [Tableau de bord](#8-tableau-de-bord)
-9. [Documents et Alertes](#9-documents-et-alertes)
-10. [Messages fréquents et solutions](#10-messages-fréquents-et-solutions)
+9. [Documents](#9-documents)
+10. [Alertes et e-mails](#10-alertes-et-e-mails)
+11. [Journal d'audit](#11-journal-daudit)
+12. [Messages fréquents et solutions](#12-messages-fréquents-et-solutions)
 
 ---
 
@@ -45,15 +47,17 @@ Le menu de gauche ne montre que les modules de votre rôle. Le serveur vérifie
 aussi chaque demande : un module masqué reste refusé même si l'on tape son
 adresse.
 
-| Module                 | Directeur |       Qualité        | Responsable de pôle |     Technicien     |    Utilisateur     |
-| ---------------------- | :-------: | :------------------: | :-----------------: | :----------------: | :----------------: |
-| Tableau de bord        |    oui    |         oui          |          —          |         —          |         —          |
-| Équipements            |   tous    |         tous         |  son pôle (écrit)   | son pôle (lecture) | son pôle (lecture) |
-| Maintenance            |    oui    |         oui          |      son pôle       |      son pôle      |         —          |
-| Étalonnages et qualité |    oui    | décide la conformité |      son pôle       | saisit les mesures |         —          |
-| Stocks                 |    oui    |       lecture        |         oui         |  sorties de stock  |         —          |
-| Documents, Alertes     |    oui    |         oui          |         oui         |        oui         |        oui         |
-| Santé de la plateforme |    oui    |          —           |          —          |         —          |         —          |
+| Module                 |  Directeur  |       Qualité        | Responsable de pôle |     Technicien     |    Utilisateur     |
+| ---------------------- | :---------: | :------------------: | :-----------------: | :----------------: | :----------------: |
+| Tableau de bord        |     oui     |         oui          |          —          |         —          |         —          |
+| Équipements            |    tous     |         tous         |  son pôle (écrit)   | son pôle (lecture) | son pôle (lecture) |
+| Maintenance            |     oui     |         oui          |      son pôle       |      son pôle      |         —          |
+| Étalonnages et qualité |     oui     | décide la conformité |      son pôle       | saisit les mesures |         —          |
+| Stocks                 |     oui     |       lecture        |         oui         |  sorties de stock  |         —          |
+| Documents              | tous, écrit |     tous, écrit      |  son pôle (écrit)   |  son pôle (écrit)  | son pôle (lecture) |
+| Alertes                |  acquitte   |       acquitte       |  acquitte son pôle  |      lecture       |      lecture       |
+| Journal d'audit        |     oui     |         oui          |          —          |         —          |         —          |
+| Santé de la plateforme |     oui     |          —           |          —          |         —          |         —          |
 
 Après connexion, la Direction et la Qualité arrivent sur le **tableau de
 bord** ; les autres rôles sur les **équipements**.
@@ -78,6 +82,9 @@ droite.
   navigateur. Les données saisies (noms d'appareils, descriptions) restent
   dans la langue où elles ont été écrites ; les codes et les nombres restent en
   chiffres latins.
+
+  ![Interface en arabe](14-arabe.jpg)
+
 - **Code couleur des états** partout : **vert** = conforme, **orange** = à
   surveiller, **rouge** = action requise. Le texte accompagne toujours la
   couleur.
@@ -195,12 +202,65 @@ Réservé à la Direction et à la Qualité.
   dépassés, stocks bas, avec un lien vers le module.
 - **Exporter (CSV)** : télécharge un fichier qui s'ouvre dans Excel.
 
-## 9. Documents et Alertes
+## 9. Documents
 
-Ces deux modules sont encore des **maquettes** : un bandeau jaune le
-signale. Leurs données sont fictives en attendant leurs services.
+![Documents](11-documents.jpg)
 
-## 10. Messages fréquents et solutions
+- **Rechercher** : par nom, catégorie (certificat, manuel, facture, fiche de
+  sécurité, rapport, autre) ou équipement ; cochez _Archives_ pour revoir les
+  documents archivés.
+- **Ajouter un document** : choisissez le fichier, la catégorie, le pôle et,
+  si besoin, l'équipement concerné. Fichiers acceptés : **PDF, PNG, JPEG ou
+  texte, 10 Mio maximum**. Un fichier trop gros ou d'un autre type est refusé
+  tout de suite, avec un message.
+- **Nouvelle version** : une nouvelle version ne remplace jamais l'ancienne.
+  L'onglet **Versions** garde l'historique complet, et chaque version reste
+  téléchargeable.
+- **Télécharger** : LabSphere vérifie l'**empreinte SHA-256** du fichier ; un
+  fichier modifié en dehors de l'application est refusé.
+- **Archiver** : le document sort de la liste mais reste consultable.
+- **Certificats d'étalonnage** : dans _Étalonnages_, au moment de soumettre,
+  choisissez un PDF déjà enregistré pour l'appareil ou téléversez-le. La
+  décision reste liée à **cette version précise**, même si une nouvelle version
+  est ajoutée plus tard.
+
+## 10. Alertes et e-mails
+
+![Alertes](12-alertes.jpg)
+
+LabSphere crée les alertes tout seul, à partir des événements des autres
+modules : étalonnage dans 30 jours ou expiré, maintenance préventive dans
+30 jours ou dépassée, panne critique ou de criticité élevée, non-conformité,
+stock faible ou critique, lot proche de la péremption ou périmé.
+
+- **Rouge** = action requise, **orange** = à surveiller. Filtrez par gravité
+  et par statut (_Ouvertes_, _Acquittées_).
+- **Acquitter** (Direction, Qualité, responsable du pôle) : indique que
+  l'alerte a été prise en compte. L'acquittement est inscrit au journal
+  d'audit.
+- **Recevoir les alertes par e-mail** : nécessite une adresse vérifiée dans
+  votre compte (rôles opérationnels).
+- **Résumé hebdomadaire** : une fois les e-mails activés, cochez cette case
+  pour recevoir chaque semaine un résumé des alertes de la semaine précédente.
+
+En local, les e-mails n'arrivent pas dans une vraie boîte : ils sont capturés
+et lisibles sur `http://localhost:8025`.
+
+## 11. Journal d'audit
+
+![Journal d'audit](13-audit.jpg)
+
+Réservé à la Direction et à la Qualité. Chaque création, modification,
+nouvelle version, archivage ou acquittement est enregistré **sans
+modification possible** : qui, quoi, quand, et l'état **avant / après**.
+
+- Choisissez le **service** (équipements, maintenance, étalonnages, stocks,
+  documents, alertes), filtrez par acteur ou action.
+- **Avant / après** affiche le détail d'une écriture.
+- **Exporter CSV** télécharge toutes les écritures filtrées, pour un audit
+  ou une inspection.
+
+## 12. Messages fréquents et solutions
 
 | Message                                              | Ce qu'il faut faire                                                               |
 | ---------------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -210,3 +270,5 @@ signale. Leurs données sont fictives en attendant leurs services.
 | La validation doit être faite par une autre personne | Demandez à un collègue (responsable, Direction) de valider.                       |
 | Une intervention préventive exige un plan            | Créez d'abord un plan préventif, ou déclarez une intervention corrective.         |
 | Nom d'utilisateur ou mot de passe invalide           | Vérifiez la saisie ; après plusieurs erreurs, contactez la Direction.             |
+| Fichier trop volumineux : 10 Mio maximum             | Réduisez le fichier (PDF compressé) ou découpez-le.                               |
+| Seul un fichier PDF est accepté                      | Un certificat d'étalonnage doit être un PDF.                                      |

@@ -24,7 +24,7 @@ public class NotificationConfiguration {
    * and this sender is never called.
    */
   @Bean
-  MailSender mailSender(
+  MailSender alertMailSender(
       @Value("${labsphere.notification.mail.enabled:false}") boolean enabled,
       @Value("${labsphere.notification.mail.from:}") String from,
       ObjectProvider<JavaMailSender> smtp) {

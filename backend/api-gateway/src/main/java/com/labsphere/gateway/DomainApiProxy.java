@@ -29,8 +29,14 @@ public final class DomainApiProxy {
   private static final List<String> REQUEST_HEADERS =
       List.of("Authorization", "Content-Type", "Accept", "If-Match", "Idempotency-Key");
   private static final List<String> RESPONSE_HEADERS =
-      List.of("Content-Type", "ETag", "Location", "WWW-Authenticate", "Content-Disposition",
-          "X-Content-SHA256", "X-Content-Type-Options");
+      List.of(
+          "Content-Type",
+          "ETag",
+          "Location",
+          "WWW-Authenticate",
+          "Content-Disposition",
+          "X-Content-SHA256",
+          "X-Content-Type-Options");
   private final URI equipmentOrigin;
   private final URI maintenanceOrigin;
   private final URI calibrationOrigin;

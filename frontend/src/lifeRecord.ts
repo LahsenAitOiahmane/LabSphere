@@ -38,9 +38,36 @@ export async function loadLifeRecord(
   const [equipment, interventions, calibrations, nonConformities] =
     await Promise.all([
       api<Equipment>(`equipments/${id}`, { signal }),
-      settle(allPages((page) => listInterventions({ page, equipmentId: id, size: PAGE_SIZE }, signal), signal)),
-      settle(allPages((page) => listCalibrations({ page, equipmentId: id, size: PAGE_SIZE }, signal), signal)),
-      settle(allPages((page) => listNonConformities({ page, equipmentId: id, size: PAGE_SIZE }, signal), signal)),
+      settle(
+        allPages(
+          (page) =>
+            listInterventions(
+              { page, equipmentId: id, size: PAGE_SIZE },
+              signal,
+            ),
+          signal,
+        ),
+      ),
+      settle(
+        allPages(
+          (page) =>
+            listCalibrations(
+              { page, equipmentId: id, size: PAGE_SIZE },
+              signal,
+            ),
+          signal,
+        ),
+      ),
+      settle(
+        allPages(
+          (page) =>
+            listNonConformities(
+              { page, equipmentId: id, size: PAGE_SIZE },
+              signal,
+            ),
+          signal,
+        ),
+      ),
     ]);
   const unavailable: LifeSource[] = [];
   if (!interventions) unavailable.push('maintenance');

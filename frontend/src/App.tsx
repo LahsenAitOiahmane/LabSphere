@@ -572,9 +572,18 @@ export function App() {
             {current === 'stock' && <StockPage />}
             {current === 'document' && <DocumentsPage demo={demo} />}
             {current === 'notification' && <NotificationsPage demo={demo} />}
-            {current === 'audit' && (demo ? (
-              <EmptyState icon={Activity} title={t('Journal d’audit')} description={t('Connectez-vous pour consulter les preuves réelles.')} />
-            ) : <AuditPage />)}
+            {current === 'audit' &&
+              (demo ? (
+                <EmptyState
+                  icon={Activity}
+                  title={t('Journal d’audit')}
+                  description={t(
+                    'Connectez-vous pour consulter les preuves réelles.',
+                  )}
+                />
+              ) : (
+                <AuditPage />
+              ))}
           </motion.div>
         )}
       </main>

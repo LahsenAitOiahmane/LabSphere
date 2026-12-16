@@ -57,8 +57,7 @@ public class DocumentProblemHandler {
     ConstraintViolationException.class
   })
   ProblemDetail malformed(Exception error, HttpServletRequest request) {
-    return problem(
-        HttpStatus.BAD_REQUEST, "INVALID_INPUT", "Requête invalide.", request, Map.of());
+    return problem(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "Requête invalide.", request, Map.of());
   }
 
   @ExceptionHandler(DataIntegrityViolationException.class)

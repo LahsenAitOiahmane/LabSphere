@@ -5,6 +5,7 @@ import com.labsphere.document.application.DocumentService;
 import com.labsphere.document.domain.DocumentEntry;
 import com.labsphere.document.domain.DocumentException;
 import com.labsphere.document.domain.DocumentFile;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -29,6 +30,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/v1/documents")
+@SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed collaborators.")
 public class DocumentController {
   private final DocumentService service;
 

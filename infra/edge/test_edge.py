@@ -37,6 +37,11 @@ class EdgePolicyTest(unittest.TestCase):
             self.assertIn(directive, self.config)
         self.assertNotIn("Strict-Transport-Security", self.config)
 
+    def test_api_accepts_a_full_document_upload(self):
+        # Same bound as the gateway (11 MiB): a 10 MiB file plus multipart framing.
+        api = self.config.split("location /api/ {", 1)[1].split("}", 1)[0]
+        self.assertIn("client_max_body_size 11m;", api)
+
     def test_installer_validates_before_reload_and_restores(self):
         script = (ROOT / "install.sh").read_text(encoding="utf-8")
         self.assertLess(script.index("if ! nginx -t"), script.index("systemctl reload nginx"))

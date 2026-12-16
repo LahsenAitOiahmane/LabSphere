@@ -24,7 +24,10 @@ export function useResource<T>(
           setResult({ key: requestKey, data: null, error });
       },
     );
-    return () => { active = false; controller.abort(); };
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [load, requestKey]);
   const current = result?.key === requestKey ? result : null;
   const reload = useCallback(() => setAttempt((n) => n + 1), []);

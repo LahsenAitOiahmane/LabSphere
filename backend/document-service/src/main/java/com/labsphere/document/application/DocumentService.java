@@ -23,7 +23,8 @@ public class DocumentService {
   private final DocumentStorage storage;
   private final EquipmentDirectory equipment;
 
-  public DocumentService(JdbcDocumentStore store, DocumentStorage storage, EquipmentDirectory equipment) {
+  public DocumentService(
+      JdbcDocumentStore store, DocumentStorage storage, EquipmentDirectory equipment) {
     this.store = store;
     this.storage = storage;
     this.equipment = equipment;
@@ -72,7 +73,9 @@ public class DocumentService {
     actor.requireWrite(pole);
     if (equipmentId != null) {
       var target = equipment.find(equipmentId).filter(e -> !e.archived() && e.pole().equals(pole));
-      if (target.isEmpty()) throw new DocumentException(DocumentException.Kind.NOT_FOUND,"Équipement absent ou d’un autre pôle.");
+      if (target.isEmpty())
+        throw new DocumentException(
+            DocumentException.Kind.NOT_FOUND, "Équipement absent ou d’un autre pôle.");
     }
     String fingerprint =
         DocumentFile.hash(
@@ -149,12 +152,12 @@ public class DocumentService {
         .toList();
   }
 
+  @SuppressFBWarnings(
+      value = "EI_EXPOSE_REP",
+      justification = "Download owns its per-request bytes.")
   public record Download(Version metadata, byte[] bytes) {}
 
   @Transactional(readOnly = true)
-  @SuppressFBWarnings(
-      value = {"EI_EXPOSE_REP", "EI_EXPOSE_REP2"},
-      justification = "Download owns its per-request bytes.")
   public Download download(long id, Integer version, DocumentActor actor) {
     DocumentEntry entry = get(id, actor);
     var item =

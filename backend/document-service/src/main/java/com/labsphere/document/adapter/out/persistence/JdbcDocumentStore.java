@@ -3,10 +3,12 @@ package com.labsphere.document.adapter.out.persistence;
 import com.labsphere.document.application.DocumentActor;
 import com.labsphere.document.domain.DocumentEntry;
 import com.labsphere.document.domain.DocumentFile;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.databind.ObjectMapper;
 
 @Repository
+@SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed collaborators.")
 public class JdbcDocumentStore {
   public record StoredVersion(
       int version,
@@ -77,20 +80,22 @@ public class JdbcDocumentStore {
       DocumentActor actor,
       UUID key,
       String fingerprint) {
-    return jdbc.queryForObject(
-        """
+    Long id =
+        jdbc.queryForObject(
+            """
       INSERT INTO document.documents(name,category,pole_code,equipment_id,created_by,idempotency_key,request_hash)
       VALUES(:name,:category,:pole,:equipment,:actor,:key,:fingerprint) RETURNING id
       """,
-        new MapSqlParameterSource()
-            .addValue("name", file.name())
-            .addValue("category", category)
-            .addValue("pole", pole)
-            .addValue("equipment", equipmentId, java.sql.Types.BIGINT)
-            .addValue("actor", actor.subject())
-            .addValue("key", key)
-            .addValue("fingerprint", fingerprint),
-        Long.class);
+            new MapSqlParameterSource()
+                .addValue("name", file.name())
+                .addValue("category", category)
+                .addValue("pole", pole)
+                .addValue("equipment", equipmentId, java.sql.Types.BIGINT)
+                .addValue("actor", actor.subject())
+                .addValue("key", key)
+                .addValue("fingerprint", fingerprint),
+            Long.class);
+    return Objects.requireNonNull(id, "INSERT ... RETURNING id returned no row");
   }
 
   public void addVersion(long id, int version, String key, DocumentFile file, String actor) {
@@ -173,8 +178,10 @@ public class JdbcDocumentStore {
             .addValue("size", size)
             .addValue("offset", (page - 1) * size);
     long count =
-        jdbc.queryForObject(
-            "SELECT count(*) FROM document.documents d" + where, params, Long.class);
+        Objects.requireNonNullElse(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM document.documents d" + where, params, Long.class),
+            0L);
     return new Page(
         jdbc.query(
             SELECT + where + " ORDER BY d.id DESC LIMIT :size OFFSET :offset", params, this::entry),

@@ -37,8 +37,15 @@ abstract class CalibrationTestSupport extends PostgresFixture {
 
   @BeforeEach
   void freshScope() {
-    org.mockito.Mockito.when(certificates.verify(org.mockito.ArgumentMatchers.anyLong(),org.mockito.ArgumentMatchers.anyLong(),org.mockito.ArgumentMatchers.anyString()))
-        .thenAnswer(call -> new com.labsphere.calibration.application.CertificateDocuments.Proof(call.<Long>getArgument(0),1,"a".repeat(64)));
+    org.mockito.Mockito.when(
+            certificates.verify(
+                org.mockito.ArgumentMatchers.anyLong(),
+                org.mockito.ArgumentMatchers.anyLong(),
+                org.mockito.ArgumentMatchers.anyString()))
+        .thenAnswer(
+            call ->
+                new com.labsphere.calibration.application.CertificateDocuments.Proof(
+                    call.<Long>getArgument(0), 1, "a".repeat(64)));
     int n = POLES.incrementAndGet();
     pole = "P" + n;
     type = "T" + n;

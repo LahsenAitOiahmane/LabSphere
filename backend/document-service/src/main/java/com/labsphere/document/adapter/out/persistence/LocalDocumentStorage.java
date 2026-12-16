@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 
 /** Operator-selected persistent root; user filenames never become filesystem paths. */
 @Component
-public class LocalDocumentStorage implements DocumentStorage {
+public final class LocalDocumentStorage implements DocumentStorage {
   private final Path root;
 
   public LocalDocumentStorage(

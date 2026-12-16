@@ -215,7 +215,7 @@ describe('loadLifeRecord', () => {
     const record = await loadLifeRecord(7);
     expect(api).toHaveBeenCalledWith('equipments/7', { signal: undefined });
     expect(listInterventions).toHaveBeenCalledWith(
-      { equipmentId: 7, size: 100 },
+      { page: 1, equipmentId: 7, size: 100 },
       undefined,
     );
     expect(record.interventions).toHaveLength(10);
@@ -230,7 +230,11 @@ describe('loadLifeRecord', () => {
       page(demo.interventions, 240),
     );
     const record = await loadLifeRecord(1);
-    expect(record.unavailable).toEqual(['maintenance', 'calibration', 'quality']);
+    expect(record.unavailable).toEqual([
+      'maintenance',
+      'calibration',
+      'quality',
+    ]);
     expect(record.calibrations).toEqual([]);
     expect(record.truncated).toBe(false);
   });

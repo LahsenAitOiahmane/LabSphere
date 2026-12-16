@@ -401,5 +401,9 @@ function DemoNotificationsPage() {
   );
 }
 
-export function DocumentsPage({demo=false}:{demo?:boolean}) { return demo ? <DemoDocumentsPage/> : <DocumentsWorkspace/>; }
-export function NotificationsPage({demo=false}:{demo?:boolean}) { return demo ? <DemoNotificationsPage/> : <NotificationsWorkspace/>; }
+export function DocumentsPage({ demo = false }: { demo?: boolean }) {
+  return demo ? <DemoDocumentsPage /> : <DocumentsWorkspace />;
+}
+export function NotificationsPage({ demo = false }: { demo?: boolean }) {
+  return demo ? <DemoNotificationsPage /> : <NotificationsWorkspace />;
+}

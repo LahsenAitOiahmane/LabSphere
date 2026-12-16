@@ -11,7 +11,7 @@ FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f666
 RUN apk add --no-cache --upgrade \
     'musl>=1.2.6-r3' \
     'musl-utils>=1.2.6-r3' \
-    'brotli-libs>=1.2.1-r0' \
+    'brotli-libs>=1.2.1-r0'     'busybox>=1.37.0-r32'     'busybox-binsh>=1.37.0-r32'     'ssl_client>=1.37.0-r32' \
     'curl>=8.23.0-r0' \
     'libcurl>=8.23.0-r0' \
     'libcrypto3>=3.5.9-r2' \

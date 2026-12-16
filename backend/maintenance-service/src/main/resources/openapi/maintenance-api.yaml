@@ -137,6 +137,22 @@ paths:
       responses: {'200': {description: Providers}}
     post:
       responses: {'201': {description: Created}}
+  /api/v1/audit/maintenance:
+    get:
+      summary: Read-only audit of maintenance changes (DIRECTEUR or QUALITE)
+      parameters:
+        - {name: actor, in: query, schema: {type: string, maxLength: 255}}
+        - {name: action, in: query, schema: {type: string, maxLength: 40}}
+        - {name: entityId, in: query, schema: {type: integer, format: int64}}
+        - {name: from, in: query, schema: {type: string, format: date-time}}
+        - {name: until, in: query, schema: {type: string, format: date-time}}
+        - {name: snapshot, in: query, description: Value returned by page 1; keeps later pages stable, schema: {type: integer, format: int64, minimum: 0}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}}
+        - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200': {description: One page of audit entries, content: {application/json: {schema: {$ref: '#/components/schemas/AuditPage'}}}}
+        '400': {description: Invalid filters}
+        '403': {description: Not DIRECTEUR or QUALITE}
 components:
   securitySchemes:
     bearer: {type: http, scheme: bearer, bearerFormat: JWT}
@@ -253,3 +269,23 @@ components:
         version: {type: integer, format: int64}
         createdAt: {type: string, format: date-time}
         updatedAt: {type: string, format: date-time}
+    AuditEntry:
+      type: object
+      properties:
+        id: {type: integer, format: int64}
+        service: {type: string}
+        entityType: {type: string}
+        entityId: {type: integer, format: int64}
+        action: {type: string}
+        actor: {type: string}
+        occurredAt: {type: string, format: date-time}
+        before: {description: State before the change, or null}
+        after: {description: State after the change, or null}
+    AuditPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AuditEntry'}}
+        total: {type: integer, format: int64}
+        page: {type: integer}
+        size: {type: integer}
+        snapshot: {type: integer, format: int64}
