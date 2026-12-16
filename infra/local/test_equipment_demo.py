@@ -51,6 +51,9 @@ class DemoTest(unittest.TestCase):
         client = realm['clients'][0]
         self.assertFalse(client['directAccessGrantsEnabled'])
         self.assertEqual(client['attributes']['pkce.code.challenge.method'], 'S256')
+        self.assertIn('https://localhost/*', client['redirectUris'])
+        self.assertIn('https://localhost', client['webOrigins'])
+        self.assertIn('https://localhost/*', client['attributes']['post.logout.redirect.uris'].split('##'))
         mappers = {entry['name']: entry for entry in client['protocolMappers']}
         self.assertEqual(mappers['labsphere-api-audience']['config']['included.custom.audience'], 'labsphere-api')
         self.assertEqual(mappers['labsphere-pole-codes']['config']['multivalued'], 'true')

@@ -51,7 +51,10 @@ def prepare(project):
     require(client.get('publicClient') and not client.get('directAccessGrantsEnabled'),
             'Expected the existing public PKCE browser client.')
     definition = json.loads((project.repo / 'infra/compose/keycloak/cac-realm.json').read_text())['clients'][0]
-    client.setdefault('attributes', {})['post.logout.redirect.uris'] = 'http://localhost:5173/*'
+    # Keep the browser PWA and the Capacitor Android shell (https://localhost)
+    # allowed after logout; a previous single value broke APK sign-out.
+    client.setdefault('attributes', {})['post.logout.redirect.uris'] = (
+        'http://localhost:5173/*##https://localhost/*')
     identity.admin('clients/' + client['id'], 'PUT', client)
     existing = {mapper['name']: mapper for mapper in identity.admin('clients/' + client['id'] + '/protocol-mappers/models')}
     for mapper in definition['protocolMappers']:
