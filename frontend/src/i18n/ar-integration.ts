@@ -78,6 +78,27 @@ export const arIntegration: Record<string, string> = {
   'Péremption dépassée': 'صلاحية منتهية',
   Panne: 'عطل',
 
+  'Recevoir le résumé hebdomadaire des échéances':
+    'تلقي الملخص الأسبوعي للآجال',
+  'Un résumé par semaine, avec les alertes de la semaine précédente.':
+    'ملخص واحد كل أسبوع، يضم تنبيهات الأسبوع السابق.',
+  'Disponible après activation des alertes par e-mail.':
+    'متاح بعد تفعيل التنبيهات عبر البريد الإلكتروني.',
+
+  'Le fichier est vide.': 'الملف فارغ.',
+  'Fichier trop volumineux : 10 Mio maximum.':
+    'الملف كبير جدًا: 10 ميغابايت كحد أقصى.',
+  'Seul un fichier PDF est accepté.': 'لا يُقبل إلا ملف PDF.',
+  'Type de fichier non accepté : PDF, PNG, JPEG ou texte.':
+    'نوع الملف غير مقبول: PDF أو PNG أو JPEG أو نص.',
+
+  Création: 'إنشاء',
+  Modification: 'تعديل',
+  Archivage: 'أرشفة',
+  'Saisie des mesures': 'إدخال القياسات',
+  Acquittement: 'إقرار',
+  Alerte: 'تنبيه',
+
   // Paged reading
   'Pagination API invalide.': 'ترقيم صفحات الواجهة البرمجية غير صالح.',
   'Les données ont changé pendant la lecture ; actualisez les résultats.':

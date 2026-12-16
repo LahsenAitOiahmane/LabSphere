@@ -15,14 +15,19 @@ Navigateur  →  site React (Vite) :5173  →  API gateway :8080
                                              ├─ équipements    :8082
                                              ├─ maintenance    :8083
                                              ├─ étalonnages    :8084
-                                             └─ stocks         :8085
+                                             ├─ stocks         :8085
+                                             ├─ documents      :8086
+                                             └─ notifications  :8087
 Conteneurs Docker : Keycloak :8081 (connexion), PostgreSQL :15432,
                     RabbitMQ :15673 (admin :15672), Redis :16379
+Capture des e-mails (test) : SMTP :1025, boîte lisible sur http://localhost:8025
 ```
 
 Exemple : quand un technicien utilise 2 pièces pour réparer une pompe, la
 maintenance (8083) publie un message dans RabbitMQ et le service stocks (8085)
-retire les 2 pièces. C'est pourquoi tous ces éléments doivent tourner.
+retire les 2 pièces. De même, une panne ou un étalonnage non conforme crée une
+alerte dans le service notifications (8087), qui peut envoyer un e-mail. C'est
+pourquoi tous ces éléments doivent tourner.
 
 ## 2. Prérequis
 
@@ -66,7 +71,7 @@ Le script fait, dans l'ordre :
    lancement, jamais affichés) ;
 4. compile les services Java s'ils ne le sont pas encore (quelques minutes la
    première fois), prépare la file RabbitMQ « pièce utilisée », puis démarre la
-   gateway et les 4 services ;
+   gateway, les 6 services et la capture des e-mails de test ;
 5. crée les 5 comptes de démonstration (sans toucher un compte existant) ;
 6. installe les dépendances du site si besoin et lance Vite.
 
@@ -108,7 +113,7 @@ L'utilisation de chaque écran est expliquée dans le
 | Vérification            | Comment                                                            | Résultat attendu            |
 | ----------------------- | ------------------------------------------------------------------ | --------------------------- |
 | Conteneurs              | `py -3 infra/local/dev.py --project labsphere-local-uca verify`    | `LOCAL_VERIFICATION_PASSED` |
-| Services Java           | http://localhost:8080/actuator/health (et 8082 à 8085)             | `{"status":"UP"}`           |
+| Services Java           | http://localhost:8080/actuator/health (et 8082 à 8087)             | `{"status":"UP"}`           |
 | Tests du site           | dans `frontend` : `npm.cmd run test`                               | tous les tests passent      |
 | Parcours complets (E2E) | dans `frontend`, application démarrée : `npm.cmd run test:e2e:all` | `7/7 parcours réussis`      |
 | Tests Java              | à la racine : `.\mvnw.cmd -B -ntp verify`                          | `BUILD SUCCESS`             |
@@ -148,13 +153,26 @@ $env:EQUIPMENT_SECRETS_DIR   = "$secrets/"
 $env:MAINTENANCE_SECRETS_DIR = "$secrets/"
 $env:CALIBRATION_SECRETS_DIR = "$secrets/"
 $env:STOCK_SECRETS_DIR       = "$secrets/"
-$env:PIECE_USED_DELIVERY_ENABLED = 'true'
+$env:DOCUMENT_SECRETS_DIR    = "$secrets/"
+$env:NOTIFICATION_SECRETS_DIR = "$secrets/"
 $env:RABBITMQ_HOST = '127.0.0.1'
+$env:PIECE_USED_DELIVERY_ENABLED = 'true'      # panne -> stock
+$env:NOTIFICATION_DELIVERY_ENABLED = 'true'    # événements -> alertes
+$env:DOCUMENT_STORAGE_DIR = "$PWD\.labsphere-local\labsphere-local-uca\documents"
+$env:NOTIFICATION_MAIL_ENABLED = 'true'
+$env:NOTIFICATION_MAIL_FROM = 'labsphere@development.invalid'
+$env:SPRING_MAIL_HOST = '127.0.0.1'
+$env:SPRING_MAIL_PORT = '1025'
+$env:SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE = 'false'
+$env:SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED = 'false'
 py -3 infra/compose/rabbitmq/provision_piece_used.py --project labsphere-local-uca
+py -3 infra/compose/rabbitmq/provision_alerts.py --project labsphere-local-uca
+# Capture des e-mails de test (boîte sur http://localhost:8025), dans un terminal à part :
+py -3 -B infra/local/smtp_capture.py --project labsphere-local-uca
 
 # 4. Un terminal par service (remplacer le nom)
 java -jar backend/equipment-service/target/equipment-service-0.1.0-SNAPSHOT.jar --server.address=127.0.0.1
-#   … maintenance-service, calibration-service, stock-service, api-gateway
+#   … maintenance, calibration, stock, document, notification-service, api-gateway
 
 # 5. Le site
 Set-Location frontend

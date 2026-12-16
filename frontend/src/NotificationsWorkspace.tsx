@@ -3,8 +3,10 @@ import { Bell, CheckCircle2, RefreshCw } from 'lucide-react';
 import { roles } from './auth';
 import {
   acknowledgeAlert,
+  digestPreference,
   listAlerts,
   notificationPreferences,
+  updateDigestPreference,
   updateNotificationPreferences,
   type Alert,
 } from './notificationApi';
@@ -51,8 +53,15 @@ export function NotificationsWorkspace() {
     [],
   );
   const preferences = useResource('notification-preferences', loadPreferences);
+  const loadDigest = useCallback(
+    (signal: AbortSignal) => digestPreference(signal),
+    [],
+  );
+  const digest = useResource('notification-digest', loadDigest);
+  const emailOn = preferences.data?.email ?? false;
+  // Same rule as notification-service: Direction, Quality or the pole manager.
   const canAcknowledge = roles().some((role) =>
-    ['DIRECTEUR', 'QUALITE', 'RESPONSABLE_POLE', 'TECHNICIEN'].includes(role),
+    ['DIRECTEUR', 'QUALITE', 'RESPONSABLE_POLE'].includes(role),
   );
   async function update(action: () => Promise<unknown>) {
     setBusy(true);
@@ -61,6 +70,7 @@ export function NotificationsWorkspace() {
       await action();
       listing.reload();
       preferences.reload();
+      digest.reload();
     } catch (failure) {
       setError(failure);
     } finally {
@@ -83,7 +93,10 @@ export function NotificationsWorkspace() {
       {(error || listing.error) && (
         <ProblemPanel error={error || listing.error} onRetry={listing.reload} />
       )}
-      <section className="panel" aria-label={t('Préférences de notification')}>
+      <section
+        className="panel preference-list"
+        aria-label={t('Préférences de notification')}
+      >
         {preferences.error ? (
           <ProblemPanel
             error={preferences.error}
@@ -104,6 +117,25 @@ export function NotificationsWorkspace() {
             {t('Recevoir les alertes par e-mail')}
           </label>
         )}
+        <label>
+          <input
+            type="checkbox"
+            checked={emailOn && (digest.data?.weeklyDigest ?? false)}
+            disabled={!emailOn || busy || digest.busy || Boolean(digest.error)}
+            aria-describedby="digest-hint"
+            onChange={(e) =>
+              void update(() => updateDigestPreference(e.target.checked))
+            }
+          />
+          {t('Recevoir le résumé hebdomadaire des échéances')}
+        </label>
+        <small id="digest-hint">
+          {emailOn
+            ? t(
+                'Un résumé par semaine, avec les alertes de la semaine précédente.',
+              )
+            : t('Disponible après activation des alertes par e-mail.')}
+        </small>
         <p>
           {preferences.data?.address ??
             t('Une adresse vérifiée dans votre compte est nécessaire.')}

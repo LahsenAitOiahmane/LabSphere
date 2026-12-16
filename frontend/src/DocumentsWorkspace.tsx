@@ -18,6 +18,7 @@ import {
   listDocuments,
   uploadDocument,
   type DocumentItem,
+  documentFileProblem,
 } from './documentApi';
 import {
   DataTable,
@@ -112,7 +113,13 @@ export function DocumentsWorkspace() {
     event.preventDefault();
     const form = event.currentTarget;
     const file = new FormData(form).get('file');
-    if (!(file instanceof File) || !file.size) return;
+    if (!(file instanceof File)) return;
+    const problem = documentFileProblem(file);
+    if (problem) {
+      setNotice('');
+      setError(new Error(problem));
+      return;
+    }
     await mutate(async () => {
       const result = await uploadDocument(
         file,
@@ -132,6 +139,12 @@ export function DocumentsWorkspace() {
     event.preventDefault();
     const file = new FormData(event.currentTarget).get('file');
     if (!(file instanceof File) || !selected) return;
+    const problem = documentFileProblem(file);
+    if (problem) {
+      setNotice('');
+      setError(new Error(problem));
+      return;
+    }
     await mutate(
       async () => setSelected(await addDocumentVersion(selected, file)),
       t('Version enregistrée.'),

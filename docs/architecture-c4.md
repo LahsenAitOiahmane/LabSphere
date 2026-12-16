@@ -3,7 +3,7 @@
 Le modèle C4 décrit un logiciel en zoomant par niveaux, comme une carte :
 **1. Contexte** (qui utilise le système), **2. Conteneurs** (les programmes qui
 tournent), **3. Composants** (l'intérieur d'un programme). Ce dossier décrit ce
-qui existe dans le code au 1er décembre 2026 ; ce qui est prévu mais pas encore
+qui existe dans le code au 8 décembre 2026 ; ce qui est prévu mais pas encore
 réalisé est tracé en pointillés et signalé « prévu ».
 
 Les choix détaillés et leurs raisons sont dans [docs/strategy](strategy/README.md)
@@ -20,13 +20,13 @@ flowchart TB
     user[Utilisateur du laboratoire]
     ls[[LabSphere<br/>gestion des équipements, maintenances,<br/>étalonnages, non-conformités et stocks]]
     kc[(Keycloak<br/>identités, rôles, MFA)]
-    blob[(Azure Blob Storage<br/>documents — prévu)]
-    mail[Messagerie e-mail<br/>alertes — prévu]
+    files[(Stockage de fichiers<br/>documents versionnés)]
+    mail[Serveur e-mail SMTP<br/>alertes et résumé hebdomadaire]
 
     dir & qual & resp & tech & user -->|navigateur HTTPS| ls
     ls -->|connexion OIDC + PKCE| kc
-    ls -.->|certificats, notices| blob
-    ls -.->|échéances| mail
+    ls -->|certificats, notices| files
+    ls -->|alertes, résumé| mail
 ```
 
 | Acteur              | Ce qu'il fait dans LabSphere                                                    |
@@ -50,8 +50,8 @@ flowchart TB
         mt[maintenance-service :8083<br/>plans, interventions]
         cal[calibration-service :8084<br/>étalonnages, NC/CAPA, feux]
         st[stock-service :8085<br/>produits, lots, mouvements]
-        doc[document-service<br/>squelette — prévu]
-        notif[notification-service<br/>squelette — prévu]
+        doc[document-service :8086<br/>documents versionnés, SHA-256]
+        notif[notification-service :8087<br/>alertes, e-mails]
         kc[Keycloak 26 :8081<br/>realm cac]
         pg[(PostgreSQL 16<br/>un schéma par service)]
         mq[[RabbitMQ<br/>événements]]
@@ -62,13 +62,14 @@ flowchart TB
     browser -->|local| spa
     spa -->|/api + jeton| gw
     spa -->|OIDC| kc
-    gw --> eq & mt & cal & st
+    gw --> eq & mt & cal & st & doc & notif
     mt -->|REST : l'appareil existe ?| eq
     cal -->|REST : l'appareil existe ?| eq
+    doc -->|REST : l'appareil existe ?| eq
+    cal -->|REST : certificat PDF figé| doc
     mt -->|PieceUsed.v1| mq -->|décompte| st
-    eq & mt & cal & st --> pg
-    doc -.-> pg
-    notif -.-> mq
+    mt & cal & st -->|événements d'alerte| mq -->|alertes| notif
+    eq & mt & cal & st & doc & notif --> pg
 ```
 
 Règles qui tiennent ensemble les conteneurs :
@@ -151,10 +152,18 @@ les consoles d'administration restent sur l'adresse interne. Détails :
 
 ## Écarts connus entre le prévu et le réalisé
 
-| Élément prévu                                 | État au 1er décembre 2026                                    |
-| --------------------------------------------- | ------------------------------------------------------------ |
-| document-service (pièces jointes, Azure Blob) | squelette sans API ; l'écran Documents est une maquette      |
-| notification-service (alertes, e-mails)       | squelette sans API ; l'écran Alertes est une maquette        |
-| Publication des événements équipements        | boîte d'envoi écrite en base, pas encore publiée             |
-| Journal d'audit consultable                   | tables d'audit écrites, pas d'API de lecture (SCRUM-81)      |
-| Redis                                         | démarré avec les dépendances, pas encore utilisé par le code |
+État au 8 décembre 2026. Les éléments écartés l'ont été par priorisation
+MoSCoW (« Won't » pour la soutenance), pas par oubli.
+
+| Élément                                     | État                                                                                         |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| document-service                            | **réalisé** : versions immuables, contrôle du type et de la taille (10 Mio), SHA-256, audit  |
+| notification-service                        | **réalisé** : alertes via RabbitMQ, e-mails, résumé hebdomadaire, acquittement               |
+| Journal d'audit consultable                 | **réalisé** : lecture seule dans les 6 services, réservé à la Direction et à la Qualité      |
+| Stockage des documents                      | disque local persistant derrière un port ; un adaptateur Azure Blob reste possible plus tard |
+| Messages d'alerte                           | rédigés en français par le serveur (affichés tels quels en arabe)                            |
+| Publication des événements équipements      | boîte d'envoi écrite en base, pas encore publiée                                             |
+| Redis                                       | démarré avec les dépendances, pas encore utilisé par le code                                 |
+| Inventaires, demandes d'achat, import Excel | écartés (MoSCoW) : le stock et le registre fonctionnent sans                                 |
+| Exports PDF/XLSX natifs                     | écartés (MoSCoW) : export CSV (ouvert par Excel) et impression de la fiche de vie            |
+| Kubernetes, test de charge, supervision     | écartés (MoSCoW) : livraison locale par Docker Compose et scripts                            |

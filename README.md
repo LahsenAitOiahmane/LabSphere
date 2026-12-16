@@ -19,6 +19,7 @@ checkpoint has not passed final acceptance and is not ready for main.
 | [Guide utilisateur (français)](docs/guide-utilisateur/README.md)                             | Everyday use of each module and role, with screenshots                         |
 | [Guide d'installation (français)](docs/guide-installation.md)                                | Whole application on one PC: start-all/stop-all, accounts, manual steps, fixes |
 | [API documentation](docs/api/README.md)                                                      | Consolidated OpenAPI 3.1 contract behind the gateway, readable in a browser    |
+| [Dossier de démonstration (soutenance)](docs/demo-soutenance.md)                             | Demo script by person, fallback plan and requirement → delivery → proof matrix |
 | [Dossier d'architecture C4](docs/architecture-c4.md)                                         | Context, containers and components, with known gaps between plan and code      |
 
 ## Contents
@@ -409,7 +410,9 @@ Exact-source Linux CI passes; each teammate must validate their own laptop.
    and [visual design](docs/strategy/05-frontend-design.md); check your Jira criteria.
    The 2026-11-10 increment is documented in the [UI redesign](docs/frontend/ui-redesign.md),
    [free component audit](docs/frontend/component-library-audit.md) and
-   [Documents/Notifications mock scope](docs/frontend/documents-notifications-mocks.md).
+   [Documents/Notifications mock scope](docs/frontend/documents-notifications-mocks.md)
+   (historical: both screens now use the real document and notification services;
+   fixtures remain only in explicit demo mode).
 2. Start local dependencies/backend only when the task needs real integration.
    For isolated UI work, use explicit test fixtures; never present fixtures as
    real laboratory data, live KPIs or successful backend integration.

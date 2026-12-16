@@ -41,6 +41,30 @@ export const DOCUMENT_CATEGORIES = [
   'RAPPORT',
   'AUTRE',
 ] as const;
+/** Same bounds as document-service (DocumentFile.MAX_BYTES and accepted types). */
+export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
+const DOCUMENT_TYPES = [
+  'application/pdf',
+  'image/png',
+  'image/jpeg',
+  'text/plain',
+];
+
+/** Why a file cannot be sent, or null; checked before any upload. */
+export function documentFileProblem(
+  file: File,
+  only: readonly string[] = DOCUMENT_TYPES,
+): string | null {
+  if (file.size === 0) return t('Le fichier est vide.');
+  if (file.size > MAX_DOCUMENT_BYTES)
+    return t('Fichier trop volumineux : 10 Mio maximum.');
+  if (!only.includes(file.type))
+    return only.length === 1
+      ? t('Seul un fichier PDF est accepté.')
+      : t('Type de fichier non accepté : PDF, PNG, JPEG ou texte.');
+  return null;
+}
+
 export function listDocuments(
   filters: {
     q?: string;
