@@ -192,6 +192,13 @@ Correctifs nécessaires pendant la mise au point :
   `capacitor://localhost` (`GatewayCorsConfiguration` + test de préflight).
 - `capacitor.config.ts` et le manifeste Android autorisent le cleartext/mixed
   content uniquement pour la démo locale via `adb reverse`.
+- `infra/local/equipment_demo.py` (appelé par `role_demo.py`/`start-all.ps1`)
+  réécrivait `post.logout.redirect.uris` avec seulement
+  `http://localhost:5173/*`, ce qui provoquait `invalid_redirect_uri` à la
+  déconnexion de l'APK (`https://localhost/health`). Le script et
+  `infra/compose/keycloak/cac-realm.json` conservent désormais
+  `http://localhost:5173/*##https://localhost/*` ; test ajouté dans
+  `infra/local/test_equipment_demo.py` (30 tests locaux OK, 4 ignorés).
 
 Validation finale du 2026-12-16 :
 

@@ -184,7 +184,9 @@ Points spécifiques à cet APK de démonstration locale :
   `capacitor://localhost` (`GatewayCorsConfiguration`).
 - Keycloak : client `labsphere-frontend-dev` avec redirect
   `https://localhost/*`, web origin `https://localhost` et post-logout
-  `https://localhost/*`.
+  `http://localhost:5173/*##https://localhost/*` (le script
+  `infra/local/equipment_demo.py` réapplique les deux origines à chaque
+  démarrage, sinon la déconnexion APK renvoie `invalid_redirect_uri`).
 - `auth.ts` force l'adaptateur Keycloak `default` (Capacitor expose un objet
   Cordova compatible qui détournait keycloak-js vers `http://localhost`).
 - Icône Launcher : fiole blanche/liquide cyan sur fond `#087F73`, identique à
