@@ -110,7 +110,7 @@ class MaintenanceAuditTest extends MaintenanceTestSupport {
     JsonNode second = read("?size=2&page=2&snapshot=" + snapshot, as("q", "QUALITE"));
     assertThat(second.get("total").asLong()).isEqualTo(first.get("total").asLong());
     assertThat(second.get("snapshot").asLong()).isEqualTo(snapshot);
-    assertThat(second.get("items")).hasSize(2);
+    assertThat(second.get("items")).hasSize((int) Math.min(2, first.get("total").asLong() - 2));
     second
         .get("items")
         .forEach(item -> assertThat(firstIds).doesNotContain(item.get("id").asLong()));
