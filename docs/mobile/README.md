@@ -126,3 +126,16 @@ ils n'ont pas encore été lancés faute d'Android Studio/SDK sur ce poste.
   mise à jour pour Android.
 - Limite importante : l'APK seul n'est pas autonome ; il exige le PC local et
   `adb reverse` (ou un déploiement serveur + APK reconstruit avec URL publiques).
+
+## Mise à jour 2026-12-17 : mode hors ligne de l'APK (mock)
+
+- L'APK détecte l'absence de serveur dans la coquille Capacitor (sonde OIDC
+  avec délai) et propose une connexion de démonstration locale.
+- Une fois connecté hors ligne, l'utilisateur parcourt des données fictives
+  (équipements, tableau de bord, documents, notifications, maintenance,
+  étalonnages, stocks) sans aucune modification du backend.
+- Le mode hors ligne est en lecture seule, sans synchronisation ; la
+  déconnexion efface la session locale et le retour du serveur recharge
+  automatiquement le parcours en ligne réel.
+- En ligne (PC avec `adb reverse` ou serveur déployé), le comportement reste
+  inchangé. Détails dans `docs/mobile/installation-mobile.md`.

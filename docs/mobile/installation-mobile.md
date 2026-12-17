@@ -191,8 +191,43 @@ Points spécifiques à cet APK de démonstration locale :
   Cordova compatible qui détournait keycloak-js vers `http://localhost`).
 - Icône Launcher : fiole blanche/liquide cyan sur fond `#087F73`, identique à
   la PWA, en icône adaptative Android (API 26+) et en PNG mdpi→xxxhdpi.
-- L'APK debug est signé avec la clé de debug ; il ne fonctionne que sur un
-  téléphone relié au PC de démonstration (mêmes tunnels USB). Sans PC ni câble,
-  il faut déployer la gateway, les services et Keycloak sur un serveur
-  accessible, puis reconstruire l'APK avec les URL publiques (hors scope
-  local-only).
+- L'APK debug est signé avec la clé de debug ; il fonctionne sur un téléphone
+  relié au PC de démonstration (mêmes tunnels USB) **ou hors ligne** grâce au
+  mode démonstration local décrit ci-dessous. Sans PC ni câble et sans mode
+  hors ligne, il faut déployer la gateway, les services et Keycloak sur un
+  serveur accessible puis reconstruire l'APK avec les URL publiques.
+
+## Mode hors ligne de l'APK (démonstration, mock uniquement)
+
+Depuis le rebuild du 2026-12-17, l'APK embarqué sait fonctionner sans serveur :
+
+- Au démarrage, dans la coquille Capacitor uniquement, l'application sonde
+  Keycloak (`GET /realms/cac/.well-known/openid-configuration`, délai 4 s).
+  Si le serveur répond, le parcours en ligne reste **strictement identique**
+  (Keycloak, gateway, données réelles).
+- Si le serveur est injoignable, la page d'accueil propose **« Mode hors
+  ligne »** : un formulaire de connexion de démonstration local. N'importe
+  quel identifiant et mot de passe non vides sont acceptés par
+  `sessionStorage` ; rien n'est envoyé, le mot de passe n'est pas conservé.
+- La session hors ligne ouvre l'application avec des **données fictives** :
+  tableau de bord et équipements (jeu d'exemples existant), documents,
+  notifications, et mocks déterministes pour maintenance, étalonnages,
+  non-conformités et stocks (`frontend/src/offlineMocks.ts`). Un bandeau
+  « Mode hors ligne — données fictives » et le badge du compte signalent
+  clairement le mode.
+- Le mode hors ligne est **en lecture seule** : toute tentative d'écriture
+  renvoie un message explicite demandant le serveur. Aucune synchronisation,
+  aucun stockage de données réelles et aucune modification backend.
+- La déconnexion hors ligne efface la session locale et revient à l'accueil.
+  Dès que le serveur répond (événement `online` ou sonde toutes les 15 s),
+  la session locale est effacée et l'application est rechargée vers le
+  parcours en ligne normal (reconnexion Keycloak pour retrouver les données
+  réelles).
+- Dans un navigateur classique, rien ne change : la sonde et la connexion
+  hors ligne sont réservées à la coquille native.
+
+Fichiers concernés : `frontend/src/offline.ts`,
+`frontend/src/offlineMocks.ts`, `frontend/src/useSession.ts`,
+`frontend/src/gateway.ts`, `frontend/src/LandingPage.tsx`,
+`frontend/src/App.tsx`, `frontend/src/UserMenu.tsx`,
+`frontend/src/mobile.css`, traductions `frontend/src/i18n/ar-common.ts`.

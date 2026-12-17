@@ -214,10 +214,40 @@ Validation finale du 2026-12-16 :
   Keycloak + services) et les tunnels `adb reverse`, ou un déploiement serveur
   avec reconstruction des URL publiques.
 
+## Mode hors ligne de l'APK (2026-12-17)
+
+- Nouveau module `frontend/src/offline.ts` : détection de la coquille native,
+  sonde Keycloak (`/.well-known/openid-configuration`, délai 4 s), session
+  locale en `sessionStorage` (mot de passe jamais conservé), profil et rôles
+  de démonstration. Réservé à la coquille Capacitor ; le navigateur garde le
+  parcours OIDC existant.
+- `frontend/src/offlineMocks.ts` : réponses fictives déterministes pour toutes
+  les vues en ligne (interventions, plans, étalonnages, non-conformités,
+  produits/lots/mouvements, documents, alertes, références). Toute écriture est
+  refusée avec un message « consultation uniquement ». Aucun backend modifié,
+  aucune synchronisation ni file d'attente.
+- `gateway.ts` sert ces mocks quand la session hors ligne est active ;
+  `useSession` propose la connexion locale quand le serveur est injoignable,
+  efface la session à la déconnexion et recharge le parcours réel dès que le
+  serveur répond (`online` + sonde toutes les 15 s).
+- `LandingPage.tsx` affiche le formulaire « Mode hors ligne » ; `App.tsx`
+  réutilise les écrans de démonstration existants et affiche un bandeau
+  « Mode hors ligne — données fictives » ; `UserMenu.tsx` et la sidebar
+  signalent le mode et permettent de le quitter.
+- Validation frontend : 41 fichiers / **278 tests OK**, typecheck, lint et
+  format OK ; couverture 93,8 % instructions / 89,67 % branches / 92,77 %
+  fonctions / 94,35 % lignes (seuils 80 % conservés). Traductions arabes
+  ajoutées pour tous les nouveaux textes.
+- APK reconstruit avec le build web embarqué (`VITE_API_BASE_URL` local),
+  copié dans `mobile/LabSphere.apk` et `Desktop\LabSphere-APK\LabSphere.apk`
+  (9 535 859 octets).
+
 ## Sécurité et limites
 
 - Aucun secret lu, affiché ou commité ; aucun service exposé sur Internet.
 - La PWA ne met pas en cache les réponses authentifiées.
+- Le mode hors ligne APK n'accepte aucun identifiant réel, ne stocke aucun mot
+  de passe, n'affiche que des fixtures fictives et n'écrit jamais côté serveur.
 - Les gardes CI existantes ne sont ni désactivées ni abaissées.
 - Les comptes et données restent synthétiques ; SCRUM-125 non résolu.
 - L'APK debug est signé avec la clé de débug et reste réservé à la démonstration

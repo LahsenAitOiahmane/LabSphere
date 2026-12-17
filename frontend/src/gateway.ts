@@ -1,4 +1,6 @@
 import { accessToken } from './auth';
+import { offlineActive } from './offline';
+import { offlineApi } from './offlineMocks';
 
 import { t } from './i18n';
 export type Problem = {
@@ -81,6 +83,8 @@ export async function api<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
+  // Offline demonstration session: no token, no network, deterministic mocks.
+  if (offlineActive()) return offlineApi<T>(path, options);
   const token = await accessToken();
   const headers = new Headers(options.headers);
   headers.set('Authorization', `Bearer ${token}`);

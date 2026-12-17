@@ -80,3 +80,123 @@ html {
 .sidebar-signout:hover {
   background: rgba(255, 255, 255, 0.12);
 }
+
+/* Offline demonstration mode (Capacitor APK without reachable server). */
+
+.offline-signin {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin: 20px auto 0;
+  padding: 20px 22px;
+  max-width: 1120px;
+  color: #16302d;
+  background: #fff8e6;
+  border: 1px solid #e6c76a;
+  border-radius: 16px;
+}
+
+.offline-signin-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  color: #8a5a00;
+  background: #ffe6a8;
+  border-radius: 12px;
+}
+
+.offline-signin-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.offline-signin-body h2 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+}
+
+.offline-signin-body > p {
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+
+.offline-signin-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.offline-signin-form label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.offline-signin-form input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  color: #16302d;
+  background: #ffffff;
+  border: 1px solid #c9b06a;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.offline-signin-form input:focus-visible {
+  outline: 2px solid #087f73;
+  outline-offset: 2px;
+}
+
+.offline-signin-form .button {
+  min-height: 42px;
+  justify-content: center;
+}
+
+.offline-signin-error {
+  margin: 10px 0 0;
+  color: #9a2b1f;
+  font-weight: 600;
+}
+
+.offline-signin-facts {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding-inline-start: 18px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.offline-banner {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  padding: 10px 22px;
+  color: #5c4200;
+  background: #fff3cf;
+  border-bottom: 1px solid #e6c76a;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.offline-banner svg {
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .offline-signin {
+    flex-direction: column;
+    margin: 14px 14px 0;
+    padding: 16px;
+  }
+
+  .offline-banner {
+    padding: 10px 16px;
+  }
+}

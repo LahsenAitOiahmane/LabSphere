@@ -5,6 +5,7 @@ import { App } from './App';
 const session = vi.hoisted(() => ({
   current: {} as Record<string, unknown>,
   signIn: vi.fn(),
+  signInOffline: vi.fn(),
   signOut: vi.fn(),
   retry: vi.fn(),
 }));
@@ -288,6 +289,48 @@ describe('demonstration mode', () => {
     );
     expect(
       screen.getByRole('button', { name: 'Quitter la démonstration' }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('offline mode', () => {
+  it('offers the local demonstration sign-in on the landing screen', () => {
+    session.current = {
+      status: 'anonymous',
+      roles: [],
+      profile: null,
+      offline: true,
+      signIn: session.signIn,
+      signInOffline: session.signInOffline,
+      signOut: session.signOut,
+      retry: session.retry,
+    };
+    render(<App />);
+    expect(
+      screen.getByRole('heading', { name: 'Mode hors ligne' }),
+    ).toBeInTheDocument();
+  });
+
+  it('labels the workspace and keeps mock screens available', () => {
+    session.current = {
+      status: 'authenticated',
+      roles: ['DIRECTEUR'],
+      profile: { username: 'demo', name: 'demo', poles: [] },
+      offline: true,
+      signIn: session.signIn,
+      signInOffline: session.signInOffline,
+      signOut: session.signOut,
+      retry: session.retry,
+    };
+    render(<App />);
+    expect(
+      screen.getByText('Hors ligne — données fictives'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Mode hors ligne');
+    expect(screen.getByText('demo')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Équipements/ }));
+    expect(
+      screen.getByRole('heading', { name: 'Équipements' }),
     ).toBeInTheDocument();
   });
 });

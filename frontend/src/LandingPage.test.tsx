@@ -73,4 +73,41 @@ describe('LandingPage', () => {
     expect(onRetry).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Se connecter' })).toBeDisabled();
   });
+
+  it('opens a local demonstration sign-in when the server is unreachable', () => {
+    const onSignIn = vi.fn();
+    const onOfflineSignIn = vi.fn();
+    render(
+      <LandingPage
+        onSignIn={onSignIn}
+        offline
+        onOfflineSignIn={onOfflineSignIn}
+      />,
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Mode hors ligne' }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
+    expect(onSignIn).not.toHaveBeenCalled();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Se connecter hors ligne/ }),
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Saisissez un identifiant et un mot de passe',
+    );
+    expect(onOfflineSignIn).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Identifiant de démonstration'), {
+      target: { value: '  demo-hors-ligne  ' },
+    });
+    fireEvent.change(screen.getByLabelText('Mot de passe de démonstration'), {
+      target: { value: 'demo' },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: /Se connecter hors ligne/ }),
+    );
+    expect(onOfflineSignIn).toHaveBeenCalledWith('demo-hors-ligne', 'demo');
+    expect(onSignIn).not.toHaveBeenCalled();
+  });
 });
