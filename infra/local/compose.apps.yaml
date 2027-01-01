@@ -1,0 +1,181 @@
+# Un conteneur par microservice (poste local). Lancé par infra/local/apps.py, après dev.py up.
+#
+#   navigateur -> Vite :5173 -> api-gateway :8080 -> REST -> les 6 services
+#   maintenance / calibration / stock -> RabbitMQ -> stock / notification
+#
+# Qui parle à qui, et pourquoi en synchrone ou en asynchrone :
+# docs/communication-microservices.md
+
+x-service: &service
+  restart: "no"
+  user: "10001:10001"
+  read_only: true
+  init: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:size=64m,mode=1777"]
+  pids_limit: 256
+  mem_limit: 512m
+  cpus: 1
+  networks: [services, data]
+  labels:
+    labsphere.environment: local
+    labsphere.managed-by: local-dev-helper
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+  healthcheck:
+    test:
+      - CMD
+      - bash
+      - -c
+      - >-
+        exec 3<>/dev/tcp/127.0.0.1/$$PORT;
+        printf 'GET /actuator/health/readiness HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3;
+        head -n 1 <&3 | grep -q ' 200 '
+    interval: 10s
+    timeout: 5s
+    retries: 24
+    start_period: 60s
+
+# The issuer is the public address written in the tokens; keys are read on the private network.
+x-identity: &identity
+  OIDC_ISSUER_URI: http://localhost:${LABSPHERE_LOCAL_KEYCLOAK_PORT:-8081}/realms/cac
+  OIDC_JWK_SET_URI: http://keycloak:8080/realms/cac/protocol/openid-connect/certs
+  OIDC_AUDIENCE: labsphere-api
+
+x-broker: &broker
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: "5672"
+  NOTIFICATION_DELIVERY_ENABLED: "true"
+
+services:
+  # Seule porte d'entrée : le seul service qui publie un port sur le PC.
+  api-gateway:
+    <<: *service
+    image: labsphere/api-gateway:local
+    build: {context: ../.., dockerfile: backend/Dockerfile, args: {MODULE: api-gateway}}
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      <<: *identity
+      PORT: "8080"
+      EQUIPMENT_SERVICE_URL: http://equipment-service:8082
+      MAINTENANCE_SERVICE_URL: http://maintenance-service:8083
+      CALIBRATION_SERVICE_URL: http://calibration-service:8084
+      STOCK_SERVICE_URL: http://stock-service:8085
+      DOCUMENT_SERVICE_URL: http://document-service:8086
+      NOTIFICATION_SERVICE_URL: http://notification-service:8087
+
+  # Registre des appareils. N'appelle aucun autre service.
+  equipment-service:
+    <<: *service
+    image: labsphere/equipment-service:local
+    build: {context: ../.., dockerfile: backend/Dockerfile, args: {MODULE: equipment-service}}
+    environment:
+      <<: *identity
+      PORT: "8082"
+      EQUIPMENT_DB_URL: jdbc:postgresql://postgres:5432/cac?currentSchema=equipment
+      EQUIPMENT_SECRETS_DIR: /run/secrets/
+    secrets: [equipment_db_password]
+
+  # REST -> equipment ; publie PieceUsed.v1 (stock) et ses alertes (notification).
+  maintenance-service:
+    <<: *service
+    image: labsphere/maintenance-service:local
+    build: {context: ../.., dockerfile: backend/Dockerfile, args: {MODULE: maintenance-service}}
+    environment:
+      <<: [*identity, *broker]
+      PORT: "8083"
+      MAINTENANCE_DB_URL: jdbc:postgresql://postgres:5432/cac?currentSchema=maintenance
+      MAINTENANCE_SECRETS_DIR: /run/secrets/
+      PIECE_USED_DELIVERY_ENABLED: "true"
+      EQUIPMENT_SERVICE_URL: http://equipment-service:8082
+    secrets: [maintenance_db_password, maintenance_rabbitmq_password]
+
+  # REST -> equipment et document ; publie ses alertes (notification).
+  calibration-service:
+    <<: *service
+    image: labsphere/calibration-service:local
+    build: {context: ../.., dockerfile: backend/Dockerfile, args: {MODULE: calibration-service}}
+    environment:
+      <<: [*identity, *broker]
+      PORT: "8084"
+      CALIBRATION_DB_URL: jdbc:postgresql://postgres:5432/cac?currentSchema=calibration
+      CALIBRATION_SECRETS_DIR: /run/secrets/
+      EQUIPMENT_SERVICE_URL: http://equipment-service:8082
+      DOCUMENT_SERVICE_URL: http://document-service:8086
+    secrets: [calibration_db_password, calibration_rabbitmq_password]
+
+  # Consomme PieceUsed.v1 ; publie ses alertes (notification).
+  stock-service:
+    <<: *service
+    image: labsphere/stock-service:local
+    build: {context: ../.., dockerfile: backend/Dockerfile, args: {MODULE: stock-service}}
+    environment:
+      <<: [*identity, *broker]
+      PORT: "8085"
+      STOCK_DB_URL: jdbc:postgresql://postgres:5432/cac?currentSchema=stock
+      STOCK_SECRETS_DIR: /run/secrets/
+      PIECE_USED_DELIVERY_ENABLED: "true"
+    secrets: [stock_db_password, stock_rabbitmq_password]
+
+  # REST -> equipment. Les fichiers restent dans le dossier privé déjà utilisé sans conteneur.
+  document-service:
+    <<: *service
+    image: labsphere/document-service:local
+    build: {context: ../.., dockerfile: backend/Dockerfile, args: {MODULE: document-service}}
+    user: "${LABSPHERE_LOCAL_DOCUMENTS_USER:-10001:10001}"
+    environment:
+      <<: *identity
+      PORT: "8086"
+      DOCUMENT_DB_URL: jdbc:postgresql://postgres:5432/cac?currentSchema=document
+      DOCUMENT_SECRETS_DIR: /run/secrets/
+      DOCUMENT_STORAGE_DIR: /data/documents
+      EQUIPMENT_SERVICE_URL: http://equipment-service:8082
+    volumes:
+      - type: bind
+        source: ${LABSPHERE_LOCAL_DOCUMENTS_DIR:?Run infra/local/apps.py}
+        target: /data/documents
+    secrets: [document_db_password]
+
+  # Consomme les 9 événements d'alerte ; n'est appelé par aucun service.
+  notification-service:
+    <<: *service
+    image: labsphere/notification-service:local
+    build: {context: ../.., dockerfile: backend/Dockerfile, args: {MODULE: notification-service}}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    environment:
+      <<: [*identity, *broker]
+      PORT: "8087"
+      NOTIFICATION_DB_URL: jdbc:postgresql://postgres:5432/cac?currentSchema=notification
+      NOTIFICATION_SECRETS_DIR: /run/secrets/
+      # Capture de test sur le PC (smtp_capture.py) : aucun e-mail réel n'est envoyé.
+      NOTIFICATION_MAIL_ENABLED: "true"
+      NOTIFICATION_MAIL_FROM: labsphere@development.invalid
+      SPRING_MAIL_HOST: host.docker.internal
+      SPRING_MAIL_PORT: "1025"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "false"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED: "false"
+    secrets: [notification_db_password, notification_rabbitmq_password]
+
+networks:
+  # Appels REST entre microservices.
+  services:
+    labels: {labsphere.environment: local, labsphere.managed-by: local-dev-helper}
+  # Réseau de PostgreSQL, RabbitMQ et Keycloak, créé par dev.py.
+  data:
+    external: true
+    name: ${LABSPHERE_LOCAL_PROJECT:?Run infra/local/apps.py}_local
+
+# Chaque conteneur ne reçoit que SES mots de passe.
+secrets:
+  equipment_db_password: {file: "${LABSPHERE_LOCAL_SECRETS_DIR:?Run infra/local/apps.py}/equipment_db_password"}
+  maintenance_db_password: {file: "${LABSPHERE_LOCAL_SECRETS_DIR:?Run infra/local/apps.py}/maintenance_db_password"}
+  calibration_db_password: {file: "${LABSPHERE_LOCAL_SECRETS_DIR:?Run infra/local/apps.py}/calibration_db_password"}
+  stock_db_password: {file: "${LABSPHERE_LOCAL_SECRETS_DIR:?Run infra/local/apps.py}/stock_db_password"}
+  document_db_password: {file: "${LABSPHERE_LOCAL_SECRETS_DIR:?Run infra/local/apps.py}/document_db_password"}
+  notification_db_password: {file: "${LABSPHERE_LOCAL_SECRETS_DIR:?Run infra/local/apps.py}/notification_db_password"}
+  maintenance_rabbitmq_password: {file: "${LABSPHERE_LOCAL_SECRETS_DIR:?Run infra/local/apps.py}/maintenance_rabbitmq_password"}
+  calibration_rabbitmq_password: {file: "${LABSPHERE_LOCAL_SECRETS_DIR:?Run infra/local/apps.py}/calibration_rabbitmq_password"}
+  stock_rabbitmq_password: {file: "${LABSPHERE_LOCAL_SECRETS_DIR:?Run infra/local/apps.py}/stock_rabbitmq_password"}
+  notification_rabbitmq_password: {file: "${LABSPHERE_LOCAL_SECRETS_DIR:?Run infra/local/apps.py}/notification_rabbitmq_password"}

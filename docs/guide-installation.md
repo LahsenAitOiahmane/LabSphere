@@ -18,7 +18,9 @@ Navigateur  →  site React (Vite) :5173  →  API gateway :8080
                                              ├─ stocks         :8085
                                              ├─ documents      :8086
                                              └─ notifications  :8087
-Conteneurs Docker : Keycloak :8081 (connexion), PostgreSQL :15432,
+Un conteneur par service : la gateway et les 6 microservices. Seule la gateway est
+                    joignable depuis le PC ; 8082 à 8087 restent internes à Docker.
+Autres conteneurs : Keycloak :8081 (connexion), PostgreSQL :15432,
                     RabbitMQ :15673 (admin :15672), Redis :16379
 Capture des e-mails (test) : SMTP :1025, boîte lisible sur http://localhost:8025
 ```
@@ -34,7 +36,7 @@ pourquoi tous ces éléments doivent tourner.
 | Outil          | Version                                   | Vérifier avec     |
 | -------------- | ----------------------------------------- | ----------------- |
 | Git            | récent                                    | `git --version`   |
-| Java (JDK)     | **21** exactement                         | `java -version`   |
+| Java (JDK)     | **21**, pour les tests Java ou `-Java`    | `java -version`   |
 | Node.js        | 22.12 ou plus (24 en CI)                  | `node --version`  |
 | Python         | 3.12 ou plus                              | `py -3 --version` |
 | Docker Desktop | moteur **Linux** (pas Windows containers) | `docker info`     |
@@ -69,9 +71,9 @@ Le script fait, dans l'ordre :
 2. vérifie qu'aucun autre projet n'occupe les ports de LabSphere ;
 3. démarre PostgreSQL, Keycloak, RabbitMQ et Redis (secrets générés au premier
    lancement, jamais affichés) ;
-4. compile les services Java s'ils ne le sont pas encore (quelques minutes la
-   première fois), prépare la file RabbitMQ « pièce utilisée », puis démarre la
-   gateway, les 6 services et la capture des e-mails de test ;
+4. démarre la capture des e-mails de test, prépare les files RabbitMQ, puis
+   construit et démarre **un conteneur par microservice** (`infra/local/apps.py`).
+   La compilation se fait dans Docker ;
 5. crée les 5 comptes de démonstration (sans toucher un compte existant) ;
 6. installe les dépendances du site si besoin et lance Vite.
 
@@ -80,7 +82,8 @@ dans `.labsphere-local\logs\` (ignoré par Git).
 
 Options :
 
-- `-Build` : recompile les services Java (après un changement de code backend).
+- `-Java` : lance les services Java sans conteneur, par exemple pour les déboguer
+  (JDK 21 nécessaire). Ajouter `-Build` pour les recompiler.
 - `-Project <nom>` : autre jeu de données isolé. Par défaut
   `labsphere-local-uca`.
 
@@ -113,7 +116,7 @@ L'utilisation de chaque écran est expliquée dans le
 | Vérification            | Comment                                                            | Résultat attendu            |
 | ----------------------- | ------------------------------------------------------------------ | --------------------------- |
 | Conteneurs              | `py -3 infra/local/dev.py --project labsphere-local-uca verify`    | `LOCAL_VERIFICATION_PASSED` |
-| Services Java           | http://localhost:8080/actuator/health (et 8082 à 8087)             | `{"status":"UP"}`           |
+| Microservices           | `py -3 infra/local/apps.py --project labsphere-local-uca status`   | 7 lignes `running, healthy` |
 | Tests du site           | dans `frontend` : `npm.cmd run test`                               | tous les tests passent      |
 | Parcours complets (E2E) | dans `frontend`, application démarrée : `npm.cmd run test:e2e:all` | `7/7 parcours réussis`      |
 | Tests Java              | à la racine : `.\mvnw.cmd -B -ntp verify`                          | `BUILD SUCCESS`             |
@@ -126,14 +129,21 @@ Un appel à l'API sans jeton renvoie `401` : c'est normal, la sécurité marche.
 powershell -ExecutionPolicy Bypass -File infra/local/stop-all.ps1
 ```
 
-Le script arrête uniquement les programmes Java/Node de LabSphere, puis les
-conteneurs. **Les données sont conservées** : au prochain `start-all.ps1`,
+Le script arrête les conteneurs des microservices, le site, puis les dépendances. **Les données sont conservées** : au prochain `start-all.ps1`,
 vous retrouvez vos équipements, interventions et comptes.
 
 Il n'y a volontairement aucune commande qui efface les données. Pour repartir
 de zéro, utilisez un autre nom de projet (`-Project labsphere-local-essai`).
 
 ## 8. Démarrage manuel (pas à pas, ou sous Linux/macOS)
+
+**Avec un conteneur par microservice** (recommandé) : lancer l'étape 1 ci-dessous, puis
+`py -3 infra/local/apps.py --project labsphere-local-uca up`, puis l'étape 5. Le schéma
+des échanges est dans [communication-microservices.md](communication-microservices.md).
+Sous Linux, la capture des e-mails n'écoute que sur le PC : les conteneurs ne la
+joignent pas, et les e-mails de test échouent sans bloquer le reste.
+
+**Sans conteneur pour les services Java** : toutes les étapes ci-dessous.
 
 Utile pour comprendre ou pour déboguer un seul service. Sous Linux/macOS,
 remplacez `py -3` par `python3`, `.\mvnw.cmd` par `bash ./mvnw`, `npm.cmd` par
@@ -191,7 +201,8 @@ directement aux services.
 | « Ports de LabSphere occupés par un autre projet »           | Un conteneur d'un autre projet utilise 8080 ou 8081. Le script affiche la commande `docker stop …` à lancer, puis `docker start …` pour le relancer plus tard. |
 | Page blanche, console « 504 Outdated Optimize Dep »          | Le cache de Vite est périmé (souvent après `npm run build`). Arrêtez Vite et relancez `npm.cmd run dev -- --strictPort --force`.                               |
 | La connexion boucle ou Keycloak affiche « Invalid redirect » | Utilisez `http://localhost:5173`, pas `127.0.0.1`.                                                                                                             |
-| Un service Java ne passe jamais `UP`                         | Lire `.labsphere-local\logs\<service>.err.log`. Souvent : Docker arrêté, mauvais JDK (pas 21), ou JAR absent (relancer avec `-Build`).                         |
+| Un microservice n'est jamais `healthy`                       | `py -3 infra/local/apps.py --project labsphere-local-uca logs <service>`. Avec `-Java` : `.labsphere-local\logs\<service>.err.log`.                            |
+| `dev.py down` échoue                                         | Les microservices utilisent encore son réseau : lancer d'abord `apps.py ... down` (`stop-all.ps1` le fait).                                                    |
 | `mvnw` échoue : fichier JAR verrouillé                       | Un service tourne encore : `stop-all.ps1`, puis recompiler.                                                                                                    |
 | Accents illisibles dans les scripts PowerShell               | Les scripts doivent rester en UTF-8 **avec BOM** (Windows PowerShell 5.1).                                                                                     |
 | Vitest : « failed to find the current suite » ou délais      | Lancez les tests depuis un chemin écrit avec `C:\` en majuscule ; sur un PC chargé ajoutez `--testTimeout=30000`. Suivi : SCRUM-121.                           |

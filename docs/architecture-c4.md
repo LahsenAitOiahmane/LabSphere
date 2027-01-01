@@ -72,6 +72,10 @@ flowchart TB
     eq & mt & cal & st & doc & notif --> pg
 ```
 
+Chaque service est un conteneur séparé. Le détail des échanges synchrones (REST) et
+asynchrones (RabbitMQ) est dans
+[communication-microservices.md](communication-microservices.md).
+
 Règles qui tiennent ensemble les conteneurs :
 
 - **Le navigateur ne parle qu'à la gateway.** Elle vérifie le jeton Keycloak,
@@ -139,11 +143,11 @@ Le site React suit le même principe : un fichier d'appel par module
 
 ## Déploiement
 
-| Environnement | Comment                                                                                                                                                     |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Poste local   | conteneurs via `infra/local/dev.py`, services Java et Vite lancés par `start-all.ps1` ([guide d'installation](guide-installation.md))                       |
-| VM Azure      | Nginx HTTPS devant le site et la gateway (`infra/edge`), dépendances en Docker Compose (`infra/compose`), sauvegarde PostgreSQL planifiée (`infra/systemd`) |
-| Livraison     | GitHub Actions : 4 contrôles obligatoires (backend, frontend, sécurité plateforme, secrets) ; fusion dans `main` par l'équipe d'intégration                 |
+| Environnement | Comment                                                                                                                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Poste local   | dépendances via `infra/local/dev.py`, un conteneur par microservice via `infra/local/apps.py`, Vite ; tout est lancé par `start-all.ps1` ([guide d'installation](guide-installation.md)) |
+| VM Azure      | Nginx HTTPS devant le site et la gateway (`infra/edge`), dépendances en Docker Compose (`infra/compose`), sauvegarde PostgreSQL planifiée (`infra/systemd`)                              |
+| Livraison     | GitHub Actions : 4 contrôles obligatoires (backend, frontend, sécurité plateforme, secrets) ; fusion dans `main` par l'équipe d'intégration                                              |
 
 Sur la VM, seuls les ports 80/443 sont publics : la base, RabbitMQ, Redis et
 les consoles d'administration restent sur l'adresse interne. Détails :
