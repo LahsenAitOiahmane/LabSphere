@@ -75,6 +75,60 @@ describe('NotificationsWorkspace', () => {
     expect(within(item).getByText(/CHIM/)).toBeInTheDocument();
   });
 
+  it('shows stock threshold and expiry alerts with their readable labels', async () => {
+    vi.mocked(listAlerts).mockResolvedValue({
+      items: [
+        alert({
+          id: 11,
+          type: 'STOCK_FAIBLE',
+          level: 'ORANGE',
+          pole: null,
+          entityType: 'Product',
+          message:
+            'Stock faible : LMP-D2 Lampe deutérium (reste 1, minimum 2).',
+        }),
+        alert({
+          id: 12,
+          type: 'STOCK_CRITIQUE',
+          level: 'ROUGE',
+          pole: null,
+          entityType: 'Product',
+          message: 'Stock critique : GNT-1 Gants nitrile (reste 0, minimum 2).',
+        }),
+        alert({
+          id: 13,
+          type: 'PEREMPTION_PROCHE',
+          level: 'ORANGE',
+          pole: null,
+          entityType: 'Lot',
+          message: 'Lot L-SOON du produit 9 : péremption le 2026-12-20.',
+        }),
+        alert({
+          id: 14,
+          type: 'PEREMPTION_DEPASSEE',
+          level: 'ROUGE',
+          pole: null,
+          entityType: 'Lot',
+          message: 'Lot L-DEAD du produit 9 : péremption le 2026-12-01.',
+        }),
+      ],
+      total: 4,
+      page: 1,
+      size: 20,
+    });
+    render(<NotificationsWorkspace />);
+    expect(await screen.findByText('Stock faible')).toBeInTheDocument();
+    expect(screen.getByText('Stock critique')).toBeInTheDocument();
+    expect(screen.getByText('Péremption proche')).toBeInTheDocument();
+    expect(screen.getByText('Péremption dépassée')).toBeInTheDocument();
+    expect(
+      screen.getByText(/L-DEAD du produit 9 : péremption le 2026-12-01/),
+    ).toHaveAttribute('lang', 'fr');
+    expect(screen.getAllByText(/Laboratoire|Global/i).length).toBeGreaterThan(
+      0,
+    );
+  });
+
   it('turns the weekly digest off once e-mail alerts are enabled', async () => {
     render(<NotificationsWorkspace />);
     const digest = await screen.findByRole('checkbox', {
