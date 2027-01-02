@@ -23,6 +23,8 @@ checkpoint has not passed final acceptance and is not ready for main.
 | [Guide mobile](docs/mobile/README.md)                                                        | PWA, coque Capacitor et companion React Native, en local uniquement            |
 | [Communication des microservices](docs/communication-microservices.md)                       | One container per service; every synchronous REST and asynchronous RabbitMQ link |
 | [Dossier d'architecture C4](docs/architecture-c4.md)                                         | Context, containers and components, with known gaps between plan and code      |
+| [DevSecOps (français)](docs/security/devsecops.md)                                           | Security practices in place, evidence and what is left                         |
+| [Captures pour le rapport](docs/screenshots/README.md)                                       | SIEM, OWASP ZAP, local checks and CI screenshots                               |
 
 ## Contents
 
@@ -91,6 +93,8 @@ service-owned migrations/adapters, actual gateway domain routes, SPA OIDC login,
 events and complete user journeys. There is no installed AKS/SonarQube or
 signed production-promotion pipeline to infer from the strategy documents. ELK and
 its SIEM rules run on a laptop only: see [local SIEM](infra/observability/README.md).
+So do the E2E, OWASP ZAP, k6, SBOM, signing and backup/restore checks: see
+[local security checks](infra/security/README.md).
 
 ## Repository map
 
@@ -165,6 +169,8 @@ LabSphere/
 │   │   └── redis/                  Secret-aware Redis entrypoint
 │   ├── delivery/                   Fixed main-only VM controller, image build, units/tests
 │   ├── edge/                       Host Nginx HTTPS, sanitized health, renewal, tests/runbook
+│   ├── observability/              Laptop-only ELK stack, SIEM rules, attack simulation and tests
+│   ├── security/                   Laptop-only scans, SBOM, E2E, ZAP, k6 and encrypted backup/restore
 │   ├── identity/                   Azure public PKCE login, private MFA setup, operator profile/runbook
 │   ├── scripts/                    VM bootstrap, dependencies, Blob checks and backup tools
 │   └── systemd/                    PostgreSQL backup service/timer templates
@@ -659,7 +665,8 @@ review, not automatic main merges. Trivy scans the VM-built images again before
 rollout. Skipped checks are not passes. Semgrep CE is the active approved SAST
 choice, not a SonarQube installation or CodeQL-equivalence claim. Signing/SBOM,
 provenance, approved production promotion and full E2E/DAST are not supplied by
-these current workflows. See [coverage policy](build-config/README.md) and
+these current workflows; SBOM, a local signature, E2E and ZAP run on a laptop with
+[infra/security/check.py](infra/security/README.md). See [coverage policy](build-config/README.md) and
 [source-security policy](build-config/security/README.md).
 
 ## Documentation reading order

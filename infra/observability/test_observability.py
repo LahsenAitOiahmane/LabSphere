@@ -27,8 +27,9 @@ class ObservabilityTest(unittest.TestCase):
             self.assertRegex(image, r":9\.5\.9@sha256:[0-9a-f]{64}$")
         self.assertIn("ADD --checksum=sha256:", text("logstash/Dockerfile"))
         self.assertIn('xpack.security.enabled: "true"', compose)
-        for refused in ("privileged", "docker.sock", "network_mode", "0.0.0.0"):
+        for refused in ("privileged", "docker.sock", "network_mode"):
             self.assertNotIn(refused, compose)
+        self.assertNotRegex(compose, r"(?<!\d)0\.0\.0\.0")
 
     def test_no_credential_is_written_in_the_sources(self):
         for path in HERE.rglob("*"):
@@ -50,9 +51,19 @@ class ObservabilityTest(unittest.TestCase):
         self.assertIn('remove_field => ["[event][original]"]', pipeline)
         self.assertIn("Bearer [MASQUE]", pipeline)
         self.assertIn('"[url][query]", "(?i)(password|passwd|secret|token|code|state|session_state)=', pipeline)
-        # Filebeat reads files, which the containerised services do not write.
-        self.assertIn("-Project $Project -Java", text("start.ps1"))
-        self.assertNotIn("Authorization", text("start.ps1").split("$env:SERVER_TOMCAT_ACCESSLOG_PATTERN")[1])
+
+    def test_collected_files_are_those_written_by_the_containers(self):
+        override = (HERE.parent / "local" / "compose.siem-logs.yaml").read_text(encoding="utf-8")
+        self.assertIn("-SiemLogs", text("start.ps1"))
+        self.assertIn("LOGGING_FILE_NAME: /logs/app.log", override)
+        self.assertIn("ACCESSLOG_PREFIX: access\n", override)
+        filebeat = text("filebeat/filebeat.yml")
+        self.assertIn("/logs/services/*/app.log", filebeat)
+        self.assertIn("/logs/services/*/access.*.log", filebeat)
+        pattern = re.search(r"ACCESSLOG_PATTERN: >-\n\s+(.+)", override).group(1)
+        self.assertEqual(list(json.loads(pattern.replace("$${", "${"))),
+                         ["service", "time", "ip", "method", "path", "query", "status", "bytes", "micros", "agent"])
+        self.assertNotRegex(pattern, r"(?i)authorization|cookie")
 
     def test_rules_are_complete_and_all_simulated(self):
         rules = json.loads(text("rules.json"))
@@ -61,7 +72,10 @@ class ObservabilityTest(unittest.TestCase):
         self.assertEqual(set(identifiers), set(simulate.EXPECTED))
         for rule in rules:
             self.assertTrue(rule["enabled"] and rule["note"] and rule["false_positives"] and rule["threat"])
-            self.assertEqual(rule["index"], ["logs-labsphere.*-local"])
+            if rule["type"] == "esql":
+                self.assertTrue(rule["query"].startswith("FROM logs-labsphere."))
+            else:
+                self.assertEqual(rule["index"], ["logs-labsphere.*-local"])
 
     def test_dashboard_references_exist_once(self):
         objects = dashboards.build()
@@ -70,6 +84,10 @@ class ObservabilityTest(unittest.TestCase):
         for item in objects:
             for reference in item["references"]:
                 self.assertIn((reference["type"], reference["id"]), known)
+
+    def test_changed_configuration_recreates_the_containers(self):
+        self.assertRegex(siem.config_hash(), r"^[0-9a-f]{16}$")
+        self.assertIn("labsphere.config: ${SIEM_CONFIG_HASH:?", text("compose.yaml"))
 
     def test_retention_is_short(self):
         self.assertEqual(siem.RETENTION, "14d")

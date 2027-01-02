@@ -195,6 +195,16 @@ jobs:
         run: python3 -B -m unittest discover -s infra/identity -p 'test_*.py'
       - name: Test local SIEM boundaries, rules and dashboards offline
         run: python3 -B -m unittest discover -s infra/observability -p 'test_*.py'
+      - name: Test local security checks offline
+        run: python3 -B -m unittest discover -s infra/security -p 'test_*.py'
+      - name: Scan infrastructure files for High/Critical misconfigurations
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          version: v0.77.0
       - name: Verify themed native login, password change and MFA in disposable Keycloak
         run: python3 -B infra/identity/check_login_theme.py
       - name: Parse edge configuration with pinned Nginx

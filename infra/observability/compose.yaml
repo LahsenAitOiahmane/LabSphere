@@ -8,6 +8,7 @@ x-siem: &siem
   labels:
     labsphere.environment: local
     labsphere.managed-by: local-siem-helper
+    labsphere.config: ${SIEM_CONFIG_HASH:?Run infra/observability/siem.py}
   logging:
     driver: json-file
     options: {max-size: "10m", max-file: "3"}
@@ -72,6 +73,10 @@ services:
     environment:
       LS_JAVA_OPTS: -Xms512m -Xmx512m
       SIEM_DB_HOST: host.docker.internal
+      # Working hours (Sunday excluded) and networks allowed to administer: adapt to the laboratory.
+      SIEM_TIMEZONE: ${SIEM_TIMEZONE:-Africa/Casablanca}
+      SIEM_WORK_HOURS: ${SIEM_WORK_HOURS:-7-20}
+      SIEM_ADMIN_NETWORKS: ${SIEM_ADMIN_NETWORKS:-127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,::1/128}
       SIEM_DB_PORT: ${LABSPHERE_LOCAL_POSTGRES_PORT:-15432}
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes:

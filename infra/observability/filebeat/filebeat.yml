@@ -2,13 +2,13 @@
 filebeat.inputs:
   - type: filestream
     id: labsphere-app
-    paths: [/logs/*-service.log, /logs/api-gateway.log]
+    paths: [/logs/services/*/app.log]
     fields: {source_kind: app}
     prospector.scanner.check_interval: 5s
     prospector.scanner.fingerprint.length: 1024
   - type: filestream
     id: labsphere-access
-    paths: [/logs/access/*.log]
+    paths: [/logs/services/*/access.*.log]
     fields: {source_kind: access}
     prospector.scanner.check_interval: 5s
     prospector.scanner.fingerprint.length: 128

@@ -88,6 +88,53 @@
     "query": "sequence by user.name with maxspan=10m\n  [any where event.dataset == \"labsphere.identity\" and event.action == \"login\" and event.outcome == \"failure\"] with runs=3\n  [any where event.dataset == \"labsphere.identity\" and event.action == \"login\" and event.outcome == \"success\"]"
   },
   {
+    "rule_id": "labsphere-uc-03",
+    "name": "UC-03 Connexion hors des heures de travail",
+    "description": "Une connexion réussit la nuit ou le dimanche.",
+    "severity": "medium",
+    "risk_score": 47,
+    "enabled": true,
+    "interval": "1m",
+    "from": "now-6m",
+    "index": [
+      "logs-labsphere.*-local"
+    ],
+    "tags": [
+      "LabSphere",
+      "SCRUM-98"
+    ],
+    "false_positives": [
+      "Une astreinte ou un travail de nuit prévu."
+    ],
+    "note": "Demander à la personne si c'était elle. Sinon, fermer ses sessions et changer son mot de passe. Les heures se règlent avec SIEM_WORK_HOURS.",
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0001",
+          "name": "Initial Access",
+          "reference": "https://attack.mitre.org/tactics/TA0001/"
+        },
+        "technique": [
+          {
+            "id": "T1078",
+            "name": "Valid Accounts",
+            "reference": "https://attack.mitre.org/techniques/T1078/"
+          }
+        ]
+      }
+    ],
+    "type": "threshold",
+    "language": "kuery",
+    "query": "labsphere.off_hours : true and event.outcome : \"success\"",
+    "threshold": {
+      "field": [
+        "user.name"
+      ],
+      "value": 1
+    }
+  },
+  {
     "rule_id": "labsphere-uc-04",
     "name": "UC-04 Attribution d'un rôle Keycloak",
     "description": "Un rôle du laboratoire vient d'être donné à un compte.",
@@ -178,7 +225,7 @@
   {
     "rule_id": "labsphere-uc-06",
     "name": "UC-06 Tentative d'injection SQL ou XSS",
-    "description": "Une requête contient un motif connu d'injection SQL ou de script.",
+    "description": "Une requête contient un motif connu d'injection SQL ou de script. Une seule alerte par adresse et par type d'attaque.",
     "severity": "high",
     "risk_score": 73,
     "enabled": true,
@@ -212,9 +259,63 @@
         ]
       }
     ],
-    "type": "query",
+    "type": "threshold",
     "language": "kuery",
-    "query": "event.dataset : \"labsphere.access\" and service.name : \"api-gateway\" and labsphere.suspicion : *"
+    "query": "event.dataset : \"labsphere.access\" and service.name : \"api-gateway\" and labsphere.suspicion : *",
+    "threshold": {
+      "field": [
+        "source.ip",
+        "labsphere.suspicion"
+      ],
+      "value": 1
+    }
+  },
+  {
+    "rule_id": "labsphere-uc-07",
+    "name": "UC-07 Dépôts de fichiers refusés en série",
+    "description": "Au moins 5 fichiers refusés en 6 minutes pour une même adresse.",
+    "severity": "medium",
+    "risk_score": 47,
+    "enabled": true,
+    "interval": "1m",
+    "from": "now-6m",
+    "index": [
+      "logs-labsphere.*-local"
+    ],
+    "tags": [
+      "LabSphere",
+      "SCRUM-98"
+    ],
+    "false_positives": [
+      "Un utilisateur qui réessaie un mauvais format."
+    ],
+    "note": "Regarder le compte et l'heure dans le journal d'audit des documents. Vérifier qu'aucun fichier inattendu n'a été accepté juste après.",
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0001",
+          "name": "Initial Access",
+          "reference": "https://attack.mitre.org/tactics/TA0001/"
+        },
+        "technique": [
+          {
+            "id": "T1190",
+            "name": "Exploit Public-Facing Application",
+            "reference": "https://attack.mitre.org/techniques/T1190/"
+          }
+        ]
+      }
+    ],
+    "type": "threshold",
+    "language": "kuery",
+    "query": "event.dataset : \"labsphere.access\" and service.name : \"api-gateway\" and http.request.method : \"POST\" and url.path : /api/v1/documents* and http.response.status_code : (400 or 413 or 415)",
+    "threshold": {
+      "field": [
+        "source.ip"
+      ],
+      "value": 5
+    }
   },
   {
     "rule_id": "labsphere-uc-08",
@@ -303,5 +404,122 @@
     "type": "query",
     "language": "kuery",
     "query": "event.dataset : \"labsphere.host\" and process.name : \"sshd\" and user.name : \"root\""
+  },
+  {
+    "rule_id": "labsphere-uc-10",
+    "name": "UC-10 Redémarrage inattendu d'un service",
+    "description": "Un service démarre sans s'être arrêté proprement depuis son démarrage précédent.",
+    "severity": "medium",
+    "risk_score": 47,
+    "enabled": true,
+    "interval": "1m",
+    "from": "now-24h",
+    "tags": [
+      "LabSphere",
+      "SCRUM-98"
+    ],
+    "false_positives": [
+      "Un PC éteint sans arrêter l'application."
+    ],
+    "note": "Lire les dernières lignes du service avant l'heure de l'alerte, puis chercher un manque de mémoire avec docker inspect (OOMKilled).",
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0040",
+          "name": "Impact",
+          "reference": "https://attack.mitre.org/tactics/TA0040/"
+        },
+        "technique": [
+          {
+            "id": "T1499",
+            "name": "Endpoint Denial of Service",
+            "reference": "https://attack.mitre.org/techniques/T1499/"
+          }
+        ]
+      }
+    ],
+    "type": "esql",
+    "language": "esql",
+    "query": "FROM logs-labsphere.app-local\n| WHERE labsphere.lifecycle IS NOT NULL\n| STATS last_stop = MAX(@timestamp) WHERE labsphere.lifecycle == \"stop\",\n        starts = TOP(@timestamp, 2, \"desc\") WHERE labsphere.lifecycle == \"start\" BY service.name\n| EVAL last_start = MV_MAX(starts), previous_start = MV_MIN(starts)\n| WHERE last_start > NOW() - 2 minutes AND previous_start < last_start\n    AND (last_stop IS NULL OR last_stop < previous_start)"
+  },
+  {
+    "rule_id": "labsphere-uc-11",
+    "name": "UC-11 Service silencieux",
+    "description": "Un service n'envoie plus de signe de vie depuis au moins 3 minutes.",
+    "severity": "high",
+    "risk_score": 73,
+    "enabled": true,
+    "interval": "1m",
+    "from": "now-5m",
+    "tags": [
+      "LabSphere",
+      "SCRUM-98"
+    ],
+    "false_positives": [
+      "Un arrêt volontaire de l'application."
+    ],
+    "note": "Vérifier l'état du service avec infra/local/apps.py status, puis celui de Filebeat. Un arrêt des journaux peut cacher une attaque.",
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0005",
+          "name": "Defense Evasion",
+          "reference": "https://attack.mitre.org/tactics/TA0005/"
+        },
+        "technique": [
+          {
+            "id": "T1562",
+            "name": "Impair Defenses",
+            "reference": "https://attack.mitre.org/techniques/T1562/"
+          }
+        ]
+      }
+    ],
+    "type": "esql",
+    "language": "esql",
+    "query": "FROM logs-labsphere.heartbeat-local\n| STATS last_seen = MAX(@timestamp) BY service.name\n| WHERE last_seen < NOW() - 3 minutes"
+  },
+  {
+    "rule_id": "labsphere-uc-12",
+    "name": "UC-12 Administration depuis une adresse non autorisée",
+    "description": "Une connexion SSH réussie ou une action d'administration Keycloak vient d'un réseau non autorisé.",
+    "severity": "critical",
+    "risk_score": 99,
+    "enabled": true,
+    "interval": "1m",
+    "from": "now-6m",
+    "index": [
+      "logs-labsphere.*-local"
+    ],
+    "tags": [
+      "LabSphere",
+      "SCRUM-98"
+    ],
+    "false_positives": [
+      "Un administrateur en déplacement sans VPN."
+    ],
+    "note": "Couper l'accès de cette adresse, fermer les sessions d'administration et relire les dernières actions. Les réseaux se règlent avec SIEM_ADMIN_NETWORKS.",
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0001",
+          "name": "Initial Access",
+          "reference": "https://attack.mitre.org/tactics/TA0001/"
+        },
+        "technique": [
+          {
+            "id": "T1078",
+            "name": "Valid Accounts",
+            "reference": "https://attack.mitre.org/techniques/T1078/"
+          }
+        ]
+      }
+    ],
+    "type": "query",
+    "language": "kuery",
+    "query": "labsphere.admin_source : \"refused\""
   }
 ]

@@ -68,7 +68,8 @@ pour que toute la salle suive le même appareil de bout en bout.
 | Notifications                            | Alertes par événements, acquittement, e-mails, résumé hebdomadaire                         | `AlertEventListenerTest`, `NotificationDigestAuditTest`                     |
 | 6 microservices + gateway                | equipment, maintenance, calibration, stock, document, notification ; un schéma par service | [architecture C4](architecture-c4.md), `mvnw clean verify` (145 tests)      |
 | DevSecOps                                | CI : tests, couverture ≥ 80 %, SpotBugs, Semgrep, Gitleaks, Trivy ; ZAP                    | onglet _Checks_ des PR #66 et #68                                           |
-| SIEM / ELK                               | Collecte des journaux et règles prioritaires                                               | [SIEM local](../infra/observability/README.md), `simulate.py` (SCRUM-97/98) |
+| SIEM / ELK                               | Collecte des journaux et 12 règles de détection                                            | [SIEM local](../infra/observability/README.md), `simulate.py` (SCRUM-97/98) |
+| DAST, charge (k6), sauvegarde            | ZAP : 0 High ; 50 utilisateurs : p95 de 5 ms ; restauration identique, sur un PC           | [Contrôles locaux](../infra/security/README.md) (SCRUM-99/101/103)          |
 | Interface bilingue                       | Français / arabe, de droite à gauche                                                       | `e2e/arabic.mjs`, `i18n.test.ts`                                            |
 
 ## 5. Ce qui a été écarté (priorisation MoSCoW)

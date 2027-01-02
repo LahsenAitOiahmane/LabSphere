@@ -4,8 +4,9 @@
 Usage from the repository root, once siem.py up has succeeded:
     py -3 infra/observability/simulate.py [--project labsphere-local-uca]
 
-Every request goes to 127.0.0.1. Sign-ins and API calls are real; only the SSH
-lines are written by this script, because a laptop has no exposed SSH server.
+Every request goes to 127.0.0.1. Sign-ins, API calls and the crash of notification-service
+are real. This script writes the SSH lines, because a laptop has no exposed SSH server, and
+two events that cannot be produced on demand: a night sign-in and a silent service.
 It uses a dedicated account and leaves archived SIEM-* products in the local stock.
 """
 
@@ -23,6 +24,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 
 from siem import LocalError, open_siem, require, wait_until
 from dev import create_or_check_secret, private_directory
@@ -32,9 +34,10 @@ TARGET = "demo-siem-target"
 CLIENT = "labsphere-frontend-dev"
 REDIRECT = "http://localhost:5173/"
 GATEWAY = "http://127.0.0.1:8080"
-# Minimum alerts per rule; each of the three injection patterns must be recognized.
-EXPECTED = {"labsphere-uc-01": 1, "labsphere-uc-02": 1, "labsphere-uc-04": 1, "labsphere-uc-05": 1,
-            "labsphere-uc-06": 3, "labsphere-uc-08": 1, "labsphere-uc-09": 1}
+# Minimum alerts per rule: UC-06 raises one for SQL injection and one for XSS.
+EXPECTED = {"labsphere-uc-01": 1, "labsphere-uc-02": 1, "labsphere-uc-03": 1, "labsphere-uc-04": 1,
+            "labsphere-uc-05": 1, "labsphere-uc-06": 2, "labsphere-uc-07": 1, "labsphere-uc-08": 1,
+            "labsphere-uc-09": 1, "labsphere-uc-10": 1, "labsphere-uc-11": 1, "labsphere-uc-12": 1}
 
 
 class KeepRedirect(urllib.request.HTTPRedirectHandler):
@@ -143,11 +146,15 @@ def denied_burst():
     print("UC-05: 25 requests with an invalid token, all refused (401)")
 
 
-def injections(token):
+def injections(token, siem, start):
     for text in ("' OR '1'='1", "x' UNION SELECT password FROM users--", "<script>alert(1)</script>"):
         status, _, _ = api(token, "GET", "equipments?" + urllib.parse.urlencode({"q": text}))
         require(status < 500, f"An injection pattern caused HTTP {status}: investigate the service.")
         print(f"UC-06: injection pattern sent, HTTP {status}")
+    wait_until("an injection pattern was not recognized", lambda: siem.es(
+        "POST", "/logs-labsphere.access-local/_count", {"query": {"bool": {"filter": [
+            {"range": {"@timestamp": {"gte": start}}}, {"term": {"service.name": "api-gateway"}},
+            {"exists": {"field": "labsphere.suspicion"}}]}}})["count"] >= 3, 60)
 
 
 def mass_archive(token):
@@ -174,7 +181,71 @@ def ssh_root(project):
     target = project.repo / ".labsphere-local" / "logs" / "auth" / "auth.log"
     with target.open("a", encoding="utf-8", newline="\n") as handle:
         handle.writelines(lines)
-    print("UC-09: simulated SSH lines written (documentation addresses)")
+    print("UC-09: simulated SSH lines written (documentation addresses, also UC-12)")
+
+
+def rejected_uploads(token):
+    boundary = "siem" + secrets.token_hex(8)
+    body = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="certificat.pdf"\r\n'
+            f"Content-Type: application/pdf\r\n\r\nMZ pas un PDF\r\n--{boundary}--\r\n").encode()
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), KeepRedirect())
+    for _ in range(6):
+        status, _, _ = send(opener, f"{GATEWAY}/api/v1/documents?category=AUTRE&pole=CHIM", body, {
+            "Authorization": "Bearer " + token, "Idempotency-Key": str(uuid.uuid4()),
+            "Content-Type": "multipart/form-data; boundary=" + boundary}, "POST")
+        require(status == 400, f"A program disguised as a PDF got HTTP {status} instead of 400.")
+    print("UC-07: 6 programs disguised as PDF files, all refused (400)")
+
+
+def crash(project):
+    container = project.docker_call(
+        "ps", "--quiet", "--filter", f"label=com.docker.compose.project={project.name}-apps",
+        "--filter", "label=com.docker.compose.service=notification-service").stdout.strip()
+    require(bool(container), "notification-service does not run in a container: use start.ps1.")
+    project.docker_call("kill", container)
+    project.docker_call("start", container)
+    wait_until("notification-service did not recover", lambda: project.docker_call(
+        "inspect", "--format", "{{.State.Health.Status}}", container).stdout.strip() == "healthy", 90)
+    print("UC-10: notification-service killed, then restarted and healthy")
+
+
+def uncontrollable_events(siem):
+    now = datetime.datetime.now(datetime.timezone.utc)
+
+    def store(dataset, moment, fields):
+        siem.es("POST", f"/logs-{dataset}-local/_doc", {
+            "@timestamp": moment.isoformat(), "event": {"dataset": dataset, **fields.pop("event", {})}, **fields})
+
+    store("labsphere.identity", now, {
+        "event": {"action": "login", "outcome": "success"}, "user": {"name": TARGET},
+        "labsphere": {"off_hours": True}, "message": "Simulation UC-03"})
+    store("labsphere.heartbeat", now - datetime.timedelta(seconds=185), {
+        "service": {"name": "simulation-silencieuse"}, "message": "Simulation UC-11"})
+    print("UC-03 / UC-11: simulated night sign-in and silent service")
+
+
+def working_hours(project, siem):
+    """The rule above uses a flag; prove here that the pipeline computes it correctly."""
+    # Morocco is at UTC+0 or UTC+1 depending on the season: both hours are valid either way.
+    day = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=1)
+    while day.isoweekday() == 7:
+        day -= datetime.timedelta(days=1)
+    marker = "controle-" + secrets.token_hex(4)
+    moments = {f"{marker}-{hour}": day.replace(hour=hour, minute=30) for hour in (3, 12)}
+    with (project.repo / ".labsphere-local/logs/auth/auth.log").open("a", encoding="utf-8", newline="\n") as handle:
+        for user, moment in moments.items():
+            handle.write(f"{moment.isoformat(timespec='milliseconds')} vm-simulation sshd[4200]: "
+                         f"Accepted publickey for {user} from 127.0.0.1 port 50100 ssh2\n")
+
+    def flags():
+        found = siem.es("POST", "/logs-labsphere.host-local/_search", {
+            "query": {"terms": {"user.name": list(moments)}}})["hits"]["hits"]
+        return {hit["_source"]["user"]["name"][-2:].strip("-"): hit["_source"]["labsphere"]["off_hours"]
+                for hit in found} if len(found) == 2 else None
+
+    require(wait_until("the working-hours lines were not indexed", flags, 60) == {"3": True, "12": False},
+            "The pipeline misjudged the working hours.")
+    print("UC-03: 03:30 is outside working hours, 12:30 is not")
 
 
 def protections(siem, start):
@@ -236,8 +307,10 @@ def main():
             scenarios = [pool.submit(normal_activity, project, keycloak),
                          pool.submit(credential_attack, keycloak, password),
                          pool.submit(denied_burst), pool.submit(protections, siem, start),
-                         pool.submit(injections, director),
-                         pool.submit(mass_archive, director), pool.submit(ssh_root, project)]
+                         pool.submit(injections, director, siem, start),
+                         pool.submit(mass_archive, director), pool.submit(ssh_root, project),
+                         pool.submit(rejected_uploads, director), pool.submit(crash, project),
+                         pool.submit(uncontrollable_events, siem), pool.submit(working_hours, project, siem)]
             for scenario in scenarios:
                 scenario.result()
         print("Waiting for the detection rules (they run every minute)...")

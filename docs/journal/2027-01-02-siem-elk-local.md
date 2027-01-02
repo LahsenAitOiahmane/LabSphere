@@ -22,7 +22,7 @@ développement de Vite change.
   import), `dashboards.py`, `rules.json`, `simulate.py`, tests, `start.ps1`, README.
 - `frontend/vite.config.ts` : proxy local, voir plus bas.
 - `.github/workflows/ci.yml` : tests hors ligne du SIEM dans **Platform safety**.
-- `docs/observability/` : quatre captures. `README.md`, `docs/guide-installation.md`
+- `docs/screenshots/` : captures. `README.md`, `docs/guide-installation.md`
   et `docs/demo-soutenance.md` : liens.
 
 ## Défauts trouvés pendant les essais et corrigés
@@ -47,11 +47,11 @@ développement de Vite change.
 | Parcours E2E `frontend/e2e/run-all.mjs` | **8 sur 8** après la correction ci-dessous (5 avant) |
 | Frontend : `typecheck`, `lint`, `format:check`, `build`, Vitest | **OK**, 285 tests |
 
-![Alertes du SIEM](../observability/alertes.jpg)
+![Alertes du SIEM](../screenshots/03-siem-alertes.jpg)
 
-![Sécurité et santé](../observability/securite.jpg)
+![Sécurité et santé](../screenshots/02-siem-securite-sante.jpg)
 
-![Règles de détection](../observability/regles.jpg)
+![Règles de détection](../screenshots/04-siem-12-regles.jpg)
 
 ## Enregistrement impossible en local : corrigé
 
@@ -64,6 +64,19 @@ Correction dans `frontend/vite.config.ts` : `changeOrigin: false` garde l'en-tê
 navigateur, comme Nginx sur la VM. Le filtre CORS n'est pas modifié ; une origine
 étrangère reçoit toujours 403.
 
+## Adaptation aux conteneurs (SCRUM-91)
+
+Les microservices tournent maintenant chacun dans un conteneur, sans fichier journal.
+
+- `infra/local/compose.siem-logs.yaml`, activé par `-SiemLogs` : chaque conteneur écrit
+  dans son propre dossier, lu par Filebeat. Le socket Docker n'est pas utilisé.
+- Chaque ligne d'accès commence par le nom du service, pour que Filebeat ne confonde pas
+  deux fichiers dont les premiers octets seraient identiques.
+- Défaut trouvé : `siem.py up` gardait l'ancienne configuration de Filebeat et de Logstash.
+  Une empreinte de la configuration force maintenant leur redémarrage.
+- Vérifié sur les vraies images : 7 conteneurs sains, journaux reçus des 7 services,
+  7 règles sur 7 déclenchées, 0 ligne illisible.
+
 ## Sécurité et limites
 
 - Les lignes SSH (UC-09) sont simulées ; les autres attaques sont de vraies
@@ -73,10 +86,8 @@ navigateur, comme Nginx sur la VM. Le filtre CORS n'est pas modifié ; une origi
   Logstash (`debug` 0.2.1, CVE-2026-162279). Elles viennent de l'éditeur. Risque limité
   ici, car les ports restent sur `127.0.0.1` ; ne pas déployer sans nouvelle version.
 - Ces images ne sont pas scannées par la CI.
-- Depuis SCRUM-91, `start-all.ps1` lance les microservices en conteneurs, qui n'écrivent
-  pas de fichiers journaux. `start.ps1` utilise donc l'option `-Java` ; la collecte
-  depuis les conteneurs reste à faire.
-- Pas de TLS, pas d'envoi d'alertes par e-mail, 7 cas de détection sur 12.
+- Pas de TLS, pas d'envoi d'alertes par e-mail. Les 5 cas manquants ont été ajoutés ensuite :
+  [contrôles locaux](2027-01-02-controles-securite-locaux.md).
 
 ## Rollback
 

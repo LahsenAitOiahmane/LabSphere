@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 
 @RestControllerAdvice
 public class DocumentProblemHandler {
@@ -54,10 +56,21 @@ public class DocumentProblemHandler {
     ServletRequestBindingException.class,
     MethodArgumentTypeMismatchException.class,
     HandlerMethodValidationException.class,
-    ConstraintViolationException.class
+    ConstraintViolationException.class,
+    MultipartException.class
   })
   ProblemDetail malformed(Exception error, HttpServletRequest request) {
     return problem(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "Requête invalide.", request, Map.of());
+  }
+
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  ProblemDetail tooLarge(MaxUploadSizeExceededException error, HttpServletRequest request) {
+    return problem(
+        HttpStatus.CONTENT_TOO_LARGE,
+        "FILE_TOO_LARGE",
+        "Le fichier dépasse la taille autorisée.",
+        request,
+        Map.of());
   }
 
   @ExceptionHandler(DataIntegrityViolationException.class)

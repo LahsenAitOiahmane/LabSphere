@@ -3,7 +3,7 @@
 import json
 
 DATASETS = ("labsphere.identity", "labsphere.identity_admin", "labsphere.audit",
-            "labsphere.access", "labsphere.app", "labsphere.host", "labsphere.parse_failure")
+            "labsphere.access", "labsphere.heartbeat", "labsphere.app", "labsphere.host", "labsphere.parse_failure")
 DATA_VIEW = "labsphere-logs"
 LAYER = "layer1"
 LOGIN = 'event.dataset : "labsphere.identity" and event.action : "login"'

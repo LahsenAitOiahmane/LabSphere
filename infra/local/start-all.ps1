@@ -7,16 +7,19 @@
   Étapes : Docker Desktop -> PostgreSQL/Keycloak/RabbitMQ/Redis -> gateway et
   6 microservices (un conteneur chacun) -> site (Vite). Aucun mot de passe
   n'est affiché ni copié. Option -Java : services lancés sans conteneur, pour
-  déboguer (il faut alors un JDK 21).
+  déboguer (il faut alors un JDK 21). Option -SiemLogs : les conteneurs écrivent
+  aussi les fichiers lus par le SIEM (voir infra/observability/start.ps1).
   Les journaux sont écrits dans .labsphere-local/logs (dossier ignoré par Git).
 #>
 param(
   [string]$Project = 'labsphere-local-uca',
   [switch]$Build,
-  [switch]$Java
+  [switch]$Java,
+  [switch]$SiemLogs
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Java -and $SiemLogs) { throw 'Le SIEM lit les journaux des conteneurs : -Java et -SiemLogs sont incompatibles.' }
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $repo
 $logs = Join-Path $repo '.labsphere-local\logs'
@@ -91,7 +94,8 @@ if (-not $Java) {
     if ($owner) { throw "Un service Java tourne encore sur le port $port : lancez d'abord stop-all.ps1." }
   }
   # Première fois : 10 à 20 minutes (Maven dans Docker). Ensuite, seuls les services modifiés sont reconstruits.
-  py -3 infra/local/apps.py --project $Project up
+  $siemOption = @(if ($SiemLogs) { '--siem-logs' })
+  py -3 infra/local/apps.py --project $Project up @siemOption
   if ($LASTEXITCODE -ne 0) { throw 'Les microservices ne démarrent pas (voir le message ci-dessus).' }
 } else {
 py -3 infra/local/apps.py --project $Project down

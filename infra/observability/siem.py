@@ -10,6 +10,7 @@ No volume is ever deleted.
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -58,6 +59,16 @@ def database_grants(password):
     ]) + "\n"
 
 
+def config_hash():
+    """Compose ignores edits inside mounted files; this label makes it recreate the containers."""
+    digest = hashlib.sha256()
+    for folder in ("elasticsearch", "filebeat", "kibana", "logstash"):
+        for path in sorted((HERE / folder).rglob("*")):
+            if path.is_file():
+                digest.update(path.relative_to(HERE).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+    return digest.hexdigest()[:16]
+
+
 class Siem:
     def __init__(self, project):
         self.project = project
@@ -77,13 +88,14 @@ class Siem:
         require(not unknown, "Unexpected files in the SIEM secrets directory; inspect privately.")
         for name in SECRETS:
             create_or_check_secret(self.secret_dir / name)
-        (self.project.repo / ".labsphere-local" / "logs" / "access").mkdir(parents=True, exist_ok=True)
+        (self.project.repo / ".labsphere-local" / "logs" / "services").mkdir(parents=True, exist_ok=True)
         (self.project.repo / ".labsphere-local" / "logs" / "auth").mkdir(parents=True, exist_ok=True)
 
     def environment(self):
         env = {k: v for k, v in os.environ.items() if not k.startswith("COMPOSE_")}
         env.update(self.project.ports)
         env["SIEM_SECRETS_DIR"] = str(self.secret_dir.resolve())
+        env["SIEM_CONFIG_HASH"] = config_hash()
         env["SIEM_LOGS_DIR"] = str((self.project.repo / ".labsphere-local" / "logs").resolve())
         return env
 
@@ -165,11 +177,16 @@ class Siem:
         require(result["success"], "Dashboard import failed: " + json.dumps(result.get("errors"))[:600])
         print(f"Kibana: {result['successCount']} objects imported")
         self.kibana("POST", "/api/detection_engine/index")
-        existing = {rule["rule_id"] for rule in
+        existing = {rule["rule_id"]: rule["type"] for rule in
                     self.kibana("GET", "/api/detection_engine/rules/_find?per_page=100")["data"]}
         rules = json.loads((HERE / "rules.json").read_text(encoding="utf-8"))
         for rule in rules:
-            method = "PUT" if rule["rule_id"] in existing else "POST"
+            kind = existing.get(rule["rule_id"])
+            if kind not in (None, rule["type"]):
+                # Kibana cannot change the type of a rule. Its past alerts are kept.
+                self.kibana("DELETE", "/api/detection_engine/rules?rule_id=" + rule["rule_id"])
+                kind = None
+            method = "PUT" if kind else "POST"
             self.kibana(method, "/api/detection_engine/rules", rule)
         print(f"Elastic Security: {len(rules)} detection rules enabled")
 
