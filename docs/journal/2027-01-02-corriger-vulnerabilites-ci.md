@@ -13,6 +13,10 @@ Trois étapes de la CI échouaient sur `5d6b165`, et à l'identique sur `main`
 | `npm audit --audit-level=high` | `ws`, `parse5` (indirectes, développement) | haute | voir `package-lock.json` |
 | Scans Trivy Maven et archives | Spring Boot 4.1.2, CVE-2026-59414 : contournement d'autorisation par barre oblique finale | critique | 4.1.3 |
 | Scans Trivy Maven et archives | Tomcat 11.0.27, CVE-2026-118028 : règles `RewriteValve` | critique | 11.0.29 |
+| Scan Trivy des paquets système | `glibc` 2.35-0ubuntu3.15, CVE-2026-136270 | haute | 2.35-0ubuntu3.19 |
+
+La dernière ligne n'est apparue qu'après le premier correctif (`097f230`, run
+CI 53229895179) : cette étape était ignorée tant que les scans Maven échouaient.
 
 ## Modifications
 
@@ -22,6 +26,9 @@ Trois étapes de la CI échouaient sur `5d6b165`, et à l'identique sur `main`
   forcée.
 - `frontend/package-lock.json` : `npm audit fix --ignore-scripts`, sans
   `--force` ; `package.json` inchangé.
+- `infra/delivery/backend.Dockerfile` et `backend/Dockerfile` : mise à jour de
+  `libc6`, `libc-bin` et `locales`, avec contrôle de version minimale comme pour
+  `libssl3` ; `infra/delivery/test_runtime_base.py` vérifie ces versions.
 - `README.md` et ADR 0003 : versions à jour.
 
 ## Validation
@@ -33,6 +40,7 @@ Trois étapes de la CI échouaient sur `5d6b165`, et à l'identique sur `main`
 | `npm ci --ignore-scripts`, `typecheck`, `lint`, `format:check`, `build` | **OK** |
 | `npm test` (Vitest) | **42 fichiers, 285 tests OK** |
 | `npm audit --audit-level=high` | **OK** ; 11 avis modérés restants (chaîne ESLint) |
+| CI sur `097f230` | Frontend, Platform safety, Secret scan et scans Maven **OK** ; scan des paquets système **ÉCHEC** (`glibc`) |
 
 ## Limites
 

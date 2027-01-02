@@ -29,7 +29,10 @@ class RuntimeBaseTest(unittest.TestCase):
         for package, version in (("libssl3", "3.0.2-0ubuntu1.30"),
                                  ("libbrotli1", "1.0.9-2ubuntu0.1"),
                                  ("apt", "2.4.15ubuntu0.1"),
-                                 ("libapt-pkg6.0", "2.4.15ubuntu0.1")):
+                                 ("libapt-pkg6.0", "2.4.15ubuntu0.1"),
+                                 ("libc6", "2.35-0ubuntu3.19"),
+                                 ("libc-bin", "2.35-0ubuntu3.19"),
+                                 ("locales", "2.35-0ubuntu3.19")):
             self.assertIn("dpkg --compare-versions \"$(dpkg-query -W -f='${Version}' "
                           + package + ")\" ge '" + version + "'", patch)
         self.assertIn("rm -rf /var/lib/apt/lists/*", patch)
