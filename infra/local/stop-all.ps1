@@ -25,7 +25,15 @@ function Stop-Port($port, $label) {
   }
 }
 
-Write-Host '==> Site et services Java'
+cmd /c 'docker info >nul 2>&1'
+$dockerUp = $LASTEXITCODE -eq 0
+# Les microservices d'abord : ils utilisent le réseau des dépendances.
+if ($dockerUp) {
+  Write-Host '==> Conteneurs des microservices'
+  py -3 infra/local/apps.py --project $Project down
+}
+
+Write-Host '==> Site, e-mails de test et services Java lancés sans conteneur'
 Stop-Port 5173 'site'
 Stop-Port 8080 'api-gateway'
 Stop-Port 8082 'equipment-service'
@@ -37,9 +45,8 @@ Stop-Port 8087 'notification-service'
 Stop-Port 1025 'capture SMTP'
 Stop-Port 8025 'inbox de test'
 
-Write-Host '==> Conteneurs Docker (données conservées)'
-cmd /c 'docker info >nul 2>&1'
-if ($LASTEXITCODE -eq 0) {
+Write-Host '==> Conteneurs des dépendances (données conservées)'
+if ($dockerUp) {
   py -3 infra/local/dev.py --project $Project down
 } else {
   Write-Host '    Docker est déjà arrêté.'

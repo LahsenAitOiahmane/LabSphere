@@ -10,17 +10,18 @@ Read the [current Sultan handoff](docs/handoff/2026-12-07-sultan-continuation.md
 for remaining coding, known integration gaps and validation commands. This
 checkpoint has not passed final acceptance and is not ready for main.
 
-| Entry point                                                                                  | Purpose                                                                        |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [Development interface](https://172.208.106.244/)                                            | Shared Azure development preview, not production                               |
-| [Platform health](https://172.208.106.244/health)                                            | Sanitized health of the 12 containers; not business/E2E validation             |
-| [Jira project](https://lahsenaitoihmane.atlassian.net/jira/software/projects/SCRUM/boards/1) | Work assignments, acceptance criteria and evidence                             |
-| [Team readiness report](https://lahsenaitoihmane.atlassian.net/wiki/spaces/SD/pages/425986)  | Dated Confluence checkpoints; latest section supersedes older observations     |
-| [Guide utilisateur (français)](docs/guide-utilisateur/README.md)                             | Everyday use of each module and role, with screenshots                         |
-| [Guide d'installation (français)](docs/guide-installation.md)                                | Whole application on one PC: start-all/stop-all, accounts, manual steps, fixes |
-| [API documentation](docs/api/README.md)                                                      | Consolidated OpenAPI 3.1 contract behind the gateway, readable in a browser    |
-| [Dossier de démonstration (soutenance)](docs/demo-soutenance.md)                             | Demo script by person, fallback plan and requirement → delivery → proof matrix |
-| [Dossier d'architecture C4](docs/architecture-c4.md)                                         | Context, containers and components, with known gaps between plan and code      |
+| Entry point                                                                                  | Purpose                                                                          |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [Development interface](https://172.208.106.244/)                                            | Shared Azure development preview, not production                                 |
+| [Platform health](https://172.208.106.244/health)                                            | Sanitized health of the 12 containers; not business/E2E validation               |
+| [Jira project](https://lahsenaitoihmane.atlassian.net/jira/software/projects/SCRUM/boards/1) | Work assignments, acceptance criteria and evidence                               |
+| [Team readiness report](https://lahsenaitoihmane.atlassian.net/wiki/spaces/SD/pages/425986)  | Dated Confluence checkpoints; latest section supersedes older observations       |
+| [Guide utilisateur (français)](docs/guide-utilisateur/README.md)                             | Everyday use of each module and role, with screenshots                           |
+| [Guide d'installation (français)](docs/guide-installation.md)                                | Whole application on one PC: start-all/stop-all, accounts, manual steps, fixes   |
+| [API documentation](docs/api/README.md)                                                      | Consolidated OpenAPI 3.1 contract behind the gateway, readable in a browser      |
+| [Dossier de démonstration (soutenance)](docs/demo-soutenance.md)                             | Demo script by person, fallback plan and requirement → delivery → proof matrix   |
+| [Communication des microservices](docs/communication-microservices.md)                       | One container per service; every synchronous REST and asynchronous RabbitMQ link |
+| [Dossier d'architecture C4](docs/architecture-c4.md)                                         | Context, containers and components, with known gaps between plan and code        |
 
 ## Contents
 
@@ -494,19 +495,20 @@ rebuilding matching reports, run the changed-line coverage guard described in
 line coverage and 80% changed executable Java-line coverage; do not skip tests,
 lower thresholds or broaden bootstrap exclusions to obtain green checks.
 
-To preview a local container, first verify/package the backend then use the
-existing runtime Dockerfile (PowerShell can put each command on one line):
+To run the gateway and the six services locally, one container each, start the
+dependencies and then `python3 infra/local/apps.py --project labsphere-local-uca up`
+([details](docs/communication-microservices.md)). To build a single image:
 
 ```bash
-docker build -f backend/Dockerfile --build-arg JAR_FILE=backend/equipment-service/target/equipment-service-0.1.0-SNAPSHOT.jar -t labsphere/equipment:local .
+docker build -f backend/Dockerfile --build-arg MODULE=equipment-service -t labsphere/equipment-service:local .
 docker build -f frontend/Dockerfile -t labsphere/frontend:local .
 ```
 
 An image build alone does not start the app or configure networking/identity.
 Use loopback-only ports and explicit container-reachable Keycloak/JWK settings
 for any reviewed local container runtime; `localhost` inside a container means
-that container, not the host. Native `java -jar` is the documented simple laptop
-path. Do not execute the VM's root operator installer to run a local image.
+that container, not the host. `infra/local/apps.py` already applies these rules;
+native `java -jar` remains available for debugging. Do not execute the VM's root operator installer to run a local image.
 
 New services require a separate reviewed change to the Maven reactor, tests,
 delivery controller's fixed service inventory/manifest, resource limits, security,

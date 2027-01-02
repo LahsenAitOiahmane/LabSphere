@@ -13,3 +13,5 @@ docs
 **/*.key
 **/*.log
 **/__pycache__
+.labsphere-local
+**/target

@@ -5,12 +5,15 @@
       powershell -ExecutionPolicy Bypass -File infra/local/start-all.ps1
 
   Étapes : Docker Desktop -> PostgreSQL/Keycloak/RabbitMQ/Redis -> gateway et
-  6 services Java -> site (Vite). Aucun mot de passe n'est affiché ni copié.
+  6 microservices (un conteneur chacun) -> site (Vite). Aucun mot de passe
+  n'est affiché ni copié. Option -Java : services lancés sans conteneur, pour
+  déboguer (il faut alors un JDK 21).
   Les journaux sont écrits dans .labsphere-local/logs (dossier ignoré par Git).
 #>
 param(
   [string]$Project = 'labsphere-local-uca',
-  [switch]$Build
+  [switch]$Build,
+  [switch]$Java
 )
 
 $ErrorActionPreference = 'Stop'
@@ -68,8 +71,32 @@ Step "Dépendances Docker (projet $Project)"
 py -3 infra/local/dev.py --project $Project up
 if ($LASTEXITCODE -ne 0) { throw 'Les conteneurs ne démarrent pas (voir le message ci-dessus).' }
 
-# 3. Services Java -------------------------------------------------------------
-Step 'Services Java'
+# 3. Capture des e-mails de test ------------------------------------------------
+# Un programme local, joint par notification-service via host.docker.internal.
+if (-not (Listening 1025)) {
+  $smtpScript = Join-Path $repo 'infra/local/smtp_capture.py'
+  Start-Process -FilePath python -WorkingDirectory $repo -WindowStyle Hidden `
+    -ArgumentList '-B', ('"' + $smtpScript + '"'), '--project', $Project `
+    -RedirectStandardOutput "$logs\smtp.log" -RedirectStandardError "$logs\smtp.err.log"
+  WaitFor 'SMTP de capture local' { Listening 1025 } 30
+}
+
+# 4. Gateway et microservices -----------------------------------------------------
+if (-not $Java) {
+  Step 'Gateway et 6 microservices (un conteneur par service)'
+  foreach ($port in 8080, 8082, 8083, 8084, 8085, 8086, 8087) {
+    $owner = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue |
+      ForEach-Object { Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue } |
+      Where-Object { $_.ProcessName -eq 'java' }
+    if ($owner) { throw "Un service Java tourne encore sur le port $port : lancez d'abord stop-all.ps1." }
+  }
+  # Première fois : 10 à 20 minutes (Maven dans Docker). Ensuite, seuls les services modifiés sont reconstruits.
+  py -3 infra/local/apps.py --project $Project up
+  if ($LASTEXITCODE -ne 0) { throw 'Les microservices ne démarrent pas (voir le message ci-dessus).' }
+} else {
+py -3 infra/local/apps.py --project $Project down
+if ($LASTEXITCODE -ne 0) { throw 'Les conteneurs des microservices ne peuvent pas être arrêtés.' }
+Step 'Services Java (sans conteneur)'
 $services = @(
   @{ name = 'equipment-service';   port = 8082; secrets = 'EQUIPMENT_SECRETS_DIR' },
   @{ name = 'maintenance-service'; port = 8083; secrets = 'MAINTENANCE_SECRETS_DIR' },
@@ -103,13 +130,6 @@ $env:SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED = 'false'
 $env:NOTIFICATION_MAIL_ENABLED = 'true'
 $env:NOTIFICATION_MAIL_FROM = 'labsphere@development.invalid'
 $env:DOCUMENT_STORAGE_DIR = Join-Path $repo ".labsphere-local\$Project\documents"
-if (-not (Listening 1025)) {
-  $smtpScript = Join-Path $repo 'infra/local/smtp_capture.py'
-  Start-Process -FilePath python -WorkingDirectory $repo -WindowStyle Hidden `
-    -ArgumentList '-B', ('"' + $smtpScript + '"'), '--project', $Project `
-    -RedirectStandardOutput "$logs\smtp.log" -RedirectStandardError "$logs\smtp.err.log"
-  WaitFor 'SMTP de capture local' { Listening 1025 } 30
-}
 $env:RABBITMQ_HOST = '127.0.0.1'
 
 foreach ($svc in $services) {
@@ -126,13 +146,14 @@ foreach ($svc in $services) {
   $port = $svc.port
   WaitFor $svc.name { try { (Invoke-RestMethod "http://127.0.0.1:$port/actuator/health" -TimeoutSec 4).status -eq 'UP' } catch { $false } } 180
 }
+}
 
-# 4. Comptes de démonstration (idempotent) ---------------------------------------
+# 5. Comptes de démonstration (idempotent) ---------------------------------------
 Step 'Comptes de démonstration'
 py -3 infra/local/role_demo.py --project $Project 2>&1 |
   Where-Object { $_ -match '^(demo-|ROLE_DEMO)' } | ForEach-Object { Write-Host "    $($_ -replace ';.*$','')" }
 
-# 5. Site web ---------------------------------------------------------------------------
+# 6. Site web ---------------------------------------------------------------------------
 Step 'Site web (Vite)'
 Set-Location (Join-Path $repo 'frontend')
 if (-not (Test-Path 'node_modules')) {

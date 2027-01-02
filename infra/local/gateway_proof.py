@@ -9,6 +9,7 @@ password grant for the synthetic demo accounts only; the browser client stays PK
 script never targets Azure. It creates synthetic records whose names start with "Gateway proof".
 """
 
+import argparse
 import json
 import sys
 import urllib.error
@@ -163,7 +164,9 @@ def scenario(gateway, director, technician, report, today=None):
 
 
 def main():
-    project = Project()
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--project", default="labsphere-local", help="isolated local project name")
+    project = Project(parser.parse_args().project)
     project.check_marker()
     identity = Identity(project)
     realm = json.loads((project.repo / "infra/compose/keycloak/cac-realm.json").read_text())
