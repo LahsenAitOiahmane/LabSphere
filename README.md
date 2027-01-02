@@ -10,19 +10,18 @@ Read the [current Sultan handoff](docs/handoff/2026-12-07-sultan-continuation.md
 for remaining coding, known integration gaps and validation commands. This
 checkpoint has not passed final acceptance and is not ready for main.
 
-| Entry point                                                                                  | Purpose                                                                        |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [Development interface](https://172.208.106.244/)                                            | Shared Azure development preview, not production                               |
-| [Platform health](https://172.208.106.244/health)                                            | Sanitized health of the 12 containers; not business/E2E validation             |
-| [Jira project](https://lahsenaitoihmane.atlassian.net/jira/software/projects/SCRUM/boards/1) | Work assignments, acceptance criteria and evidence                             |
-| [Team readiness report](https://lahsenaitoihmane.atlassian.net/wiki/spaces/SD/pages/425986)  | Dated Confluence checkpoints; latest section supersedes older observations     |
-| [Guide utilisateur (français)](docs/guide-utilisateur/README.md)                             | Everyday use of each module and role, with screenshots                         |
-| [Guide d'installation (français)](docs/guide-installation.md)                                | Whole application on one PC: start-all/stop-all, accounts, manual steps, fixes |
-| [API documentation](docs/api/README.md)                                                      | Consolidated OpenAPI 3.1 contract behind the gateway, readable in a browser    |
-| [Dossier de démonstration (soutenance)](docs/demo-soutenance.md)                             | Demo script by person, fallback plan and requirement → delivery → proof matrix |
-| [Guide mobile](docs/mobile/README.md)                                                        | PWA, coque Capacitor et companion React Native, en local uniquement            |
+| Entry point                                                                                  | Purpose                                                                          |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [Development interface](https://172.208.106.244/)                                            | Shared Azure development preview, not production                                 |
+| [Platform health](https://172.208.106.244/health)                                            | Sanitized health of the 12 containers; not business/E2E validation               |
+| [Jira project](https://lahsenaitoihmane.atlassian.net/jira/software/projects/SCRUM/boards/1) | Work assignments, acceptance criteria and evidence                               |
+| [Team readiness report](https://lahsenaitoihmane.atlassian.net/wiki/spaces/SD/pages/425986)  | Dated Confluence checkpoints; latest section supersedes older observations       |
+| [Guide utilisateur (français)](docs/guide-utilisateur/README.md)                             | Everyday use of each module and role, with screenshots                           |
+| [Guide d'installation (français)](docs/guide-installation.md)                                | Whole application on one PC: start-all/stop-all, accounts, manual steps, fixes   |
+| [API documentation](docs/api/README.md)                                                      | Consolidated OpenAPI 3.1 contract behind the gateway, readable in a browser      |
+| [Dossier de démonstration (soutenance)](docs/demo-soutenance.md)                             | Demo script by person, fallback plan and requirement → delivery → proof matrix   |
 | [Communication des microservices](docs/communication-microservices.md)                       | One container per service; every synchronous REST and asynchronous RabbitMQ link |
-| [Dossier d'architecture C4](docs/architecture-c4.md)                                         | Context, containers and components, with known gaps between plan and code      |
+| [Dossier d'architecture C4](docs/architecture-c4.md)                                         | Context, containers and components, with known gaps between plan and code        |
 
 ## Contents
 
@@ -75,7 +74,7 @@ runs and temporary build/scanner containers are not additional application
 services. The host Nginx HTTPS edge is **not another Docker container**. Azure Blob
 Storage is a managed Azure service, **not a thirteenth container**.
 
-Current source: **Java 21 / Spring Boot 4.1.3**, Maven wrapper; **React 19 /
+Current source: **Java 21 / Spring Boot 4.1.2**, Maven wrapper; **React 19 /
 TypeScript / Vite**, CSS, IBM Plex Sans and Satoshi display headings; Docker
 Compose on Ubuntu 24.04 Azure VM.
 Exact dependency versions and security overrides live in [pom.xml](pom.xml),
@@ -455,17 +454,6 @@ Lenis and Lucide. React Router, Tailwind, shadcn/ui, TanStack Query, React Hook
 Form, Zod, charts, Storybook and a Playwright test suite in strategy documents are
 still proposals, not installed application dependencies. Choose additions with
 compatibility, purpose, tests and owner review.
-
-## Mobile (local extension)
-
-This is an extension outside the original requirements, kept local for now.
-Three channels share the same gateway and Keycloak client:
-[PWA](docs/mobile/README.md) (`frontend/`), [Capacitor APK](mobile/capacitor/README.md)
-and a read-first Expo companion (`mobile/react-native/`). See the
-[installation guide](docs/mobile/installation-mobile.md), the local
-[Keycloak admin guide](docs/mobile/keycloak-acces-admin.md) and
-[proposed ADR-004](docs/adr/0004-mobile-delivery.md). Never expose internal
-services to test on a phone: use `adb reverse` or the local network only.
 
 ## Backend and microservice developer guide
 
