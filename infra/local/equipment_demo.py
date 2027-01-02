@@ -51,7 +51,12 @@ def prepare(project):
     require(client.get('publicClient') and not client.get('directAccessGrantsEnabled'),
             'Expected the existing public PKCE browser client.')
     definition = json.loads((project.repo / 'infra/compose/keycloak/cac-realm.json').read_text())['clients'][0]
-    client.setdefault('attributes', {})['post.logout.redirect.uris'] = 'http://localhost:5173/*'
+    # Persisted realms keep their existing client when the import file changes.
+    for field in ('redirectUris', 'webOrigins'):
+        existing_values = client.get(field) or []
+        client[field] = list(dict.fromkeys(existing_values + definition[field]))
+    client.setdefault('attributes', {})['post.logout.redirect.uris'] = (
+        definition['attributes']['post.logout.redirect.uris'])
     identity.admin('clients/' + client['id'], 'PUT', client)
     existing = {mapper['name']: mapper for mapper in identity.admin('clients/' + client['id'] + '/protocol-mappers/models')}
     for mapper in definition['protocolMappers']:

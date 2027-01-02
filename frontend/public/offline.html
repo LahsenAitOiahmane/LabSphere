@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#087f73" />
+    <title>LabSphere — hors ligne</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family: 'IBM Plex Sans', system-ui, sans-serif;
+        background: #f4f7f6;
+        color: #123b36;
+        text-align: center;
+      }
+      main {
+        max-width: 32rem;
+      }
+      img {
+        width: 72px;
+        height: 72px;
+        border-radius: 18px;
+      }
+      h1 {
+        font-size: 1.4rem;
+        margin: 18px 0 8px;
+      }
+      p {
+        line-height: 1.55;
+        color: #47645f;
+      }
+      button {
+        margin-top: 18px;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 22px;
+        font: inherit;
+        font-weight: 600;
+        color: #fff;
+        background: #087f73;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/icon-192.png" alt="" />
+      <h1>LabSphere est hors ligne</h1>
+      <p>
+        Cette page n'est pas encore disponible sans réseau. Les données
+        authentifiées ne sont jamais mises en cache. Reconnectez l'appareil au
+        réseau local puis réessayez.
+      </p>
+      <button type="button" onclick="location.reload()">Réessayer</button>
+    </main>
+  </body>
+</html>

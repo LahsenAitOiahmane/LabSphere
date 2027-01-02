@@ -20,6 +20,8 @@ checkpoint has not passed final acceptance and is not ready for main.
 | [Guide d'installation (français)](docs/guide-installation.md)                                | Whole application on one PC: start-all/stop-all, accounts, manual steps, fixes |
 | [API documentation](docs/api/README.md)                                                      | Consolidated OpenAPI 3.1 contract behind the gateway, readable in a browser    |
 | [Dossier de démonstration (soutenance)](docs/demo-soutenance.md)                             | Demo script by person, fallback plan and requirement → delivery → proof matrix |
+| [Guide mobile](docs/mobile/README.md)                                                        | PWA, coque Capacitor et companion React Native, en local uniquement            |
+| [Communication des microservices](docs/communication-microservices.md)                       | One container per service; every synchronous REST and asynchronous RabbitMQ link |
 | [Dossier d'architecture C4](docs/architecture-c4.md)                                         | Context, containers and components, with known gaps between plan and code      |
 
 ## Contents
@@ -73,7 +75,7 @@ runs and temporary build/scanner containers are not additional application
 services. The host Nginx HTTPS edge is **not another Docker container**. Azure Blob
 Storage is a managed Azure service, **not a thirteenth container**.
 
-Current source: **Java 21 / Spring Boot 4.1.2**, Maven wrapper; **React 19 /
+Current source: **Java 21 / Spring Boot 4.1.3**, Maven wrapper; **React 19 /
 TypeScript / Vite**, CSS, IBM Plex Sans and Satoshi display headings; Docker
 Compose on Ubuntu 24.04 Azure VM.
 Exact dependency versions and security overrides live in [pom.xml](pom.xml),
@@ -454,6 +456,17 @@ Form, Zod, charts, Storybook and a Playwright test suite in strategy documents a
 still proposals, not installed application dependencies. Choose additions with
 compatibility, purpose, tests and owner review.
 
+## Mobile (local extension)
+
+This is an extension outside the original requirements, kept local for now.
+Three channels share the same gateway and Keycloak client:
+[PWA](docs/mobile/README.md) (`frontend/`), [Capacitor APK](mobile/capacitor/README.md)
+and a read-first Expo companion (`mobile/react-native/`). See the
+[installation guide](docs/mobile/installation-mobile.md), the local
+[Keycloak admin guide](docs/mobile/keycloak-acces-admin.md) and
+[proposed ADR-004](docs/adr/0004-mobile-delivery.md). Never expose internal
+services to test on a phone: use `adb reverse` or the local network only.
+
 ## Backend and microservice developer guide
 
 1. Select the **existing owning service** and read its Jira criteria, API/event
@@ -494,19 +507,20 @@ rebuilding matching reports, run the changed-line coverage guard described in
 line coverage and 80% changed executable Java-line coverage; do not skip tests,
 lower thresholds or broaden bootstrap exclusions to obtain green checks.
 
-To preview a local container, first verify/package the backend then use the
-existing runtime Dockerfile (PowerShell can put each command on one line):
+To run the gateway and the six services locally, one container each, start the
+dependencies and then `python3 infra/local/apps.py --project labsphere-local-uca up`
+([details](docs/communication-microservices.md)). To build a single image:
 
 ```bash
-docker build -f backend/Dockerfile --build-arg JAR_FILE=backend/equipment-service/target/equipment-service-0.1.0-SNAPSHOT.jar -t labsphere/equipment:local .
+docker build -f backend/Dockerfile --build-arg MODULE=equipment-service -t labsphere/equipment-service:local .
 docker build -f frontend/Dockerfile -t labsphere/frontend:local .
 ```
 
 An image build alone does not start the app or configure networking/identity.
 Use loopback-only ports and explicit container-reachable Keycloak/JWK settings
 for any reviewed local container runtime; `localhost` inside a container means
-that container, not the host. Native `java -jar` is the documented simple laptop
-path. Do not execute the VM's root operator installer to run a local image.
+that container, not the host. `infra/local/apps.py` already applies these rules;
+native `java -jar` remains available for debugging. Do not execute the VM's root operator installer to run a local image.
 
 New services require a separate reviewed change to the Maven reactor, tests,
 delivery controller's fixed service inventory/manifest, resource limits, security,
