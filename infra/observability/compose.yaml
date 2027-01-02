@@ -1,0 +1,130 @@
+# Local-only Elastic stack (SCRUM-97/98). Start it with infra/observability/siem.py,
+# which creates the secrets, the accounts, the dashboards and the detection rules.
+x-siem: &siem
+  restart: "no"
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  networks: [siem]
+  labels:
+    labsphere.environment: local
+    labsphere.managed-by: local-siem-helper
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  elasticsearch:
+    <<: *siem
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.9@sha256:6c764ee6c0ba9b3abc25d153b726c59e221b9c0aa12acb5d0edb322d0e79b14b
+    entrypoint: [/bin/bash, /opt/labsphere/entrypoint.sh]
+    environment:
+      discovery.type: single-node
+      cluster.name: labsphere-siem-local
+      xpack.security.enabled: "true"
+      # Loopback and private Docker network only; a shared server needs TLS here.
+      xpack.security.http.ssl.enabled: "false"
+      xpack.security.transport.ssl.enabled: "false"
+      xpack.ml.enabled: "false"
+      ingest.geoip.downloader.enabled: "false"
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    ports: ["127.0.0.1:${SIEM_ELASTICSEARCH_PORT:-9200}:9200"]
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+      - ./elasticsearch/entrypoint.sh:/opt/labsphere/entrypoint.sh:ro
+    secrets: [elastic_password]
+    mem_limit: 2g
+    cpus: 2
+    healthcheck:
+      test: [CMD-SHELL, "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:9200/ | grep -qx 401"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 30s
+
+  kibana:
+    <<: *siem
+    image: docker.elastic.co/kibana/kibana:9.5.9@sha256:2755bc73a4e20452cea22e2c5e94e94bd4c3a629bf7390a30fc29f2a767cab02
+    entrypoint: [/bin/bash, /opt/labsphere/entrypoint.sh]
+    environment:
+      NODE_OPTIONS: --max-old-space-size=1024
+      SIEM_KIBANA_URL: http://localhost:${SIEM_KIBANA_PORT:-5601}
+    ports: ["127.0.0.1:${SIEM_KIBANA_PORT:-5601}:5601"]
+    volumes:
+      - ./kibana/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
+      - ./kibana/entrypoint.sh:/opt/labsphere/entrypoint.sh:ro
+    secrets: [kibana_password, kibana_encryption_key]
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+    mem_limit: 1536m
+    cpus: 2
+    healthcheck:
+      test: [CMD-SHELL, "curl -s http://127.0.0.1:5601/api/status | grep -q '\"level\":\"available\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 40
+      start_period: 60s
+
+  logstash:
+    <<: *siem
+    build: {context: ./logstash}
+    image: labsphere/logstash-local:9.5.9
+    entrypoint: [/bin/bash, /opt/labsphere/entrypoint.sh]
+    environment:
+      LS_JAVA_OPTS: -Xms512m -Xmx512m
+      SIEM_DB_HOST: host.docker.internal
+      SIEM_DB_PORT: ${LABSPHERE_LOCAL_POSTGRES_PORT:-15432}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - logstash_data:/usr/share/logstash/data
+      - ./logstash/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+      - ./logstash/audit.sql:/usr/share/logstash/config/audit.sql:ro
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
+      - ./logstash/entrypoint.sh:/opt/labsphere/entrypoint.sh:ro
+    secrets: [logstash_password, siem_db_password]
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+    mem_limit: 1536m
+    cpus: 2
+    healthcheck:
+      test: [CMD-SHELL, "curl -s http://127.0.0.1:9600/_node/pipelines/main | grep -q '\"workers\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  filebeat:
+    <<: *siem
+    image: docker.elastic.co/beats/filebeat:9.5.9@sha256:61e03b8aab202327a3508639b9fa526935482e2647c32d6ea58bfe0e05dc3568
+    command: [-e, --strict.perms=false]
+    volumes:
+      - filebeat_data:/usr/share/filebeat/data
+      - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ${SIEM_LOGS_DIR:?Run infra/observability/siem.py}:/logs:ro
+    depends_on:
+      logstash: {condition: service_healthy}
+    mem_limit: 256m
+    cpus: 0.5
+    healthcheck:
+      test: [CMD-SHELL, "curl -sf -o /dev/null http://127.0.0.1:5066/"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+networks:
+  siem:
+    labels: {labsphere.environment: local, labsphere.managed-by: local-siem-helper}
+
+volumes:
+  elasticsearch_data:
+    labels: {labsphere.environment: local, labsphere.managed-by: local-siem-helper}
+  logstash_data:
+    labels: {labsphere.environment: local, labsphere.managed-by: local-siem-helper}
+  filebeat_data:
+    labels: {labsphere.environment: local, labsphere.managed-by: local-siem-helper}
+
+secrets:
+  elastic_password: {file: "${SIEM_SECRETS_DIR:?Run infra/observability/siem.py}/elastic_password"}
+  kibana_password: {file: "${SIEM_SECRETS_DIR:?Run infra/observability/siem.py}/kibana_password"}
+  kibana_encryption_key: {file: "${SIEM_SECRETS_DIR:?Run infra/observability/siem.py}/kibana_encryption_key"}
+  logstash_password: {file: "${SIEM_SECRETS_DIR:?Run infra/observability/siem.py}/logstash_password"}
+  siem_db_password: {file: "${SIEM_SECRETS_DIR:?Run infra/observability/siem.py}/siem_db_password"}

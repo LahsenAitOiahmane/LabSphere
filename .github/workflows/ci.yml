@@ -193,6 +193,8 @@ jobs:
         run: python3 -B -m unittest discover -s infra/edge -p 'test_*.py'
       - name: Test public identity configuration boundaries
         run: python3 -B -m unittest discover -s infra/identity -p 'test_*.py'
+      - name: Test local SIEM boundaries, rules and dashboards offline
+        run: python3 -B -m unittest discover -s infra/observability -p 'test_*.py'
       - name: Verify themed native login, password change and MFA in disposable Keycloak
         run: python3 -B infra/identity/check_login_theme.py
       - name: Parse edge configuration with pinned Nginx

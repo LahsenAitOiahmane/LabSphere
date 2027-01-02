@@ -88,8 +88,9 @@ Implemented: protected team branches, quality/security CI, isolated laptop
 dependencies, secured backend bootstraps, frontend shell, HTTPS/health interface
 and automatic accepted-main delivery. Still feature work: business CRUD,
 service-owned migrations/adapters, actual gateway domain routes, SPA OIDC login,
-events and complete user journeys. There is no installed AKS/ELK/SonarQube or
-signed production-promotion pipeline to infer from the strategy documents.
+events and complete user journeys. There is no installed AKS/SonarQube or
+signed production-promotion pipeline to infer from the strategy documents. ELK and
+its SIEM rules run on a laptop only: see [local SIEM](infra/observability/README.md).
 
 ## Repository map
 

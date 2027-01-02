@@ -1,0 +1,307 @@
+[
+  {
+    "rule_id": "labsphere-uc-01",
+    "name": "UC-01 Force brute sur Keycloak",
+    "description": "Au moins 5 connexions refusées pour un même compte en 6 minutes.",
+    "severity": "high",
+    "risk_score": 73,
+    "enabled": true,
+    "interval": "1m",
+    "from": "now-6m",
+    "index": [
+      "logs-labsphere.*-local"
+    ],
+    "tags": [
+      "LabSphere",
+      "SCRUM-98"
+    ],
+    "false_positives": [
+      "Un utilisateur qui a oublié son mot de passe."
+    ],
+    "note": "Vérifier l'adresse source et le compte. Keycloak bloque déjà le compte temporairement. Contacter la personne ; changer le mot de passe en cas de doute.",
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0006",
+          "name": "Credential Access",
+          "reference": "https://attack.mitre.org/tactics/TA0006/"
+        },
+        "technique": [
+          {
+            "id": "T1110",
+            "name": "Brute Force",
+            "reference": "https://attack.mitre.org/techniques/T1110/"
+          }
+        ]
+      }
+    ],
+    "type": "threshold",
+    "language": "kuery",
+    "query": "event.dataset : \"labsphere.identity\" and event.action : \"login\" and event.outcome : \"failure\"",
+    "threshold": {
+      "field": [
+        "user.name"
+      ],
+      "value": 5
+    }
+  },
+  {
+    "rule_id": "labsphere-uc-02",
+    "name": "UC-02 Connexion réussie après plusieurs échecs",
+    "description": "Une connexion réussit après au moins 3 échecs du même compte en 10 minutes.",
+    "severity": "high",
+    "risk_score": 73,
+    "enabled": true,
+    "interval": "1m",
+    "from": "now-6m",
+    "index": [
+      "logs-labsphere.*-local"
+    ],
+    "tags": [
+      "LabSphere",
+      "SCRUM-98"
+    ],
+    "false_positives": [
+      "Un utilisateur qui retrouve son mot de passe après quelques essais."
+    ],
+    "note": "Demander à la personne si c'était elle. Sinon, fermer ses sessions dans Keycloak et changer son mot de passe.",
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0001",
+          "name": "Initial Access",
+          "reference": "https://attack.mitre.org/tactics/TA0001/"
+        },
+        "technique": [
+          {
+            "id": "T1078",
+            "name": "Valid Accounts",
+            "reference": "https://attack.mitre.org/techniques/T1078/"
+          }
+        ]
+      }
+    ],
+    "type": "eql",
+    "language": "eql",
+    "query": "sequence by user.name with maxspan=10m\n  [any where event.dataset == \"labsphere.identity\" and event.action == \"login\" and event.outcome == \"failure\"] with runs=3\n  [any where event.dataset == \"labsphere.identity\" and event.action == \"login\" and event.outcome == \"success\"]"
+  },
+  {
+    "rule_id": "labsphere-uc-04",
+    "name": "UC-04 Attribution d'un rôle Keycloak",
+    "description": "Un rôle du laboratoire vient d'être donné à un compte.",
+    "severity": "high",
+    "risk_score": 73,
+    "enabled": true,
+    "interval": "1m",
+    "from": "now-6m",
+    "index": [
+      "logs-labsphere.*-local"
+    ],
+    "tags": [
+      "LabSphere",
+      "SCRUM-98"
+    ],
+    "false_positives": [
+      "Création normale d'un compte par l'administrateur, y compris au premier démarrage des comptes de démonstration."
+    ],
+    "note": "Vérifier qui a donné le rôle et à qui. Retirer le rôle s'il n'était pas prévu.",
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0004",
+          "name": "Privilege Escalation",
+          "reference": "https://attack.mitre.org/tactics/TA0004/"
+        },
+        "technique": [
+          {
+            "id": "T1098",
+            "name": "Account Manipulation",
+            "reference": "https://attack.mitre.org/techniques/T1098/"
+          }
+        ]
+      }
+    ],
+    "type": "query",
+    "language": "kuery",
+    "query": "event.dataset : \"labsphere.identity_admin\" and event.action : \"create\" and labsphere.entity_type : *role_mapping"
+  },
+  {
+    "rule_id": "labsphere-uc-05",
+    "name": "UC-05 Rafale d'accès refusés (401/403)",
+    "description": "Au moins 20 réponses 401 ou 403 pour une même adresse en 6 minutes.",
+    "severity": "medium",
+    "risk_score": 47,
+    "enabled": true,
+    "interval": "1m",
+    "from": "now-6m",
+    "index": [
+      "logs-labsphere.*-local"
+    ],
+    "tags": [
+      "LabSphere",
+      "SCRUM-98"
+    ],
+    "false_positives": [
+      "Un navigateur resté ouvert avec une session expirée."
+    ],
+    "note": "Regarder les chemins demandés dans le tableau de bord Sécurité. Bloquer l'adresse si elle balaie l'API.",
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0043",
+          "name": "Reconnaissance",
+          "reference": "https://attack.mitre.org/tactics/TA0043/"
+        },
+        "technique": [
+          {
+            "id": "T1595",
+            "name": "Active Scanning",
+            "reference": "https://attack.mitre.org/techniques/T1595/"
+          }
+        ]
+      }
+    ],
+    "type": "threshold",
+    "language": "kuery",
+    "query": "event.dataset : \"labsphere.access\" and service.name : \"api-gateway\" and http.response.status_code : (401 or 403)",
+    "threshold": {
+      "field": [
+        "source.ip"
+      ],
+      "value": 20
+    }
+  },
+  {
+    "rule_id": "labsphere-uc-06",
+    "name": "UC-06 Tentative d'injection SQL ou XSS",
+    "description": "Une requête contient un motif connu d'injection SQL ou de script.",
+    "severity": "high",
+    "risk_score": 73,
+    "enabled": true,
+    "interval": "1m",
+    "from": "now-6m",
+    "index": [
+      "logs-labsphere.*-local"
+    ],
+    "tags": [
+      "LabSphere",
+      "SCRUM-98"
+    ],
+    "false_positives": [
+      "Une recherche légitime qui contient un motif proche du SQL."
+    ],
+    "note": "Regarder le chemin, la requête et le code de réponse. Un code 200 ou 500 demande une vérification du service visé.",
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0001",
+          "name": "Initial Access",
+          "reference": "https://attack.mitre.org/tactics/TA0001/"
+        },
+        "technique": [
+          {
+            "id": "T1190",
+            "name": "Exploit Public-Facing Application",
+            "reference": "https://attack.mitre.org/techniques/T1190/"
+          }
+        ]
+      }
+    ],
+    "type": "query",
+    "language": "kuery",
+    "query": "event.dataset : \"labsphere.access\" and service.name : \"api-gateway\" and labsphere.suspicion : *"
+  },
+  {
+    "rule_id": "labsphere-uc-08",
+    "name": "UC-08 Suppression ou archivage massif",
+    "description": "Un même compte archive au moins 5 éléments en 6 minutes (étalonnages, équipements, stocks, documents).",
+    "severity": "high",
+    "risk_score": 73,
+    "enabled": true,
+    "interval": "1m",
+    "from": "now-6m",
+    "index": [
+      "logs-labsphere.*-local"
+    ],
+    "tags": [
+      "LabSphere",
+      "SCRUM-98"
+    ],
+    "false_positives": [
+      "Un tri volontaire du catalogue par un responsable."
+    ],
+    "note": "Contacter la personne. L'audit garde les valeurs d'avant dans PostgreSQL : les éléments archivés peuvent être retrouvés.",
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0040",
+          "name": "Impact",
+          "reference": "https://attack.mitre.org/tactics/TA0040/"
+        },
+        "technique": [
+          {
+            "id": "T1485",
+            "name": "Data Destruction",
+            "reference": "https://attack.mitre.org/techniques/T1485/"
+          }
+        ]
+      }
+    ],
+    "type": "threshold",
+    "language": "kuery",
+    "query": "event.dataset : \"labsphere.audit\" and event.action : (\"archive\" or \"delete\")",
+    "threshold": {
+      "field": [
+        "user.name"
+      ],
+      "value": 5
+    }
+  },
+  {
+    "rule_id": "labsphere-uc-09",
+    "name": "UC-09 Connexion SSH avec le compte root",
+    "description": "Une connexion SSH root a été tentée ou a réussi.",
+    "severity": "critical",
+    "risk_score": 99,
+    "enabled": true,
+    "interval": "1m",
+    "from": "now-6m",
+    "index": [
+      "logs-labsphere.*-local"
+    ],
+    "tags": [
+      "LabSphere",
+      "SCRUM-98"
+    ],
+    "false_positives": [
+      "Aucun : le compte root ne doit jamais ouvrir de session SSH."
+    ],
+    "note": "Vérifier l'adresse source. Si la connexion a réussi, isoler le serveur et conserver les journaux.",
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0008",
+          "name": "Lateral Movement",
+          "reference": "https://attack.mitre.org/tactics/TA0008/"
+        },
+        "technique": [
+          {
+            "id": "T1021",
+            "name": "Remote Services",
+            "reference": "https://attack.mitre.org/techniques/T1021/"
+          }
+        ]
+      }
+    ],
+    "type": "query",
+    "language": "kuery",
+    "query": "event.dataset : \"labsphere.host\" and process.name : \"sshd\" and user.name : \"root\""
+  }
+]

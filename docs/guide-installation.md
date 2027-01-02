@@ -214,6 +214,7 @@ directement aux services.
 - [Documentation de l'API](api/README.md) : toutes les adresses, en un seul contrat OpenAPI.
 - [Guide utilisateur](guide-utilisateur/README.md) : l'utilisation de chaque écran.
 - [infra/local/README.md](../infra/local/README.md) : détails de sécurité des conteneurs locaux.
+- [infra/observability/README.md](../infra/observability/README.md) : SIEM local (Kibana, alertes), facultatif.
 - Déploiement Azure (équipe d'intégration) : [docs/azure](azure),
   [equipment-deployment.md](equipment-deployment.md),
   [domain-services-deployment.md](domain-services-deployment.md).
