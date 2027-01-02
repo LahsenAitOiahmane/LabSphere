@@ -86,6 +86,30 @@ class AppsComposeTest(unittest.TestCase):
                     self.assertEqual(service["labels"][key], value)
 
 
+    def test_siem_log_option_only_adds_one_private_log_folder_per_service(self):
+        env = {**os.environ, "LABSPHERE_LOCAL_PROJECT": "labsphere-local-test",
+               "LABSPHERE_LOCAL_SECRETS_DIR": "/fixture/secrets",
+               "LABSPHERE_LOCAL_DOCUMENTS_DIR": "/fixture/documents",
+               "LABSPHERE_LOCAL_LOGS_DIR": "/fixture/logs"}
+        result = subprocess.run(
+            ["docker", "compose", "-f", str(dev.LOCAL / "compose.apps.yaml"),
+             "-f", str(dev.LOCAL / "compose.siem-logs.yaml"), "config", "--format", "json"],
+            env=env, capture_output=True, text=True, check=True)
+        services = json.loads(result.stdout)["services"]
+        self.assertEqual(set(services), set(apps.SERVICES))
+        for name, service in services.items():
+            with self.subTest(name=name):
+                mounts = [v for v in service["volumes"] if v["target"] == "/logs"]
+                self.assertEqual(len(mounts), 1)
+                self.assertTrue(mounts[0]["source"].replace("\\", "/").endswith("/fixture/logs/" + name))
+                self.assertTrue(service["environment"]["SERVER_TOMCAT_ACCESSLOG_PATTERN"].startswith(
+                    '{"service":"$${spring.application.name}"'))
+                for key, value in self.services[name].items():
+                    if key not in ("environment", "volumes"):
+                        self.assertEqual(service[key], value, key)
+                self.assertLessEqual(self.services[name]["environment"].items(), service["environment"].items())
+
+
 class AppsHelperTest(unittest.TestCase):
     def test_image_recipe_compiles_only_the_selected_service(self):
         recipe = (dev.REPO / "backend/Dockerfile").read_text(encoding="utf-8")

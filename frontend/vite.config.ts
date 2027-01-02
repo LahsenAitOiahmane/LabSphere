@@ -4,7 +4,11 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react()],
   server: {
-    proxy: { '/api': 'http://127.0.0.1:8080' },
+    proxy: {
+      // Keep the browser's Host header, as Nginx does on the VM: the gateway then sees
+      // a same-origin request instead of refusing every write with a CORS 403.
+      '/api': { target: 'http://127.0.0.1:8080', changeOrigin: false },
+    },
   },
   test: {
     environment: 'jsdom',

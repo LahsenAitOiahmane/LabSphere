@@ -1,0 +1,8 @@
+server.host: 0.0.0.0
+server.name: labsphere-kibana-local
+elasticsearch.hosts: ["http://elasticsearch:9200"]
+elasticsearch.username: kibana_system
+i18n.locale: fr-FR
+telemetry.optIn: false
+telemetry.allowChangingOptInStatus: false
+newsfeed.enabled: false

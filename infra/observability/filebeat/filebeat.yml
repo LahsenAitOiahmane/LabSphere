@@ -1,0 +1,27 @@
+# Files are shipped untouched; parsing and redaction happen in Logstash.
+filebeat.inputs:
+  - type: filestream
+    id: labsphere-app
+    paths: [/logs/services/*/app.log]
+    fields: {source_kind: app}
+    prospector.scanner.check_interval: 5s
+    prospector.scanner.fingerprint.length: 1024
+  - type: filestream
+    id: labsphere-access
+    paths: [/logs/services/*/access.*.log]
+    fields: {source_kind: access}
+    prospector.scanner.check_interval: 5s
+    prospector.scanner.fingerprint.length: 128
+  # SSH log of the host. Locally it only holds the lines written by simulate.py.
+  - type: filestream
+    id: labsphere-auth
+    paths: [/logs/auth/auth.log]
+    fields: {source_kind: auth}
+    prospector.scanner.check_interval: 5s
+    prospector.scanner.fingerprint.length: 64
+output.logstash:
+  hosts: ["logstash:5044"]
+logging.level: warning
+# Health endpoint, inside the container only.
+http.enabled: true
+http.host: 127.0.0.1

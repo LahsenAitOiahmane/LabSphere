@@ -1,0 +1,52 @@
+# Ajout facultatif à compose.apps.yaml (apps.py up --siem-logs, start-all.ps1 -SiemLogs).
+# Chaque service écrit aussi ses journaux dans SON dossier, que Filebeat lit en lecture
+# seule. Ainsi, le SIEM n'a besoin ni du socket Docker, ni des journaux d'autres projets.
+x-file-logs: &file-logs
+  LOGGING_FILE_NAME: /logs/app.log
+  LOGGING_STRUCTURED_FORMAT_FILE: ecs
+  SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
+  SERVER_TOMCAT_ACCESSLOG_DIRECTORY: /logs
+  SERVER_TOMCAT_ACCESSLOG_PREFIX: access
+  SERVER_TOMCAT_ACCESSLOG_BUFFERED: "false"
+  SERVER_TOMCAT_ACCESSLOG_MAX_DAYS: "14"
+  # Une ligne JSON par requête. Ni en-tête Authorization, ni cookie, ni corps.
+  # Le nom du service vient en premier : Filebeat reconnaît un fichier à ses premiers octets.
+  SERVER_TOMCAT_ACCESSLOG_PATTERN: >-
+    {"service":"$${spring.application.name}","time":"%{yyyy-MM-dd'T'HH:mm:ss.SSSXXX}t","ip":"%a","method":"%m","path":"%U","query":"%q","status":"%s","bytes":"%B","micros":"%D","agent":"%{User-Agent}i"}
+
+services:
+  api-gateway:
+    user: "${LABSPHERE_LOCAL_DOCUMENTS_USER:-10001:10001}"
+    environment: *file-logs
+    volumes:
+      - {type: bind, source: "${LABSPHERE_LOCAL_LOGS_DIR:?Run infra/local/apps.py}/api-gateway", target: /logs}
+  equipment-service:
+    user: "${LABSPHERE_LOCAL_DOCUMENTS_USER:-10001:10001}"
+    environment: *file-logs
+    volumes:
+      - {type: bind, source: "${LABSPHERE_LOCAL_LOGS_DIR:?Run infra/local/apps.py}/equipment-service", target: /logs}
+  maintenance-service:
+    user: "${LABSPHERE_LOCAL_DOCUMENTS_USER:-10001:10001}"
+    environment: *file-logs
+    volumes:
+      - {type: bind, source: "${LABSPHERE_LOCAL_LOGS_DIR:?Run infra/local/apps.py}/maintenance-service", target: /logs}
+  calibration-service:
+    user: "${LABSPHERE_LOCAL_DOCUMENTS_USER:-10001:10001}"
+    environment: *file-logs
+    volumes:
+      - {type: bind, source: "${LABSPHERE_LOCAL_LOGS_DIR:?Run infra/local/apps.py}/calibration-service", target: /logs}
+  stock-service:
+    user: "${LABSPHERE_LOCAL_DOCUMENTS_USER:-10001:10001}"
+    environment: *file-logs
+    volumes:
+      - {type: bind, source: "${LABSPHERE_LOCAL_LOGS_DIR:?Run infra/local/apps.py}/stock-service", target: /logs}
+  document-service:
+    user: "${LABSPHERE_LOCAL_DOCUMENTS_USER:-10001:10001}"
+    environment: *file-logs
+    volumes:
+      - {type: bind, source: "${LABSPHERE_LOCAL_LOGS_DIR:?Run infra/local/apps.py}/document-service", target: /logs}
+  notification-service:
+    user: "${LABSPHERE_LOCAL_DOCUMENTS_USER:-10001:10001}"
+    environment: *file-logs
+    volumes:
+      - {type: bind, source: "${LABSPHERE_LOCAL_LOGS_DIR:?Run infra/local/apps.py}/notification-service", target: /logs}

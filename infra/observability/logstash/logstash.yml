@@ -1,0 +1,7 @@
+api.http.host: 127.0.0.1
+pipeline.workers: 2
+pipeline.ecs_compatibility: v8
+xpack.monitoring.enabled: false
+# Pipeline edits are picked up without restarting the container.
+config.reload.automatic: true
+config.reload.interval: 10s

@@ -14,7 +14,7 @@ class FrontendRuntimeTest(unittest.TestCase):
 
     def test_patch_is_in_runtime_not_node_builder_and_keeps_pinned_baselines(self):
         self.assertIn("FROM node:24-alpine@sha256:", self.recipe)
-        marker = "FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3 AS runtime"
+        marker = "FROM nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce AS runtime"
         build, runtime = self.recipe.split(marker)
         self.assertNotIn("RUN apk add", build)
         self.assertIn("RUN apk add --no-cache --upgrade", runtime)
