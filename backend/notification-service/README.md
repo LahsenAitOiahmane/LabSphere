@@ -8,8 +8,16 @@ with retries.
 Other services write domain events to their outbox. The internal use case
 `AlertIntake.receive(event)` turns them into alerts **exactly once per event id** (inbox table
 `evenements_recus`). It is not an HTTP endpoint and is not routed by the gateway, so no user
-token can forge an alert; its caller will be the RabbitMQ consumer on the internal network
-(tracked separately, like stock's `PieceUsed`).
+token can forge an alert.
+
+The caller is `AlertEventListener`, the RabbitMQ consumer enabled by
+`NOTIFICATION_DELIVERY_ENABLED=true`. `infra/compose/rabbitmq/provision_alerts.py` declares the
+durable quorum queue `labsphere.notification.alerts.v1`, bound to
+`labsphere.{maintenance,calibration,stock}.events` and to the dead-letter exchange
+`labsphere.notification.dead`. The listener checks the envelope producer, exchange, routing key
+and message id, acknowledges only after the inbox transaction commits, rejects malformed or
+oversized events without requeue (dead-lettered after 5 deliveries), and requeues transient
+failures.
 
 | Event | Alert | Level | Scope |
 |---|---|---|---|

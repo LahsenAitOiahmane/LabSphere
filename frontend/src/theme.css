@@ -584,6 +584,10 @@ kbd,
   font-size: 13.5px;
 }
 
+.field .input-with-icon input {
+  padding-inline-start: 33px;
+}
+
 .field input:focus,
 .field select:focus,
 .field textarea:focus,
@@ -1215,7 +1219,7 @@ kbd,
     grid-template-columns: 1fr;
   }
   .app-shell .sidebar {
-    inline-size: min(300px, 86vw);
+    inline-size: min(300px, 86vw / var(--ui-zoom));
     padding: 12px 10px;
   }
   /* The mobile drawer always shows labels, whatever the desktop choice. */

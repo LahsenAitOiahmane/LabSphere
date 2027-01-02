@@ -82,7 +82,9 @@ export function TrendChart({
 
   function indexFromPointer(clientX: number, bounds: DOMRect) {
     if (points.length < 2 || bounds.width === 0) return 0;
-    const ratio = (clientX - bounds.left - MARGIN.left) / innerWidth;
+    // Pointer coordinates are on-screen pixels; the drawing may be zoomed.
+    const offset = ((clientX - bounds.left) * width) / bounds.width;
+    const ratio = (offset - MARGIN.left) / innerWidth;
     return Math.min(
       points.length - 1,
       Math.max(0, Math.round(ratio * (points.length - 1))),
@@ -176,14 +178,6 @@ export function TrendChart({
               y1={y(reference.value)}
               y2={y(reference.value)}
             />
-            <text
-              className="chart-reference-label"
-              x={width - MARGIN.right}
-              y={y(reference.value) - 6}
-              textAnchor="end"
-            >
-              {reference.label}
-            </text>
           </g>
         )}
         {current !== null && (
@@ -223,6 +217,16 @@ export function TrendChart({
             )}
           </g>
         ))}
+        {reference && (
+          <text
+            className="chart-reference-label"
+            x={width - MARGIN.right}
+            y={y(reference.value) - 6}
+            textAnchor="end"
+          >
+            {reference.label}
+          </text>
+        )}
       </svg>
       {current !== null && points[current] && (
         <div

@@ -363,6 +363,11 @@
 }
 
 .chart-reference-label {
+  /* Halo: the label stays readable when a curve runs behind it. */
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
   fill: var(--muted-strong);
   font-family: var(--font-ui);
   font-size: 10px;
@@ -594,7 +599,7 @@
 
 /* ------------------------------------------------------------- responsive */
 
-@media (max-width: 1180px) {
+@media (max-width: 1180px), (pointer: coarse) {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

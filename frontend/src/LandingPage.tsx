@@ -1,3 +1,4 @@
+import { useRef, useState, type FormEvent } from 'react';
 import {
   ArrowRight,
   BadgeCheck,
@@ -14,6 +15,7 @@ import {
   TriangleAlert,
   UserRound,
   Users,
+  WifiOff,
   type LucideIcon,
 } from 'lucide-react';
 import { fr } from './i18n/fr';
@@ -108,13 +110,39 @@ export function LandingPage({
   busy = false,
   error,
   onRetry,
+  offline = false,
+  onOfflineSignIn,
 }: {
   onSignIn: () => void;
   busy?: boolean;
   error?: string;
   onRetry?: () => void;
+  offline?: boolean;
+  onOfflineSignIn?: (username: string, password: string) => void;
 }) {
   const modules = fr.modules.filter((entry) => entry.id !== 'overview');
+  const offlineField = useRef<HTMLInputElement>(null);
+  const [offlineUser, setOfflineUser] = useState('');
+  const [offlinePassword, setOfflinePassword] = useState('');
+  const [offlineError, setOfflineError] = useState('');
+  const signInAction = () => {
+    if (offline) {
+      offlineField.current?.focus();
+      return;
+    }
+    onSignIn();
+  };
+  const submitOffline = (event: FormEvent) => {
+    event.preventDefault();
+    if (!offlineUser.trim() || !offlinePassword) {
+      setOfflineError(
+        t('Saisissez un identifiant et un mot de passe de démonstration.'),
+      );
+      return;
+    }
+    setOfflineError('');
+    onOfflineSignIn?.(offlineUser.trim(), offlinePassword);
+  };
   return (
     <div className="landing">
       <a className="skip-link" href="#landing-content">
@@ -142,7 +170,7 @@ export function LandingPage({
         <button
           className="button button-primary"
           type="button"
-          onClick={onSignIn}
+          onClick={signInAction}
           disabled={busy}
         >
           <LogIn className="flip-rtl" size={16} aria-hidden="true" />{' '}
@@ -166,6 +194,72 @@ export function LandingPage({
               </button>
             )}
           </div>
+        )}
+
+        {offline && (
+          <section className="offline-signin" aria-labelledby="offline-title">
+            <span className="offline-signin-icon" aria-hidden="true">
+              <WifiOff size={22} />
+            </span>
+            <div className="offline-signin-body">
+              <h2 id="offline-title">{t('Mode hors ligne')}</h2>
+              <p>
+                {t(
+                  'Le serveur LabSphere est injoignable. Connectez-vous avec un compte de démonstration local pour explorer l’application avec des données fictives. Aucun identifiant n’est envoyé ni vérifié par un serveur.',
+                )}
+              </p>
+              <form className="offline-signin-form" onSubmit={submitOffline}>
+                <label>
+                  <span>{t('Identifiant de démonstration')}</span>
+                  <input
+                    ref={offlineField}
+                    name="offline-username"
+                    autoComplete="username"
+                    value={offlineUser}
+                    onChange={(event) => setOfflineUser(event.target.value)}
+                    placeholder="demo-hors-ligne"
+                  />
+                </label>
+                <label>
+                  <span>{t('Mot de passe de démonstration')}</span>
+                  <input
+                    name="offline-password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={offlinePassword}
+                    onChange={(event) => setOfflinePassword(event.target.value)}
+                    placeholder="démo"
+                  />
+                </label>
+                <button className="button button-primary" type="submit">
+                  <LogIn className="flip-rtl" size={16} aria-hidden="true" />{' '}
+                  {t('Se connecter hors ligne')}
+                </button>
+              </form>
+              {offlineError && (
+                <p className="offline-signin-error" role="alert">
+                  {offlineError}
+                </p>
+              )}
+              <ul className="offline-signin-facts">
+                <li>
+                  {t(
+                    'Données fictives uniquement, aucune donnée réelle du laboratoire.',
+                  )}
+                </li>
+                <li>
+                  {t(
+                    'Consultation seule : les modifications nécessitent le serveur.',
+                  )}
+                </li>
+                <li>
+                  {t(
+                    'Dès que le serveur répond, l’application recharge les données réelles.',
+                  )}
+                </li>
+              </ul>
+            </div>
+          </section>
         )}
 
         <section className="home-hero" aria-labelledby="home-title">
@@ -194,7 +288,7 @@ export function LandingPage({
               <button
                 className="button button-light"
                 type="button"
-                onClick={onSignIn}
+                onClick={signInAction}
                 disabled={busy}
               >
                 {t('Se connecter à LabSphere')}{' '}
@@ -327,7 +421,7 @@ export function LandingPage({
           <button
             className="button button-light"
             type="button"
-            onClick={onSignIn}
+            onClick={signInAction}
             disabled={busy}
           >
             {t('Accéder à mon espace')}

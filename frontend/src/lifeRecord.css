@@ -371,7 +371,7 @@
 
 /* ------------------------------------------------------------- responsive */
 
-@media (max-width: 1180px) {
+@media (max-width: 1180px), (pointer: coarse) {
   .life-layout {
     grid-template-columns: 1fr;
   }
