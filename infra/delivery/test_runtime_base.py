@@ -17,7 +17,7 @@ class RuntimeBaseTest(unittest.TestCase):
     def test_both_recipes_share_pinned_java21_base_and_identical_patch(self):
         recipes = [(ROOT / name).read_text(encoding="utf-8") for name in (
             "backend/Dockerfile", "infra/delivery/backend.Dockerfile")]
-        base = "FROM eclipse-temurin:21-jre-jammy@sha256:f04fb34e053148344e83317976114ec3f37e4b830ec8bdab5a2fe3cecd7d010b AS runtime-base"
+        base = "FROM eclipse-temurin:21-jre-jammy@sha256:c49679030e6d840bd2ec87f6f0fe4bef44f788db4b80128c2b09f71563aa1a7f AS runtime-base"
         for recipe in recipes:
             self.assertIn(base, recipe)
             self.assertIn("USER 10001:10001", recipe)
@@ -29,7 +29,12 @@ class RuntimeBaseTest(unittest.TestCase):
         for package, version in (("libssl3", "3.0.2-0ubuntu1.30"),
                                  ("libbrotli1", "1.0.9-2ubuntu0.1"),
                                  ("apt", "2.4.15ubuntu0.1"),
-                                 ("libapt-pkg6.0", "2.4.15ubuntu0.1")):
+                                 ("libapt-pkg6.0", "2.4.15ubuntu0.1"),
+                                 ("curl", "7.81.0-1ubuntu1.33"),
+                                 ("libcurl4", "7.81.0-1ubuntu1.33"),
+                                 ("dpkg", "1.21.1ubuntu2.7"),
+                                 ("wget", "1.21.2-2ubuntu1.6"),
+                                 ("tar", "1.34+dfsg-1ubuntu0.1.22.04.7")):
             self.assertIn("dpkg --compare-versions \"$(dpkg-query -W -f='${Version}' "
                           + package + ")\" ge '" + version + "'", patch)
         self.assertIn("rm -rf /var/lib/apt/lists/*", patch)
