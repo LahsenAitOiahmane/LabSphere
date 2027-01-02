@@ -128,8 +128,12 @@ export function SpotlightCard({
         const card = element.current;
         if (!card) return;
         const rect = card.getBoundingClientRect();
-        card.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
-        card.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
+        // Pointer coordinates are on-screen pixels; the card may be zoomed.
+        const ratio = rect.width > 0 ? card.offsetWidth / rect.width : 1;
+        const spotX = (event.clientX - rect.left) * ratio;
+        const spotY = (event.clientY - rect.top) * ratio;
+        card.style.setProperty('--spot-x', `${spotX}px`);
+        card.style.setProperty('--spot-y', `${spotY}px`);
       }}
     >
       {children}

@@ -57,6 +57,17 @@ beforeEach(() => {
 });
 
 describe('useSession', () => {
+  it('never contacts the identity server in demonstration mode', async () => {
+    window.history.replaceState(null, '', '/?demo=true');
+    try {
+      const { result } = renderHook(() => useSession());
+      await waitFor(() => expect(result.current.status).toBe('anonymous'));
+      expect(initializeIdentity).not.toHaveBeenCalled();
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
   it('moves from loading to authenticated with realm roles', async () => {
     const { result } = renderHook(() => useSession());
     expect(result.current.status).toBe('loading');

@@ -4,12 +4,12 @@ import {
   FlatList,
   Pressable,
   RefreshControl,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { apiGet } from './api';
 import type { Module } from './catalog';
+import { makeScaledStyles } from './scale';
 
 type LoginProps = {
   busy: boolean;
@@ -19,6 +19,7 @@ type LoginProps = {
 };
 
 export function LoginScreen({ busy, error, ready, onSignIn }: LoginProps) {
+  const styles = useStyles();
   return (
     <View style={styles.center}>
       <Text style={styles.brand}>LabSphere</Text>
@@ -60,6 +61,7 @@ type HomeProps = {
 };
 
 export function HomeScreen({ modules, onOpen, onSignOut }: HomeProps) {
+  const styles = useStyles();
   return (
     <View style={styles.flex}>
       <View style={styles.header}>
@@ -133,6 +135,7 @@ function describe(item: unknown): { title: string; detail: string } {
 }
 
 export function ListScreen({ module, token, onBack }: ListProps) {
+  const styles = useStyles();
   const [items, setItems] = useState<unknown[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -149,9 +152,7 @@ export function ListScreen({ module, token, onBack }: ListProps) {
             return;
           }
           setError(
-            cause instanceof Error
-              ? cause.message
-              : 'Chargement impossible.',
+            cause instanceof Error ? cause.message : 'Chargement impossible.',
           );
         })
         .finally(() => setLoading(false));
@@ -214,44 +215,54 @@ export function ListScreen({ module, token, onBack }: ListProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeScaledStyles((s) => ({
   flex: { flex: 1 },
-  center: { flex: 1, justifyContent: 'center', padding: 24 },
-  brand: { fontSize: 34, fontWeight: '700', color: '#087f73' },
-  lead: { marginTop: 12, fontSize: 16, lineHeight: 24, color: '#47645f' },
+  center: { flex: 1, justifyContent: 'center', padding: s(24) },
+  brand: { fontSize: s(34), fontWeight: '700', color: '#087f73' },
+  lead: {
+    marginTop: s(12),
+    fontSize: s(16),
+    lineHeight: s(24),
+    color: '#47645f',
+  },
   primary: {
-    marginTop: 24,
+    marginTop: s(24),
     backgroundColor: '#087f73',
     borderRadius: 999,
-    paddingVertical: 14,
-    paddingHorizontal: 24,
+    paddingVertical: s(14),
+    paddingHorizontal: s(24),
     alignItems: 'center',
   },
-  primaryLabel: { color: '#ffffff', fontWeight: '600', fontSize: 16 },
+  primaryLabel: { color: '#ffffff', fontWeight: '600', fontSize: s(16) },
   pressed: { opacity: 0.8 },
   disabled: { opacity: 0.5 },
-  error: { marginTop: 16, color: '#b42318' },
-  note: { marginTop: 16, fontSize: 13, lineHeight: 19, color: '#6b7f7b' },
+  error: { marginTop: s(16), fontSize: s(14), color: '#b42318' },
+  note: {
+    marginTop: s(16),
+    fontSize: s(13),
+    lineHeight: s(19),
+    color: '#6b7f7b',
+  },
   header: {
-    paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 8,
+    paddingHorizontal: s(20),
+    paddingTop: s(18),
+    paddingBottom: s(8),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  eyebrow: { fontSize: 11, letterSpacing: 1.2, color: '#6b7f7b' },
-  title: { fontSize: 24, fontWeight: '700', color: '#123b36' },
-  linkButton: { paddingVertical: 8, paddingHorizontal: 10 },
-  link: { color: '#087f73', fontWeight: '600' },
-  list: { padding: 16, gap: 10 },
+  eyebrow: { fontSize: s(11), letterSpacing: s(1.2), color: '#6b7f7b' },
+  title: { fontSize: s(24), fontWeight: '700', color: '#123b36' },
+  linkButton: { paddingVertical: s(8), paddingHorizontal: s(10) },
+  link: { fontSize: s(14), color: '#087f73', fontWeight: '600' },
+  list: { padding: s(16), gap: s(10) },
   card: {
     backgroundColor: '#ffffff',
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: s(16),
+    padding: s(16),
     borderWidth: 1,
     borderColor: '#dce7e4',
   },
-  cardTitle: { fontSize: 16, fontWeight: '600', color: '#123b36' },
-  cardHint: { marginTop: 4, fontSize: 13, color: '#6b7f7b' },
-});
+  cardTitle: { fontSize: s(16), fontWeight: '600', color: '#123b36' },
+  cardHint: { marginTop: s(4), fontSize: s(13), color: '#6b7f7b' },
+}));

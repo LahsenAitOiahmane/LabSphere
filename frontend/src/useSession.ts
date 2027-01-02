@@ -44,9 +44,21 @@ type SessionResult = {
 
 const RECONNECT_INTERVAL_MS = 15_000;
 
+/** `?demo=true` shows fictitious data only and needs no identity server. */
+function demoRequested(): boolean {
+  return new URLSearchParams(window.location.search).get('demo') === 'true';
+}
+
 export function useSession() {
   const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<SessionResult | null>(null);
+  const [result, setResult] = useState<SessionResult | null>(() =>
+    demoRequested() && !offlineSession()
+      ? {
+          attempt: 0,
+          state: { status: 'anonymous', roles: [], profile: null },
+        }
+      : null,
+  );
 
   useEffect(() => {
     let active = true;
@@ -90,6 +102,10 @@ export function useSession() {
 
     if (offlineSession()) {
       offline();
+    } else if (demoRequested()) {
+      // Keycloak's check-sso leaves the page: without a server, the demo would
+      // end on a browser connection error. The initial state is enough.
+      return;
     } else if (!inNativeShell()) {
       connect();
     } else {

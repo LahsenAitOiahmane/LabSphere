@@ -231,3 +231,15 @@ Fichiers concernés : `frontend/src/offline.ts`,
 `frontend/src/gateway.ts`, `frontend/src/LandingPage.tsx`,
 `frontend/src/App.tsx`, `frontend/src/UserMenu.tsx`,
 `frontend/src/mobile.css`, traductions `frontend/src/i18n/ar-common.ts`.
+
+## Essayer l'interface sans serveur (navigateur)
+
+```powershell
+cd frontend
+npm.cmd run dev
+```
+
+Ouvrir `http://127.0.0.1:5173/?demo=true` : données fictives uniquement, sans
+Keycloak ni gateway. Pour simuler un téléphone ou une tablette : `F12`, puis
+`Ctrl + Maj + M`. Le barème des tailles est décrit dans
+[`README.md`](README.md).

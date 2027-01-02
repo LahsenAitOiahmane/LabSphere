@@ -139,3 +139,18 @@ ils n'ont pas encore été lancés faute d'Android Studio/SDK sur ce poste.
   automatiquement le parcours en ligne réel.
 - En ligne (PC avec `adb reverse` ou serveur déployé), le comportement reste
   inchangé. Détails dans `docs/mobile/installation-mobile.md`.
+
+## Mise à jour 2027-01-02 : interface à l'échelle de l'écran
+
+L'interface entière (textes, boutons, espacements) suit la taille de l'écran :
+
+| Écran | Mécanisme | Échelle |
+| --- | --- | --- |
+| Téléphones et tablettes (PWA, APK) | `frontend/src/screenScale.ts` (variable `--ui-zoom`) | 0,8 à 280 px ; 0,88 à 320 px ; 1 à 390 px ; 1,25 à 768 px ; 1,4 dès 1024 px (plus petit côté) |
+| Ordinateurs | `frontend/src/scale.css` (`zoom`) | 0,92 de 1181 à 1439 px ; 1 jusqu'à 1799 px ; 1,1 puis 1,25 (2200 px) et 1,5 (3000 px) |
+| React Native | `mobile/react-native/src/scale.ts` | Même barème que les téléphones et tablettes |
+
+- Ne pas calculer l'échelle avec `screen` ou `outerWidth`, ni la mettre dans
+  la balise viewport : Brave falsifie ces tailles et la page se met à trembler.
+- En CSS, diviser les unités `vh`/`dvh`/`vw` par `var(--ui-zoom)` pour les
+  éléments plein écran.
