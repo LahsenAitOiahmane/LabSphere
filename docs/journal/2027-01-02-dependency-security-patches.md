@@ -45,6 +45,39 @@ and the image-level scans (frontend image, backend runtime base) still have
 to pass in CI on this PR; those image scans never ran on main because the
 jobs failed earlier.
 
+## Follow-up after first PR CI (run 53291627590)
+
+CI on PR #73 confirmed the dependency layer is fixed: backend build, tests,
+JaCoCo and both Trivy dependency scans pass, as do Secret scan, Platform
+safety and Jira linkage. Two next-layer gates remained red:
+
+- Frontend `npm audit --audit-level=high`: remaining HIGHs were jsdom
+  transitives, not vite. Lockfile-only refresh: `parse5` 8.0.1 → 8.1.1
+  (GHSA-wp8c-jm64-5g84), `ws` 8.23.1 → 8.23.4 (four HIGH DoS advisories),
+  `semver` refreshed in the same pass; `entities` moved with parse5.
+  `package.json` unchanged. A full-lockfile OSV re-check shows no remaining
+  HIGH/CRITICAL; two moderate `minimatch` advisories are fixed only in
+  minimatch 11, outside eslint's `^10` range, so they stay until that major
+  moves. Frontend typecheck, lint, format check, tests and build pass
+  locally; the CI audit step remains the check of record. The frontend
+  image scan still has not run (skipped after the audit failure), so its
+  OS layer is unverified; the frontend Dockerfile was not changed — it
+  already carries targeted apk minimums for its scan findings.
+- Backend runtime OS scan ("Scan backend runtime OS packages"): the
+  `eclipse-temurin:21-jre-jammy` digest pin dated from 2026-10-02. The pin
+  is refreshed to the current 2026-12-16 build in both
+  `backend/Dockerfile` and `infra/delivery/backend.Dockerfile` (identical
+  patch, parity test updated), and the targeted apt `--only-upgrade` list
+  now also covers `curl`, `libcurl4`, `openssl`, `dpkg`, `wget`, `tar` and
+  `ca-certificates`, with fail-closed dpkg minimums for curl/libcurl4
+  (7.81.0-1ubuntu1.33), dpkg (1.21.1ubuntu2.7), wget (1.21.2-2ubuntu1.6)
+  and tar (1.34+dfsg-1ubuntu0.1.22.04.7). The exact Trivy list sits in the
+  run's `backend-reports` artifact, which needs sign-in; the package list
+  above comes from matching the pinned and current images' dpkg status
+  against OSV's Ubuntu 22.04 data (curl HIGHs fixed in
+  7.81.0-1ubuntu1.32/.33 are the clearest blockers). No blanket
+  `apt-get upgrade`, no base-OS family change. CI rescan is the proof.
+
 ## Rollback
 
 Revert the commit. Dependency versions return to the previous pins and the

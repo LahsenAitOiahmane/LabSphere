@@ -27,14 +27,22 @@ ENV MAVEN_OPTS="-Xmx768m"
 RUN --mount=type=cache,id=labsphere-m2,target=/home/build/.m2,uid=10001,gid=10001,sharing=locked \
     bash ./mvnw -B -ntp -DskipTests -pl "backend/${MODULE}" -am package
 
-FROM eclipse-temurin:21-jre-jammy@sha256:f04fb34e053148344e83317976114ec3f37e4b830ec8bdab5a2fe3cecd7d010b AS runtime-base
+FROM eclipse-temurin:21-jre-jammy@sha256:c49679030e6d840bd2ec87f6f0fe4bef44f788db4b80128c2b09f71563aa1a7f AS runtime-base
 # Keep the reusable runtime aligned with the VM delivery image's security fixes.
+# Base digest refreshed 2027-01-02 (2026-10-02 -> 2026-12-16 build); the targeted
+# --only-upgrade list now also covers curl/libcurl4, openssl, dpkg, wget, tar and
+# ca-certificates, whose Jammy fixes postdate even the refreshed base.
 RUN apt-get update -o Acquire::Retries=0 \
-    && apt-get -o Acquire::Retries=0 install -y --no-install-recommends --only-upgrade libssl3 libbrotli1 apt libapt-pkg6.0 \
+    && apt-get -o Acquire::Retries=0 install -y --no-install-recommends --only-upgrade libssl3 libbrotli1 apt libapt-pkg6.0 curl libcurl4 openssl dpkg wget tar ca-certificates \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libssl3)" ge '3.0.2-0ubuntu1.30' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libbrotli1)" ge '1.0.9-2ubuntu0.1' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' apt)" ge '2.4.15ubuntu0.1' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libapt-pkg6.0)" ge '2.4.15ubuntu0.1' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' curl)" ge '7.81.0-1ubuntu1.33' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libcurl4)" ge '7.81.0-1ubuntu1.33' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' dpkg)" ge '1.21.1ubuntu2.7' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' wget)" ge '1.21.2-2ubuntu1.6' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' tar)" ge '1.34+dfsg-1ubuntu0.1.22.04.7' \
     && rm -rf /var/lib/apt/lists/*
 
 FROM runtime-base AS runtime
