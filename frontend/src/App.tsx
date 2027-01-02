@@ -6,10 +6,12 @@ import {
   FlaskConical,
   LoaderCircle,
   Lock,
+  LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { CalibrationPage } from './CalibrationPage';
@@ -91,11 +93,14 @@ export function App() {
   const healthPage = pathname.replace(/\/$/, '') === '/health';
 
   const signedIn = session.status === 'authenticated';
+  const offline = signedIn && session.offline === true;
   const workspaceOpen = demo || signedIn;
-  // Demonstration mode shows every screen with fictitious data only.
+  // Demonstration mode shows every screen with fictitious data only; the
+  // offline APK session reuses the same mock screens and the mock API layer.
+  const mockMode = demo || offline;
   const roles = useMemo(
-    () => (demo ? [...ROLES] : session.roles),
-    [demo, session.roles],
+    () => (demo || offline ? [...ROLES] : session.roles),
+    [demo, offline, session.roles],
   );
   const role = primaryRole(roles);
   const home = homeModule(roles);
@@ -276,11 +281,19 @@ export function App() {
         </div>
       );
     }
+    const offlineLanding =
+      session.status === 'anonymous' && session.offline === true;
     return (
       <LandingPage
         onSignIn={session.signIn}
         error={session.status === 'error' ? session.error : undefined}
         onRetry={session.retry}
+        offline={offlineLanding}
+        onOfflineSignIn={
+          offlineLanding
+            ? (username) => session.signInOffline(username)
+            : undefined
+        }
       />
     );
   }
@@ -290,7 +303,9 @@ export function App() {
   const profile = session.status === 'authenticated' ? session.profile : null;
   const displayName = demo
     ? t('Visiteur démonstration')
-    : (profile?.name ?? t('Utilisateur LabSphere'));
+    : offline
+      ? (profile?.name ?? t('Compte hors ligne'))
+      : (profile?.name ?? t('Utilisateur LabSphere'));
   const signOut = () => {
     if (demo) window.location.assign('/');
     else session.signOut();
@@ -444,6 +459,37 @@ export function App() {
           )}
           <span className="nav-text">{t('Replier le menu')}</span>
         </button>
+        {navOpen && (
+          <div className="sidebar-account">
+            <div className="sidebar-account-text">
+              <strong>{displayName}</strong>
+              <small>
+                {demo
+                  ? t('Démonstration')
+                  : offline
+                    ? t('Hors ligne')
+                    : role
+                      ? ROLE_LABELS[role]
+                      : t('Sans rôle')}
+              </small>
+            </div>
+            <button
+              className="sidebar-signout"
+              type="button"
+              onClick={() => {
+                setNavOpen(false);
+                signOut();
+              }}
+            >
+              <LogOut className="flip-rtl" size={15} aria-hidden="true" />
+              {demo
+                ? t('Quitter la démonstration')
+                : offline
+                  ? t('Quitter le mode hors ligne')
+                  : t('Se déconnecter')}
+            </button>
+          </div>
+        )}
       </aside>
 
       <main id="content" tabIndex={-1}>
@@ -466,6 +512,10 @@ export function App() {
             </button>
             {demo ? (
               <StatusBadge tone="warning">{t('Démonstration')}</StatusBadge>
+            ) : offline ? (
+              <StatusBadge tone="warning">
+                {t('Hors ligne — données fictives')}
+              </StatusBadge>
             ) : (
               <span className="environment">{t('Développement')}</span>
             )}
@@ -475,10 +525,21 @@ export function App() {
               role={role}
               poles={profile?.poles ?? []}
               demo={demo}
+              offline={offline}
               onSignOut={signOut}
             />
           </div>
         </header>
+        {offline && (
+          <div className="offline-banner" role="status">
+            <WifiOff size={16} aria-hidden="true" />
+            <span>
+              {t(
+                'Mode hors ligne : données fictives de démonstration, consultation seule. Les données réelles reviennent dès que le serveur répond.',
+              )}
+            </span>
+          </div>
+        )}
         {healthPage ? (
           <div className="workspace" data-module="health">
             <HealthPage />
@@ -521,13 +582,13 @@ export function App() {
             transition={{ duration: 0.24, ease: 'easeOut' }}
           >
             {current === 'dashboard' && (
-              <DashboardPage demo={demo} onNavigate={navigate} />
+              <DashboardPage demo={mockMode} onNavigate={navigate} />
             )}
             {current === 'equipment' && record !== null && (
               <LifeRecordPage
-                key={`${record}:${demo}`}
+                key={`${record}:${mockMode}`}
                 id={record}
-                demo={demo}
+                demo={mockMode}
                 onBack={() => navigate('equipment', demo)}
               />
             )}
@@ -538,7 +599,7 @@ export function App() {
                   description={module.detail}
                   icon={moduleIcons.equipment}
                   actions={
-                    demo && (
+                    mockMode && (
                       <button
                         className="button button-secondary"
                         type="button"
@@ -549,7 +610,11 @@ export function App() {
                     )
                   }
                   meta={
-                    demo ? (
+                    offline ? (
+                      <StatusBadge tone="warning">
+                        {t('Mode hors ligne — jeu d’exemples fictifs')}
+                      </StatusBadge>
+                    ) : demo ? (
                       <StatusBadge tone="warning">
                         {t('Jeu d’exemples fictifs · aucune API appelée')}
                       </StatusBadge>
@@ -560,7 +625,7 @@ export function App() {
                     )
                   }
                 />
-                {demo ? (
+                {mockMode ? (
                   <EquipmentSearch />
                 ) : (
                   <EquipmentWorkspace onOpenRecord={openRecord} />
@@ -570,10 +635,12 @@ export function App() {
             {current === 'maintenance' && <MaintenancePage />}
             {current === 'calibration' && <CalibrationPage />}
             {current === 'stock' && <StockPage />}
-            {current === 'document' && <DocumentsPage demo={demo} />}
-            {current === 'notification' && <NotificationsPage demo={demo} />}
+            {current === 'document' && <DocumentsPage demo={mockMode} />}
+            {current === 'notification' && (
+              <NotificationsPage demo={mockMode} />
+            )}
             {current === 'audit' &&
-              (demo ? (
+              (mockMode ? (
                 <EmptyState
                   icon={Activity}
                   title={t('Journal d’audit')}

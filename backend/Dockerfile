@@ -33,11 +33,14 @@ FROM eclipse-temurin:21-jre-jammy@sha256:c49679030e6d840bd2ec87f6f0fe4bef44f788d
 # --only-upgrade list now also covers curl/libcurl4, openssl, dpkg, wget, tar and
 # ca-certificates, whose Jammy fixes postdate even the refreshed base.
 RUN apt-get update -o Acquire::Retries=0 \
-    && apt-get -o Acquire::Retries=0 install -y --no-install-recommends --only-upgrade libssl3 libbrotli1 apt libapt-pkg6.0 curl libcurl4 openssl dpkg wget tar ca-certificates \
+    && apt-get -o Acquire::Retries=0 install -y --no-install-recommends --only-upgrade libssl3 libbrotli1 apt libapt-pkg6.0 libc6 libc-bin locales curl libcurl4 openssl dpkg wget tar ca-certificates \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libssl3)" ge '3.0.2-0ubuntu1.30' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libbrotli1)" ge '1.0.9-2ubuntu0.1' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' apt)" ge '2.4.15ubuntu0.1' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libapt-pkg6.0)" ge '2.4.15ubuntu0.1' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc6)" ge '2.35-0ubuntu3.19' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc-bin)" ge '2.35-0ubuntu3.19' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' locales)" ge '2.35-0ubuntu3.19' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' curl)" ge '7.81.0-1ubuntu1.33' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libcurl4)" ge '7.81.0-1ubuntu1.33' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' dpkg)" ge '1.21.1ubuntu2.7' \
