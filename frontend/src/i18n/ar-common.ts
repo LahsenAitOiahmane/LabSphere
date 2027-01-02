@@ -139,4 +139,72 @@ export const arCommon: Record<string, string> = {
   'Utilisez les flèches gauche et droite pour lire les valeurs mois par mois.':
     'استخدم السهمين الأيسر والأيمن لقراءة القيم شهرًا بشهر.',
   Légende: 'مفتاح الرسم',
+
+  // Offline demonstration mode (offline.ts, offlineMocks.ts, LandingPage, App)
+  'Compte hors ligne': 'حساب دون اتصال',
+  'Hors ligne': 'دون اتصال',
+  'Quitter le mode hors ligne': 'الخروج من وضع عدم الاتصال',
+  'Hors ligne — données fictives': 'دون اتصال — بيانات وهمية',
+  'Mode hors ligne : données fictives de démonstration, consultation seule. Les données réelles reviennent dès que le serveur répond.':
+    'وضع عدم الاتصال: بيانات وهمية للعرض، للاطلاع فقط. تعود البيانات الحقيقية بمجرد استجابة الخادم.',
+  'Mode hors ligne — jeu d’exemples fictifs':
+    'وضع عدم الاتصال — مجموعة أمثلة وهمية',
+  'Saisissez un identifiant et un mot de passe de démonstration.':
+    'أدخل معرّفًا وكلمة مرور للعرض التجريبي.',
+  'Mode hors ligne': 'وضع عدم الاتصال',
+  'Le serveur LabSphere est injoignable. Connectez-vous avec un compte de démonstration local pour explorer l’application avec des données fictives. Aucun identifiant n’est envoyé ni vérifié par un serveur.':
+    'تعذر الوصول إلى خادم LabSphere. سجّل الدخول بحساب عرض محلي لاستكشاف التطبيق ببيانات وهمية. لا يُرسل أي معرّف ولا يتحقق منه أي خادم.',
+  'Identifiant de démonstration': 'معرّف العرض التجريبي',
+  'Mot de passe de démonstration': 'كلمة مرور العرض التجريبي',
+  'Se connecter hors ligne': 'تسجيل الدخول دون اتصال',
+  'Données fictives uniquement, aucune donnée réelle du laboratoire.':
+    'بيانات وهمية فقط، لا توجد أي بيانات حقيقية للمختبر.',
+  'Consultation seule : les modifications nécessitent le serveur.':
+    'للاعطّلاع فقط: التعديلات تتطلب الخادم.',
+  'Dès que le serveur répond, l’application recharge les données réelles.':
+    'بمجرد استجابة الخادم، يعيد التطبيق تحميل البيانات الحقيقية.',
+  'Mode hors ligne : consultation uniquement. Reconnectez-vous au serveur pour modifier les données.':
+    'وضع عدم الاتصال: للاعطّلاع فقط. أعد الاتصال بالخادم لتعديل البيانات.',
+  'Dérive du signal observée lors du contrôle quotidien du spectromètre Raman.':
+    'انحراف في الإشارة لوحظ أثناء الفحص اليومي لمطياف رامان.',
+  'Maintenance préventive trimestrielle : purge des lignes et remplacement des joints.':
+    'صيانة وقائية فصلية: تنظيف الأنابيب واستبدال الحشوات.',
+  'Joints remplacés, purge et test de fuite conformes.':
+    'استُبدلت الحشوات، والتنظيف واختبار التسرب مطابقان.',
+  'Camera du microscope électronique indisponible après une coupure secteur.':
+    'كاميرا المجهر الإلكتروني غير متاحة بعد انقطاع التيار الكهربائي.',
+  'Alimentation stabilisée remplacée et calibration rapide effectuée.':
+    'استُبدل مزوّد الطاقة المستقر وأُجريت معايرة سريعة.',
+  'Entretien trimestriel HPLC': 'صيانة فصلية لجهاز HPLC',
+  'Contrôle annuel du laser Raman': 'فحص سنوي لليزر رامان',
+  'Étalonnage spectral': 'معايرة طيفية',
+  'Vérification des débits': 'التحقق من معدلات التدفق',
+  'En attente de la décision qualité.': 'في انتظار قرار الجودة.',
+  'Contrôle magnétique': 'فحص مغناطيسي',
+  'Une non-conformité a été ouverte.': 'تم فتح حالة عدم مطابقة.',
+  'Décalage spectral': 'الانزياح الطيفي',
+  Débit: 'معدل التدفق',
+  'Écart de mesure supérieur à la tolérance sur le contrôle magnétique.':
+    'فرق القياس يتجاوز التسامح في الفحص المغناطيسي.',
+  'Alimentation instable.': 'مزوّد الطاقة غير مستقر.',
+  'Résultats du 21 au 28 octobre à réévaluer avant toute publication.':
+    'نتائج الفترة من 21 إلى 28 أكتوبر يجب إعادة تقييمها قبل أي نشر.',
+  'Joint usé détecté lors de la maintenance préventive.':
+    'حشوة مستهلكة اكتُشفت أثناء الصيانة الوقائية.',
+  'Usure normale.': 'اهتراء طبيعي.',
+  'Acétonitrile HPLC': 'أسيتونيتريل HPLC',
+  Inflammable: 'قابل للاشتعال',
+  'Oxydants forts': 'مؤكسدات قوية',
+  'Gants nitrile taille M': 'قفازات نيتريل مقاس M',
+  'Kit de joints HPLC': 'طقم حشوات HPLC',
+  'Préparation analytique': 'تحضير تحليلي',
+  'Remplacer l’alimentation stabilisée.': 'استبدال مزوّد الطاقة المستقر.',
+  'Certificat de démonstration — spectromètre Raman':
+    'شهادة عرض تجريبي — مطياف رامان',
+  'Acétonitrile sous le seuil de réapprovisionnement.':
+    'الأسيتونيتريل تحت حد إعادة التزويد.',
+  Spectrométrie: 'القياس الطيفي',
+  Chromatographie: 'الكروماتوغرافيا',
+  'Cette fonction n’est pas disponible en mode hors ligne.':
+    'هذه الوظيفة غير متاحة في وضع عدم الاتصال.',
 };

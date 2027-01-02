@@ -119,6 +119,35 @@ it.each([
   expect(identity.configuration).not.toHaveBeenCalled();
 });
 
+it('allows loopback HTTP OIDC only inside the Capacitor native shell', async () => {
+  vi.stubEnv('DEV', false);
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          url: 'http://localhost:8081',
+          realm: 'cac',
+          clientId: 'labsphere-frontend-dev',
+        }),
+      ),
+    ),
+  );
+  const scope = window as unknown as { Capacitor?: unknown };
+  scope.Capacitor = { isNativePlatform: () => true };
+  try {
+    const auth = await import('./auth');
+    await auth.initializeIdentity();
+    expect(identity.configuration).toHaveBeenCalledWith({
+      url: 'http://localhost:8081/',
+      realm: 'cac',
+      clientId: 'labsphere-frontend-dev',
+    });
+  } finally {
+    delete scope.Capacitor;
+  }
+});
+
 it('fails closed when deployment configuration cannot be fetched', async () => {
   vi.stubEnv('DEV', false);
   vi.stubGlobal(

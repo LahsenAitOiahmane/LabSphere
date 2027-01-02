@@ -20,6 +20,7 @@ describe('AuthGate', () => {
       profile: null,
       roles: [],
       signIn,
+      signInOffline: vi.fn(),
       signOut: vi.fn(),
       retry,
     });
@@ -36,6 +37,7 @@ describe('AuthGate', () => {
       profile: null,
       roles: [],
       signIn,
+      signInOffline: vi.fn(),
       signOut: vi.fn(),
       retry,
     });
@@ -58,6 +60,7 @@ describe('AuthGate', () => {
       roles: [],
       error: 'Keycloak indisponible',
       signIn,
+      signInOffline: vi.fn(),
       signOut: vi.fn(),
       retry,
     });
@@ -73,6 +76,7 @@ describe('AuthGate', () => {
       profile: null,
       roles: ['DIRECTEUR', 'TECHNICIEN'],
       signIn,
+      signInOffline: vi.fn(),
       signOut: vi.fn(),
       retry,
     });

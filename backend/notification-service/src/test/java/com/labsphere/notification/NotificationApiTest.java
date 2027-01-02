@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -16,17 +17,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.labsphere.notification.adapter.in.messaging.AlertEventListener;
 import com.labsphere.notification.application.AlertIntake;
 import com.labsphere.notification.application.AlertStore;
 import com.labsphere.notification.application.DeliveryService;
 import com.labsphere.notification.application.MailSender;
 import com.labsphere.notification.domain.DomainEvent;
+import com.rabbitmq.client.Channel;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessageProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -40,6 +46,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -49,6 +57,7 @@ class NotificationApiTest extends PostgresFixture {
   @Autowired private JdbcTemplate jdbc;
   @Autowired private AlertIntake intake;
   @Autowired private DeliveryService deliveries;
+  @Autowired private ObjectMapper json;
   @MockitoBean private MailSender mail;
   @MockitoBean private JwtDecoder decoder;
   private String pole;
@@ -118,6 +127,104 @@ class NotificationApiTest extends PostgresFixture {
         .andExpect(status().isOk());
     assertThat(count("notification.alertes WHERE pole_code='" + pole + "'")).isEqualTo(1);
     assertThat(count("notification.evenements_recus WHERE alerte_id=" + id)).isEqualTo(2);
+  }
+
+  @Test
+  void stockThresholdAndExpiryEventsReachTheAlertsList() throws Exception {
+    AlertEventListener listener = new AlertEventListener(intake, json);
+    String reference = "LMP-" + pole;
+    long faible =
+        deliver(
+            listener,
+            "StockSousSeuil.v1",
+            Map.of(
+                "productId",
+                11,
+                "reference",
+                reference,
+                "name",
+                "Lampe deutérium",
+                "level",
+                "FAIBLE",
+                "currentStock",
+                1,
+                "minimumStock",
+                2));
+    long critique =
+        deliver(
+            listener,
+            "StockSousSeuil.v1",
+            Map.of(
+                "productId",
+                12,
+                "reference",
+                reference,
+                "name",
+                "Gants nitrile",
+                "level",
+                "CRITIQUE",
+                "currentStock",
+                0,
+                "minimumStock",
+                2));
+    long soon =
+        deliver(
+            listener,
+            "LotPeremption.SOON.v1",
+            Map.of(
+                "lotId",
+                21,
+                "productId",
+                11,
+                "lotNumber",
+                "L-SOON-" + pole,
+                "expiresOn",
+                "2026-12-20"));
+    long expired =
+        deliver(
+            listener,
+            "LotPeremption.EXPIRED.v1",
+            Map.of(
+                "lotId",
+                22,
+                "productId",
+                11,
+                "lotNumber",
+                "L-DEAD-" + pole,
+                "expiresOn",
+                "2026-12-01"));
+
+    // Stock alerts are laboratory-wide: any role, in any pole, sees them in the alerts list.
+    JsonNode listed =
+        json.readTree(
+            mvc.perform(
+                    get("/api/v1/alerts")
+                        .param("size", "100")
+                        .with(as("outsider", "UTILISATEUR", "ELSEWHERE")))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+    Map<Long, JsonNode> byId = new HashMap<>();
+    listed.get("items").forEach(item -> byId.put(item.get("id").asLong(), item));
+    assertThat(byId).containsKeys(faible, critique, soon, expired);
+    assertThat(byId.get(faible).get("type").asString()).isEqualTo("STOCK_FAIBLE");
+    assertThat(byId.get(faible).get("level").asString()).isEqualTo("ORANGE");
+    assertThat(byId.get(faible).get("pole").isNull()).isTrue();
+    assertThat(byId.get(critique).get("type").asString()).isEqualTo("STOCK_CRITIQUE");
+    assertThat(byId.get(critique).get("level").asString()).isEqualTo("ROUGE");
+    assertThat(byId.get(soon).get("type").asString()).isEqualTo("PEREMPTION_PROCHE");
+    assertThat(byId.get(soon).get("level").asString()).isEqualTo("ORANGE");
+    assertThat(byId.get(expired).get("type").asString()).isEqualTo("PEREMPTION_DEPASSEE");
+    assertThat(byId.get(expired).get("level").asString()).isEqualTo("ROUGE");
+    assertThat(byId.get(expired).get("message").asString())
+        .contains("L-DEAD-" + pole)
+        .contains("2026-12-01");
+
+    // A laboratory-wide alert can be acknowledged by any pole manager.
+    acknowledge(critique, 0, as("manager", "RESPONSABLE_POLE", "ELSEWHERE"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("ACQUITTEE"));
   }
 
   @Test
@@ -216,6 +323,40 @@ class NotificationApiTest extends PostgresFixture {
                 .content("{}"))
         .andExpect(status().is4xxClientError());
     assertThat(count("notification.evenements_recus WHERE event_type='Forged.v1'")).isZero();
+  }
+
+  /** Sends one stock event through the real RabbitMQ listener and returns the created alert id. */
+  private long deliver(AlertEventListener listener, String type, Map<String, Object> payload)
+      throws Exception {
+    UUID eventId = UUID.randomUUID();
+    MessageProperties properties = new MessageProperties();
+    properties.setReceivedExchange("labsphere.stock.events");
+    properties.setReceivedRoutingKey(type);
+    properties.setMessageId(eventId.toString());
+    properties.setDeliveryTag(7);
+    byte[] body =
+        json.writeValueAsBytes(
+            Map.of(
+                "eventId",
+                eventId,
+                "schemaVersion",
+                1,
+                "producer",
+                "stock",
+                "type",
+                type,
+                "payload",
+                payload));
+    Channel channel = mock(Channel.class);
+    listener.receive(new Message(body, properties), channel);
+    verify(channel).basicAck(7, false);
+    Long alertId =
+        jdbc.queryForObject(
+            "SELECT alerte_id FROM notification.evenements_recus WHERE event_id=?",
+            Long.class,
+            eventId);
+    assertThat(alertId).isNotNull();
+    return alertId;
   }
 
   private DomainEvent overdue(UUID eventId, long planId) {

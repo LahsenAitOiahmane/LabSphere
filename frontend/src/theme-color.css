@@ -717,7 +717,7 @@
 
 /* ============================================================ responsive */
 
-@media (max-width: 1100px) {
+@media (max-width: 1100px), (pointer: coarse) {
   .home-facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -728,6 +728,8 @@
 
 @media (max-width: 860px) {
   .workspace[data-module] .page-header {
+    /* Stacked banner: keep the title on the reading side. */
+    align-items: stretch;
     min-block-size: 0;
     padding: 22px 20px;
     border-radius: 14px;
@@ -769,7 +771,7 @@
 /* ======================================================= public landing */
 
 .landing {
-  min-block-size: 100dvh;
+  min-block-size: calc(100dvh / var(--ui-zoom));
   background: var(--canvas);
 }
 
@@ -781,7 +783,7 @@
   align-items: center;
   gap: 24px;
   min-block-size: 64px;
-  padding: 0 max(24px, calc((100vw - 1240px) / 2));
+  padding: 0 max(24px, calc((100vw / var(--ui-zoom) - 1240px) / 2));
   border-block-end: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(10px);
@@ -969,7 +971,7 @@ article.home-module {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 24px;
-  padding: 24px max(24px, calc((100vw - 1240px) / 2));
+  padding: 24px max(24px, calc((100vw / var(--ui-zoom) - 1240px) / 2));
   color: var(--nav-text);
   background: var(--nav-bg);
   font-size: 13px;
@@ -982,7 +984,7 @@ article.home-module {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  min-block-size: 100dvh;
+  min-block-size: calc(100dvh / var(--ui-zoom));
   color: var(--muted-strong);
   background: var(--canvas);
   font-size: 14px;
@@ -1138,7 +1140,7 @@ article.home-module {
   background: #fdf0ee;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1180px), (pointer: coarse) {
   .landing-roles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

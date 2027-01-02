@@ -5,7 +5,10 @@ vi.mock('./auth', () => ({
   accessToken: vi.fn().mockResolvedValue('signed-token'),
 }));
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe('authenticated gateway', () => {
   it('sends the bearer token and parses successful JSON', async () => {
@@ -21,6 +24,18 @@ describe('authenticated gateway', () => {
     );
     expect(new Headers(options.headers).get('Accept')).toContain(
       'application/problem+json',
+    );
+  });
+
+  it('supports an explicit API origin for the local native shell', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:8080/');
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(new Response('{"items":[]}', { status: 200 }));
+    vi.stubGlobal('fetch', fetcher);
+    await expect(api('equipments')).resolves.toEqual({ items: [] });
+    expect(fetcher.mock.calls[0][0]).toBe(
+      'http://localhost:8080/api/v1/equipments',
     );
   });
 

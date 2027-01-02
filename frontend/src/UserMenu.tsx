@@ -20,12 +20,14 @@ export function UserMenu({
   role,
   poles,
   demo = false,
+  offline = false,
   onSignOut,
 }: {
   name: string;
   role: Role | null;
   poles: string[];
   demo?: boolean;
+  offline?: boolean;
   onSignOut: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -73,7 +75,9 @@ export function UserMenu({
         </span>
         <span className="user-menu-text" aria-hidden="true">
           <strong>{name}</strong>
-          <small>{demo ? t('Démonstration') : roleLabel}</small>
+          <small>
+            {demo ? t('Démonstration') : offline ? t('Hors ligne') : roleLabel}
+          </small>
         </span>
         <ChevronDown size={15} aria-hidden="true" />
       </button>
@@ -112,7 +116,11 @@ export function UserMenu({
             }}
           >
             <LogOut className="flip-rtl" size={15} aria-hidden="true" />
-            {demo ? t('Quitter la démonstration') : t('Se déconnecter')}
+            {demo
+              ? t('Quitter la démonstration')
+              : offline
+                ? t('Quitter le mode hors ligne')
+                : t('Se déconnecter')}
           </button>
         </div>
       )}
