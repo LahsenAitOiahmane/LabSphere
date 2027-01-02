@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "LabSphere",
+    "slug": "labsphere",
+    "version": "0.1.0",
+    "scheme": "com.labsphere.app",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#087f73",
+      "resizeMode": "contain"
+    },
+    "android": {
+      "package": "com.labsphere.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#087f73"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.labsphere.app",
+      "supportsTablet": true
+    },
+    "plugins": ["expo-secure-store", "expo-web-browser"]
+  }
+}

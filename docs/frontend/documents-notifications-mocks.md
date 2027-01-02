@@ -1,5 +1,11 @@
 # Documents and Notifications: mock scope and contract gap
 
+> **Superseded (2026-12-07).** Both services now expose their OpenAPI contracts and the
+> screens call the real API; notification-service also has a RabbitMQ consumer
+> (`AlertEventListener`) feeding `AlertIntake`. This page is kept as the dated history of the
+> mock phase, not as current documentation. See `docs/api/README.md`,
+> `backend/notification-service/README.md` and `docs/mobile/README.md`.
+
 Date 2026-11-10 (Africa/Casablanca).
 
 ## Status

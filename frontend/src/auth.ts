@@ -6,11 +6,22 @@ let identity: Keycloak | undefined;
 let adapter: Promise<Keycloak> | undefined;
 let initialized: Promise<boolean> | undefined;
 
+const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+
+/** True inside the Capacitor native shell, never in a regular browser tab. */
+function inNativeShell() {
+  const native = (
+    window as unknown as {
+      Capacitor?: { isNativePlatform?: () => boolean };
+    }
+  ).Capacitor;
+  return native?.isNativePlatform?.() === true;
+}
+
 async function getIdentity() {
   adapter ??= (async () => {
     const local =
-      import.meta.env.DEV &&
-      ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+      import.meta.env.DEV && LOOPBACK_HOSTS.includes(window.location.hostname);
     const config = local
       ? {
           url: import.meta.env.VITE_OIDC_URL || 'http://localhost:8081',
@@ -32,10 +43,16 @@ async function getIdentity() {
     if (!config.url || !config.realm || !config.clientId)
       throw new Error(t('Configuration OIDC incomplète.'));
     const url = new URL(config.url);
+    // The local Android shell talks to the loopback-only Keycloak through
+    // `adb reverse`, so HTTP loopback is accepted only in that native shell.
+    const nativeLoopback =
+      inNativeShell() &&
+      url.protocol === 'http:' &&
+      LOOPBACK_HOSTS.includes(url.hostname);
     if (
       !local &&
-      (url.protocol !== 'https:' ||
-        ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))
+      !nativeLoopback &&
+      (url.protocol !== 'https:' || LOOPBACK_HOSTS.includes(url.hostname))
     ) {
       throw new Error(t('OIDC déployé exige une URL HTTPS publique.'));
     }
@@ -54,6 +71,10 @@ async function getIdentity() {
 export function initializeIdentity() {
   initialized ??= getIdentity().then((client) =>
     client.init({
+      // Capacitor exposes a Cordova-compatible object; without this Keycloak
+      // picks its legacy Cordova adapter and sends `http://localhost` as the
+      // redirect URI instead of the WebView origin.
+      adapter: 'default',
       pkceMethod: 'S256',
       checkLoginIframe: false,
       responseMode: 'query',

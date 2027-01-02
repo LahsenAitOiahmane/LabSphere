@@ -1,4 +1,6 @@
 import { accessToken } from './auth';
+import { offlineActive } from './offline';
+import { offlineApi } from './offlineMocks';
 
 import { t } from './i18n';
 export type Problem = {
@@ -67,15 +69,22 @@ function messageFor(status: number, problem: Problem) {
   );
 }
 
+/** Optional origin for native/local shells; deployment keeps same-origin /api. */
+function gatewayBase(): string {
+  return (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
+}
+
 /**
  * Calls the domain services through the authenticated gateway.
- * Tokens stay in memory; every call uses the same relative /api/v1 prefix
+ * Tokens stay in memory; every call uses the same /api/v1 prefix
  * that Nginx forwards in deployment and Vite proxies locally.
  */
 export async function api<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
+  // Offline demonstration session: no token, no network, deterministic mocks.
+  if (offlineActive()) return offlineApi<T>(path, options);
   const token = await accessToken();
   const headers = new Headers(options.headers);
   headers.set('Authorization', `Bearer ${token}`);
@@ -84,7 +93,10 @@ export async function api<T>(
     headers.set('Content-Type', 'application/json');
   let response: Response;
   try {
-    response = await fetch('/api/v1/' + path, { ...options, headers });
+    response = await fetch(gatewayBase() + '/api/v1/' + path, {
+      ...options,
+      headers,
+    });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError')
       throw error;

@@ -1,0 +1,92 @@
+/*
+ * Interface scale. Computers use the steps below; on phones and tablets,
+ * screenScale.ts sets --ui-zoom on the root element.
+ * Viewport units are not reduced by zoom: divide them by --ui-zoom.
+ */
+
+:root {
+  --ui-zoom: 1;
+  zoom: var(--ui-zoom);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  @media (min-width: 1181px) and (max-width: 1439px) {
+    :root {
+      --ui-zoom: 0.92;
+    }
+  }
+
+  @media (min-width: 1800px) {
+    :root {
+      --ui-zoom: 1.1;
+    }
+  }
+
+  @media (min-width: 2200px) {
+    :root {
+      --ui-zoom: 1.25;
+    }
+  }
+
+  @media (min-width: 3000px) {
+    :root {
+      --ui-zoom: 1.5;
+    }
+  }
+}
+
+/* Tablets in landscape and narrow windows: keep the top bar on one screen. */
+@media (min-width: 861px) and (max-width: 1180px),
+  (min-width: 861px) and (pointer: coarse) {
+  .app-shell .palette-trigger {
+    min-inline-size: 0;
+    padding-inline: 10px;
+  }
+
+  .app-shell .palette-trigger span,
+  .app-shell .palette-trigger kbd,
+  .app-shell .breadcrumb > span,
+  .app-shell .breadcrumb > svg,
+  .app-shell .user-menu-text {
+    display: none;
+  }
+}
+
+/* Public landing bar: clear the status bar and fit on small phones. */
+.landing-bar {
+  padding-block-start: env(safe-area-inset-top, 0px);
+}
+
+@media (max-width: 480px) {
+  .landing-bar {
+    gap: 10px;
+    padding-inline: 14px;
+  }
+
+  .landing-bar .button {
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+
+  .landing-bar .button svg {
+    display: none;
+  }
+}
+
+.landing-bar .button {
+  white-space: nowrap;
+}
+
+/* Tablets in landscape: the subtitle leaves its room to the menu. */
+@media (min-width: 861px) and (pointer: coarse) {
+  .landing-bar .landing-brand small {
+    display: none;
+  }
+}
+
+@media (max-width: 319px) {
+  .landing-bar {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+}
