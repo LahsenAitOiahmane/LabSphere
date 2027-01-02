@@ -94,8 +94,8 @@ Le backend n'a pas été recompilé : aucun fichier Java n'est modifié.
   pas dans l'émulateur.
 - L'interface arabe (RTL) et les formulaires n'ont pas été revus à toutes les
   tailles. Le thème de connexion Keycloak n'est pas modifié.
-- L'étape `npm audit` de la CI restera rouge tant que `ws` et `parse5` ne sont
-  pas mis à jour ; à traiter dans une tâche séparée.
+- L'échec de `npm audit` est corrigé ensuite, voir
+  [le journal des vulnérabilités CI](2027-01-02-corriger-vulnerabilites-ci.md).
 
 ## Rollback
 

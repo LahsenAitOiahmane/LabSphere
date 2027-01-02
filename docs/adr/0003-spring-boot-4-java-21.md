@@ -37,6 +37,11 @@ for actual findings, compatible patch research and both POM/runtime scan evidenc
 Remove these overrides only when Boot's BOM supplies equivalent or newer safe
 versions and the build and scans are verified again.
 
+Update 2027-01-02: Boot 4.1.3 manages Jackson 3.1.8 and the RabbitMQ client 5.37.1,
+so those two overrides are removed. Boot still manages Tomcat 11.0.27, so only the
+Tomcat override remains, now at 11.0.29. See the
+[CI vulnerability journal](../journal/2027-01-02-corriger-vulnerabilites-ci.md).
+
 Supersedes Boot 3.5 version recommendations in earlier strategy documents, which
 remain historical. See the [migration journal](../journal/2026-10-15-spring-boot-4-migration.md)
 for exact commands, results and any remaining blockers. No deployment or
